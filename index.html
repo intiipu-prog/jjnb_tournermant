@@ -809,7 +809,7 @@ function renderShell(){
   const wl=watchList();
   const alBtn=`<a href="#" class="qrbtn albtn ${wl.length?'on':''}" data-act="watch" title="선수 차례 알림">🔔<span>${wl.length?`알림 ${wl.length}명`:'알림 신청'}</span></a>`;
   const qrBtn=watchUrl()?`<a href="#" class="qrbtn" data-act="qrWatch" title="대진표 QR (관람모드)"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm11-2h2v2h-2v-2zm-3 0h2v2h-2v-2zm3 3h2v2h-2v-2zm3-3h2v2h-2v-2zm0 3h2v5h-5v-2h3v-3zm-6 2h2v3h-2v-3z"/></svg><span>QR</span></a>`:'';
-  $('#nav').innerHTML=`<div class="navs">${NAV.filter(n=>canEdit()||n[0]!=='config').map(n=>`<a href="#${n[0]}" class="${base===n[0]?'on':''}">${n[1]}</a>`+(n[0]==='hof'?'<a href="#" data-act="track">트랙정보</a>':'')).join('')}</div>`+alBtn+qrBtn+(canEdit()?`<a href="#new" class="newbtn ${base==='new'?'on':''}">+ <span class="lg2">대회 </span>개최</a>`:'');
+  $('#nav').innerHTML=`<div class="navs">${NAV.filter(n=>canEdit()||n[0]!=='config').map(n=>`<a href="#${n[0]}" class="${base===n[0]?'on':''}">${n[1]}</a>`+(n[0]==='hof'?`<a href="#sched" class="${base==='sched'?'on':''}">일정표</a><a href="#" data-act="track">트랙정보</a>`:'')).join('')}</div>`+alBtn+qrBtn+(canEdit()?`<a href="#new" class="newbtn ${base==='new'?'on':''}">+ <span class="lg2">대회 </span>개최</a>`:'');
   let mb='';
   if(S.mode==='fb'){
     if(S.fbUser)mb=`<div class="modebar ro">진행자 로그인: ${esc(S.fbUser.email||'')} · ${S.viewOnly?'<a href="#" data-act="viewOnly">진행자 모드로 전환</a> · ':''}<a href="#" data-act="logout">로그아웃</a></div>`;
@@ -849,6 +849,7 @@ function render(fromData){
     else if(r==='new')html=canEdit()?vNew():vDash();
     else if(r==='players')html=vPlayers();
     else if(r==='hof')html=vHof();
+    else if(r==='sched')html=vSched();
     else if(r==='config')html=vConfig();
     else if(r.indexOf('t-')===0)html=vTour(r.slice(2));
     else html=vDash();
@@ -1353,6 +1354,9 @@ function colorTabHTML(){
   return `<div class="card"><h3>단계별 구분 색상</h3><div class="small muted" style="margin-bottom:10px">예선·패자부활전·본선·결승라운드의 배경색과 제목색을 고릅니다. 모든 기기에 같이 적용됩니다.</div>
    ${STAGE_DEF.map(x=>{const k=x[0],l=x[1],c=stageColor(k);return `<div class="clrrow"><div class="clrname">${l}</div><input type="color" class="clrin" data-sc="${k}" value="${c}"><div class="clrpal">${STAGE_PAL.map(p=>`<button class="sw ${p.toLowerCase()===c.toLowerCase()?'on':''}" style="background:${p}" data-act="scSet" data-k="${k}" data-v="${p}" title="${p}"></button>`).join('')}</div><div class="clrprev" style="--sc:${c}"><span>${l}</span></div></div>`;}).join('')}
    <div class="row" style="margin-top:12px"><button class="btn sm" data-act="scReset">기본 색상으로</button></div></div>`;
+}
+function vSched(){
+  return `<h2 class="pg">일정표</h2><div class="card"><div class="empty">일정 내용이 아직 없습니다.</div></div>`;
 }
 function vConfig(){
   const st=S.settings;const tab=S.tab.cfg||'logo';
