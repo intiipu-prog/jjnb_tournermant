@@ -577,6 +577,11 @@ tr.dgo{cursor:pointer}tr.dgo:hover td{background:#f6f8fc}
 .dmini{display:inline-block;width:70px;height:8px;background:#e6ebf2;border-radius:4px;vertical-align:middle;margin-right:6px;position:relative}.dmini i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#1f3a6e}
 .dkr{display:flex;flex-wrap:wrap;gap:4px 10px}.dk{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;white-space:nowrap}
 .dk .medal{width:15px;height:15px;font-size:10px;flex-shrink:0}.dk b{font-weight:600}
+.snseg{display:inline-flex;align-items:center;gap:2px;background:#e6ebf2;border:1px solid #d6dde8;padding:3px;border-radius:8px}
+.snseg button{border:0;background:transparent;border-radius:6px;padding:5px 12px;font-weight:600;font-size:13.5px;color:#5b6778;cursor:pointer;white-space:nowrap}
+.snseg button:hover{background:#fff;color:var(--ink)}.snseg b{padding:0 8px;font-size:14px;white-space:nowrap}
+.snseg button.pri{background:#1f3a6e;color:#fff}.snseg button.pri:hover{background:#17305c}
+.sch-nav{margin-bottom:12px!important}
 .trc .podium{font-size:14px;gap:3px 8px;margin-top:6px}.trc .podium .medal{width:17px;height:17px;font-size:11px}
 </style>
 </head>
@@ -1494,7 +1499,7 @@ function vSched(){
   if(!agenda)agenda='<div class="empty">이 달 일정이 없습니다.</div>';
   const used=new Set();
   return `<div class="card sch">
-    <div class="sch-nav"><button class="btn sm" data-act="schNav" data-v="-1">◀</button><b>${Y}년 ${M}월</b><button class="btn sm" data-act="schNav" data-v="1">▶</button><button class="btn sm" data-act="schNav" data-v="0">오늘</button><span class="sp"></span>${ed?`<button class="btn sm dark" data-act="schAdd" data-d="">+ 일정 추가</button><button class="btn sm" data-act="schVenues">경기장</button><button class="btn sm" data-act="schClasses">종목</button>`:''}</div>
+    <div class="sch-nav"><div class="snseg"><button data-act="schNav" data-v="-1">◀</button><b>${Y}년 ${M}월</b><button data-act="schNav" data-v="1">▶</button><button data-act="schNav" data-v="0">오늘</button></div><span class="sp"></span>${ed?`<div class="snseg"><button class="pri" data-act="schAddMenu">+ 일정 추가</button><button data-act="schVenues">경기장</button><button data-act="schClasses">종목</button></div>`:''}</div>
     <div class="sch-top"><div><div class="sch-eyebrow">MINI 4WD RACE SCHEDULE</div><h2 class="sch-h">${Y}년 ${M}월 경기 일정</h2></div><div class="sch-en">${SCH_MON[M-1]} ${Y}</div></div>
     <div class="sch-bar"></div>
     <div class="sch-leg"><span class="sch-cnt">경기 ${evs.length}건</span><span class="sch-line"></span>${sc.classes.map(schChip).join('')}</div>
@@ -2505,6 +2510,138 @@ ACT.schVenSave=()=>{const sc=getSched();const rows=[...document.querySelectorAll
 ACT.schClsSave=()=>{const sc=getSched();const rows=[...document.querySelectorAll('#mrows .mr')];
   const list=rows.map(r=>({id:r.dataset.id||('c_'+uid()),name:r.querySelector('.m-name').value.trim(),color:r.querySelector('.m-color').value})).filter(c=>c.name);
   sc.classes=list;sc.events.forEach(e=>{e.classes=(e.classes||[]).filter(id=>list.some(c=>c.id===id));});saveSched(sc);closeModal();toast('종목을 저장했습니다');};
+/* ===== 일정 일괄 등록 (텍스트·스프레드시트) ===== */
+var SCH_IMP=null,SCH_PAL=['#4a63c8','#1f8f4a','#b53a3a','#b85c00','#1c9a9a','#7e57c2','#c2338a','#6d5444'];
+function schNorm(s){return String(s||'').toUpperCase().replace(/[\s.\-_·]/g,'');}
+function schYearDefault(mon){const t=new Date();return (mon&&mon<t.getMonth()+1)?t.getFullYear()+1:t.getFullYear();}
+function schClsOf(tok,sc){
+  const n=schNorm(tok);if(!n)return null;
+  const ex=sc.classes.find(c=>schNorm(c.name)===n);if(ex)return ex.name;
+  if(n==='MSPEED'||n==='SPEED'||n==='스피드'){const sp=sc.classes.find(c=>schNorm(c.name)==='스피드');return sp?sp.name:'스피드';}
+  if(/^(M\d[A-Z]?|OPEN)$/.test(n))return String(tok).toUpperCase();
+  return null;
+}
+function schVenOf(tok,sc){
+  const n=schNorm(tok);if(!n)return null;
+  return sc.venues.find(v=>schNorm(v.key)===n)||sc.venues.find(v=>schNorm(v.name)===n)||null;
+}
+function schMkItem(sc,Y,Mo,D,h,mi,rest){
+  if(!(Mo>=1&&Mo<=12&&D>=1&&D<=31&&h>=0&&h<=24))return {err:true};
+  const tk=String(rest||'').trim().split(/\s+/).filter(Boolean);
+  if(!tk.length)return {err:true};
+  const cls=[];
+  while(tk.length>1){const c=schClsOf(tk[tk.length-1],sc);if(!c)break;cls.unshift(c);tk.pop();}
+  let vtok='',title='';
+  if(tk.length>=2){vtok=tk[0];title=tk.slice(1).join(' ');}
+  else{vtok=tk[0];title='';}
+  const v=schVenOf(vtok,sc);
+  if(!v&&tk.length<2&&!cls.length)return {err:true};
+  return {date:Y+'-'+p2(Mo)+'-'+p2(D),time:p2(h)+':'+p2(mi||0),vkey:v?v.key:vtok,vnew:!v,title:title,cls:cls};
+}
+function schParseText(txt,year,sc){
+  const out=[],bad=[];let mon=0;
+  String(txt||'').split(/\r?\n/).forEach(raw=>{
+    const ln=raw.replace(/^[\s@#*•·\-]+/,'').trim();if(!ln)return;
+    let m;
+    if((m=ln.match(/^(\d{1,2})\s*월\s*$/))){mon=+m[1];return;}
+    let Y=year,Mo=mon,D=0,rest='';
+    if((m=ln.match(/^(?:(\d{4})\s*년?\s*[-./]?\s*)?(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*(.*)$/))){if(m[1])Y=+m[1];Mo=+m[2];D=+m[3];rest=m[4];mon=Mo;}
+    else if((m=ln.match(/^(?:(\d{4})\s*[-./]\s*)?(\d{1,2})\s*[-./]\s*(\d{1,2})\s+(.*)$/))){if(m[1])Y=+m[1];Mo=+m[2];D=+m[3];rest=m[4];}
+    else if((m=ln.match(/^(\d{1,2})\s*일\s*(.*)$/))&&mon){D=+m[1];rest=m[2];}
+    else{bad.push(ln);return;}
+    const t=rest.match(/^(?:(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?|(\d{1,2}):(\d{2}))\s*(.*)$/);
+    if(!t){bad.push(ln);return;}
+    const h=t[1]!=null?+t[1]:+t[3],mi=t[1]!=null?(+t[2]||0):+t[4];
+    const it=schMkItem(sc,Y,Mo,D,h,mi,t[5]);
+    if(it.err)bad.push(ln);else out.push(it);
+  });
+  return {items:out,bad:bad};
+}
+function schCellDate(v,year){
+  v=String(v==null?'':v).trim();if(!v)return null;let m;
+  if((m=v.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/)))return [+m[1],+m[2],+m[3]];
+  if((m=v.match(/^(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})/)))return [+m[1],+m[2],+m[3]];
+  if((m=v.match(/^(\d{1,2})\s*월\s*(\d{1,2})/)))return [year,+m[1],+m[2]];
+  if((m=v.match(/^(\d{1,2})[-./](\d{1,2})$/)))return [year,+m[1],+m[2]];
+  if((m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))){const y=+m[3];return [y<100?2000+y:y,+m[1],+m[2]];}
+  return null;
+}
+function schCellTime(v){
+  v=String(v==null?'':v).trim();let m;
+  if((m=v.match(/^(\d{1,2})\s*:\s*(\d{2})/)))return [+m[1],+m[2]];
+  if((m=v.match(/^(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분?)?/)))return [+m[1],+(m[2]||0)];
+  if((m=v.match(/^(\d{1,2})$/)))return [+m[1],0];
+  return null;
+}
+function schParseRows(rows,year,sc){
+  const H={date:/날짜|일자|date/i,time:/시간|time/i,venue:/경기장|장소|venue/i,title:/경기명|제목|비고|내용|title/i,cls:/종목|클래스|class/i};
+  let hi=-1,map={};
+  for(let i=0;i<Math.min(rows.length,6)&&hi<0;i++){const mm={};(rows[i]||[]).forEach((c,j)=>{for(const k in H)if(mm[k]==null&&H[k].test(String(c)))mm[k]=j;});if(mm.date!=null){hi=i;map=mm;}}
+  if(hi<0){return schParseText(rows.map(r=>(r||[]).map(x=>String(x==null?'':x).trim()).filter(Boolean).join(' ')).join('\n'),year,sc);}
+  const out=[],bad=[];
+  for(let i=hi+1;i<rows.length;i++){
+    const r=rows[i]||[];if(!r.some(x=>String(x||'').trim()))continue;
+    const d=schCellDate(r[map.date],year);const t=map.time!=null?schCellTime(r[map.time]):[0,0];
+    const vtok=map.venue!=null?String(r[map.venue]||'').trim():'';
+    const title=map.title!=null?String(r[map.title]||'').trim():'';
+    const ctoks=map.cls!=null?String(r[map.cls]||'').split(/[,\/+\s]+/).filter(Boolean):[];
+    if(!d||!t||!vtok){bad.push(r.join(' '));continue;}
+    const cls=[];ctoks.forEach(x=>{const c=schClsOf(x,sc);if(c&&cls.indexOf(c)<0)cls.push(c);});
+    const v=schVenOf(vtok,sc);
+    if(!(d[1]>=1&&d[1]<=12&&d[2]>=1&&d[2]<=31)){bad.push(r.join(' '));continue;}
+    out.push({date:d[0]+'-'+p2(d[1])+'-'+p2(d[2]),time:p2(t[0])+':'+p2(t[1]),vkey:v?v.key:vtok,vnew:!v,title:title,cls:cls});
+  }
+  return {items:out,bad:bad};
+}
+
+ACT.schAddMenu=()=>{openModal(`<h3>일정 추가</h3><div class="tmenu"><button class="btn" data-act="schAdd" data-d="">✏️ 직접 입력 (1건)</button><button class="btn pri" data-act="schImport">📋 텍스트·스프레드시트로 일괄 등록</button></div><div class="mact"><button class="btn" data-act="close">닫기</button></div>`);};
+ACT.schImport=()=>{
+  SCH_IMP=null;
+  openModal(`<h3>일정 일괄 등록</h3>
+  <div class="small muted" style="margin-bottom:8px">정리된 목록을 붙여넣거나 엑셀·CSV·텍스트 파일을 선택하세요. 월 제목(예: <b>@5월</b>) 아래에 <b>25일 15시 챔서 스테이션컵 M2B</b>처럼 한 줄에 한 경기씩 적으면 됩니다. 시간은 18시30분·18:30 모두 되고, 줄 끝의 종목(M1·M2·M2B·M3·OPEN·M.SPEED)은 자동 인식합니다. 엑셀은 <b>날짜·시간·경기장·경기명·종목</b> 열 제목이 있으면 가장 정확합니다.</div>
+  <div class="fld"><label>연도 (비우면 자동)</label><input id="si-year" type="number" placeholder="자동" style="max-width:120px"></div>
+  <div class="fld"><label>텍스트 붙여넣기</label><textarea id="si-txt" rows="8" placeholder="@5월 / 25일 15시 챔서 스테이션컵 M2B ..." style="width:100%;border:1px solid #d5d9df;border-radius:8px;padding:8px;font:inherit;font-size:13px"></textarea></div>
+  <div class="fld"><label>또는 파일 선택 (xlsx, xls, csv, txt)</label><input type="file" id="si-file" accept=".xlsx,.xls,.csv,.txt"></div>
+  <div id="si-prev"></div>
+  <div class="mact"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="schImpPrev">미리보기</button></div>`);
+  const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='760px';
+};
+ACT.schImpPrev=async()=>{
+  const sc=getSched();const yr=+($('#si-year').value)||0;const f=$('#si-file')&&$('#si-file').files[0];
+  let txt=$('#si-txt').value,rows=null;
+  try{
+    if(f){const nm=f.name.toLowerCase();
+      if(/\.txt$/.test(nm))txt=await f.text();
+      else{const X=await needXLSX();const wb=/\.csv$/.test(nm)?X.read((await f.text()).replace(/^﻿/,''),{type:'string'}):X.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+        rows=[];wb.SheetNames.forEach(n=>{rows=rows.concat(X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:'',dateNF:'yyyy-mm-dd'}));});}
+    }
+  }catch(e){toast('파일을 읽을 수 없습니다: '+e.message);return;}
+  if(!f&&!txt.trim()){toast('텍스트를 붙여넣거나 파일을 선택하세요');return;}
+  const run=y=>rows?schParseRows(rows,y,sc):schParseText(txt,y,sc);
+  let res=run(yr||schYearDefault(0));
+  if(!yr&&res.items.length){const y2=schYearDefault(+res.items[0].date.slice(5,7));if(y2!==+res.items[0].date.slice(0,4))res=run(y2);}
+  const items=res.items.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  items.forEach(it=>{const v=schVenOf(it.vkey,sc);it.dup=!!v&&sc.events.some(e=>e.date===it.date&&(e.time||'')===it.time&&e.venue===v.id&&(e.title||'')===it.title);});
+  SCH_IMP={items:items};
+  const box=$('#si-prev');if(!box)return;
+  if(!items.length){box.innerHTML=`<div class="empty" style="margin-top:10px">인식된 일정이 없습니다. 형식을 확인하세요.${res.bad.length?`<div class="small muted">예: ${esc(res.bad.slice(0,3).join(' / '))}</div>`:''}</div>`;return;}
+  const nvs=[...new Set(items.filter(i=>i.vnew).map(i=>i.vkey))];
+  const ncs=[...new Set(items.flatMap(i=>i.cls).filter(c=>!sc.classes.some(x=>schNorm(x.name)===schNorm(c))))];
+  const dups=items.filter(i=>i.dup).length;
+  box.innerHTML=`<div class="small" style="margin:10px 0 6px"><b>${items.length}건</b> 인식 (${items[0].date.slice(0,4)}년 적용)${dups?` · 중복 ${dups}건은 기본 제외`:''}${res.bad.length?` · 인식 못한 줄 ${res.bad.length}건`:''}${nvs.length?`<br>새 경기장으로 추가됨: ${esc(nvs.join(', '))}`:''}${ncs.length?`<br>새 종목으로 추가됨: ${esc(ncs.join(', '))}`:''}</div>
+  <div class="tbwrap" style="max-height:260px;overflow:auto"><table class="tb"><thead><tr><th></th><th>날짜</th><th>시간</th><th>경기장</th><th>경기명</th><th>종목</th></tr></thead><tbody>${items.map((it,i)=>`<tr${it.dup?' style="opacity:.55"':''}><td><input type="checkbox" class="si-c" data-i="${i}" ${it.dup?'':'checked'}></td><td style="white-space:nowrap">${esc(it.date.slice(5).replace('-','/'))}</td><td>${esc(it.time)}</td><td>${esc(it.vkey)}${it.vnew?' <span class="badge">신규</span>':''}</td><td>${esc(it.title)}</td><td>${esc(it.cls.join(', '))}</td></tr>`).join('')}</tbody></table></div>
+  <div style="margin-top:10px;text-align:right"><button class="btn pri" data-act="schImpSave">선택한 일정 등록</button></div>`;
+};
+ACT.schImpSave=()=>{
+  if(!SCH_IMP)return;const sc=getSched();
+  const sel=[...document.querySelectorAll('.si-c:checked')].map(c=>SCH_IMP.items[+c.dataset.i]).filter(Boolean);
+  if(!sel.length){toast('등록할 일정을 선택하세요');return;}
+  const vid=key=>{let v=schVenOf(key,sc);if(!v){v={id:'v_'+uid(),key:key,name:key,addr:'',tel:'',color:SCH_PAL[sc.venues.length%SCH_PAL.length]};sc.venues.push(v);}return v.id;};
+  const cid=name=>{let c=sc.classes.find(x=>schNorm(x.name)===schNorm(name));if(!c){c={id:'c_'+uid(),name:name,color:SCH_PAL[(sc.classes.length+3)%SCH_PAL.length]};sc.classes.push(c);}return c.id;};
+  sel.forEach(it=>sc.events.push({id:uid(),date:it.date,time:it.time,venue:vid(it.vkey),title:it.title,classes:it.cls.map(cid)}));
+  saveSched(sc);S.tab.sm=sel.map(i=>i.date).sort()[0].slice(0,7);SCH_IMP=null;closeModal();render();toast(sel.length+'건을 등록했습니다');
+};
+
 ACT.tplApply=d=>{const t=TPLS.concat(userTpls()).find(x=>x.id===d.id);if(t)applyTpl(t);};
 ACT.tplSave=()=>{const inp=$('#tpl-name');const nm=((inp&&inp.value)||'').trim();if(!nm){toast('템플릿 이름을 입력하세요');return;}
   const list=userTpls().slice();if(list.length>=8){toast('내 템플릿은 최대 8개까지 저장됩니다');return;}
