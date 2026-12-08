@@ -755,6 +755,8 @@ h2.pg{font-size:20px;font-weight:800}
  .mbox{padding:16px;max-height:92vh;overflow:auto}
  .vr-1{flex-wrap:wrap}.vr .m-key{width:64px}
 }
+.mbox .sch-ven{grid-template-columns:repeat(2,minmax(0,1fr));max-height:65vh;overflow:auto}
+@media(max-width:640px){.mbox .sch-ven{grid-template-columns:1fr}}
 .trc .podium{font-size:14px;gap:3px 8px;margin-top:6px}.trc .podium .medal{width:17px;height:17px;font-size:11px}
 </style>
 </head>
@@ -1687,15 +1689,13 @@ function vSched(){
   if(!agenda)agenda='<div class="empty">이 달 일정이 없습니다.</div>';
   const used=new Set();
   return `<div class="card sch">
-    <div class="sch-nav"><div class="snseg"><button data-act="schNav" data-v="-1">◀</button><b>${Y}년 ${M}월</b><button data-act="schNav" data-v="1">▶</button><button data-act="schNav" data-v="0">오늘</button></div><span class="sp"></span>${ed?`<div class="snseg"><button class="pri" data-act="schAddMenu">+ 일정 추가</button><button data-act="schVenues">경기장</button><button data-act="schClasses">종목</button></div>`:''}</div>
+    <div class="sch-nav"><div class="snseg"><button data-act="schNav" data-v="-1">◀</button><b>${Y}년 ${M}월</b><button data-act="schNav" data-v="1">▶</button><button data-act="schNav" data-v="0">오늘</button></div><span class="sp"></span><div class="snseg">${ed?'<button class="pri" data-act="schAddMenu">+ 일정 추가</button>':''}<button data-act="schVenList">경기장</button>${ed?'<button data-act="schClasses">종목</button>':''}</div></div>
     <div class="sch-leg"><span class="sch-cnt">경기 ${evs.length}건</span><span class="sch-line"></span>${sc.classes.filter(c=>evs.some(e=>(e.classes||[]).includes(c.id))).map(schChip).join('')}</div>
     <div class="scal"><div class="sc-h">${['SUN','MON','TUE','WED','THU','FRI','SAT'].map(x=>`<div>${x}</div>`).join('')}</div>${grid}</div>
     <div class="sag">${agenda}</div>
-    <div class="sch-bar" style="margin-top:22px"></div>
-    <h3 style="margin:14px 0 10px">경기장 주소</h3>
-    <div class="sch-ven">${sc.venues.map(v=>`<div class="sv">${v.logo?`<img class="sv-lg" src="${esc(v.logo)}" alt="">`:''}<span class="sv-k" style="background:${esc(v.color)};color:${inkOn(v.color)}">${esc(v.key)}</span><div><b>${esc(v.name)}</b><div class="small muted">${esc(v.addr||'')}</div>${v.tel?`<div class="small" style="font-weight:800;color:var(--gray)">${esc(v.tel)}</div>`:''}</div></div>`).join('')||'<div class="muted small">등록된 경기장이 없습니다.</div>'}</div>
   </div>`;
 }
+function schVenListHTML(sc){return `<div class="sch-ven">${sc.venues.map(v=>`<div class="sv">${v.logo?`<img class="sv-lg" src="${esc(v.logo)}" alt="">`:''}<span class="sv-k" style="background:${esc(v.color)};color:${inkOn(v.color)}">${esc(v.key)}</span><div><b>${esc(v.name)}</b><div class="small muted">${esc(v.addr||'')}</div>${v.tel?`<div class="small" style="font-weight:800;color:var(--gray)">${esc(v.tel)}</div>`:''}</div></div>`).join('')||'<div class="muted small">등록된 경기장이 없습니다.</div>'}</div>`;}
 function ds0(Y,M,d){return Y+'-'+p2(M)+'-'+p2(d);}
 function schEvModal(id,date){
   const sc=getSched();const e=id?sc.events.find(x=>x.id===id):null;
@@ -2714,6 +2714,7 @@ ACT.schSave=d=>{
 ACT.schDel=async d=>{if(!(await ask('이 일정을 삭제할까요?','삭제',true)))return;const sc=getSched();sc.events=sc.events.filter(x=>x.id!==d.id);saveSched(sc);closeModal();toast('삭제했습니다');};
 ACT.schVenues=()=>{const sc=getSched();openModal(`<h3>경기장 관리</h3><div class="small muted" style="margin-bottom:10px">약칭과 로고는 달력에, 이름·주소는 아래 경기장 주소 목록에 표시됩니다.</div><div id="mrows" class="vrows">${sc.venues.map(schRowV).join('')}</div><button class="btn sm" data-act="schRowAdd" data-k="v" style="margin-top:10px">+ 경기장 추가</button><div class="mact"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="schVenSave">저장</button></div>`);const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='620px';};
 ACT.schClasses=()=>{const sc=getSched();openModal(`<h3>종목 관리</h3><div class="small muted" style="margin-bottom:10px">색상 칸을 눌러 색을 바꾸고, 오른쪽 칩으로 달력에 보일 모양을 확인하세요.</div><div id="mrows" class="crows">${sc.classes.map(schRowC).join('')}</div><button class="btn sm" data-act="schRowAdd" data-k="c" style="margin-top:8px">+ 종목 추가</button><div class="mact"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="schClsSave">저장</button></div>`);};
+ACT.schVenList=()=>{const sc=getSched();openModal(`<div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">경기장 주소</h3><span class="sp"></span>${canEdit()?'<button class="btn sm pri" data-act="schVenues">+ 추가 · 관리</button>':''}</div>${schVenListHTML(sc)}<div class="mact"><button class="btn" data-act="close">닫기</button></div>`);const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='760px';};
 ACT.schRowAdd=d=>{const box=$('#mrows');if(!box)return;const t=document.createElement('div');t.innerHTML=d.k==='v'?schRowV({color:'#4a63c8'}):schRowC({color:'#1565c0'});box.appendChild(t.firstChild);};
 ACT.schRowDel=(d,el)=>{const r=el&&el.closest&&el.closest('.mr,.vr,.cr');if(r)r.remove();};
 ACT.schLogoRm=(d,el)=>{const r=el&&el.closest&&el.closest('.vr');if(!r)return;r.querySelector('.m-logo').value='';r.querySelector('.vr-pic').innerHTML='<span>+<br>로고</span><input type="file" class="vl-in" accept="image/*" style="display:none">';const b=r.querySelector('.vr-rm');if(b)b.style.display='none';};
@@ -2725,7 +2726,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.clas
   img.onerror=()=>toast('이미지를 읽을 수 없습니다');img.src=url;});
 ACT.schVenSave=()=>{const sc=getSched();const rows=[...document.querySelectorAll('#mrows .vr')];
   const list=rows.map(r=>({id:r.dataset.id||('v_'+uid()),key:r.querySelector('.m-key').value.trim(),name:r.querySelector('.m-name').value.trim(),addr:r.querySelector('.m-addr').value.trim(),tel:r.querySelector('.m-tel').value.trim(),color:r.querySelector('.m-color').value,logo:r.querySelector('.m-logo').value||''})).filter(v=>v.key||v.name);
-  list.forEach(v=>{if(!v.key)v.key=v.name.slice(0,3);});sc.venues=list;saveSched(sc);closeModal();toast('경기장을 저장했습니다');};
+  list.forEach(v=>{if(!v.key)v.key=v.name.slice(0,3);});sc.venues=list;saveSched(sc);toast('경기장을 저장했습니다');ACT.schVenList();};
 ACT.schClsSave=()=>{const sc=getSched();const rows=[...document.querySelectorAll('#mrows .cr')];
   const list=rows.map(r=>({id:r.dataset.id||('c_'+uid()),name:r.querySelector('.m-name').value.trim(),color:r.querySelector('.m-color').value})).filter(c=>c.name);
   sc.classes=list;sc.events.forEach(e=>{e.classes=(e.classes||[]).filter(id=>list.some(c=>c.id===id));});saveSched(sc);closeModal();toast('종목을 저장했습니다');};
