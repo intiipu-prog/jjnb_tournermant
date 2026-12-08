@@ -624,6 +624,11 @@ tr.dgo{cursor:pointer}tr.dgo:hover td{background:#f6f8fc}
 .dh-main .btn:not(.pri):not(.dark){background:transparent;border-color:#4a5160;color:#e6e9ef}
 .dh-main .btn:not(.pri):not(.dark):hover{background:#242932}
 .dh-side{background:#fff!important;font-size:14px!important}.dh-side dt{color:#5b6778;font-weight:600}.dh-side dd{color:#14161b;font-weight:800!important}
+/* 대시보드 히어로: 버튼 우측 상단 */
+.dh-main{position:relative}
+.dh-main .dh-l{padding-right:170px}
+.dh-main .dh-act{position:absolute;top:14px;right:16px;margin:0}
+@media(max-width:720px){.dh-main .dh-l{padding-right:0}.dh-main .dh-act{position:static;margin-top:12px}}
 .trc .podium{font-size:14px;gap:3px 8px;margin-top:6px}.trc .podium .medal{width:17px;height:17px;font-size:11px}
 </style>
 </head>
@@ -1117,11 +1122,11 @@ function vDash(){
     <dl class="dh-side"><dt>참가자</dt><dd>${activeList(hero).length}명</dd><dt>방식</dt><dd>${esc(kindLabel(tKind(hero))||'-')}</dd><dt>일자</dt><dd>${esc(hero.date||'-')}</dd><dt>전체 대회</dt><dd>${yr}회</dd></dl></div>`;}
   const chip=(k,l,cls)=>`<button class="dcnt${f===k?' on':''}" data-act="dashFilter" data-v="${k}"><span class="dpill ${cls}">${l}</span><b>${cnt(k)}</b></button>`;
   h+=`<div class="dcnts">${chip('all','전체','all')}${chip('active','진행 중','run')}${chip('planned','예정','idle')}${chip('done','완료','ok')}${chip('cancelled','취소','late')}</div>`;
-  const rows=all.filter(t=>f==='all'||t.status===f).slice(0,S.tab.dashAll?1000:10);
+  const rows=all.filter(t=>f==='all'||t.status===f).slice(0,S.tab.dashN||5);
   const total=all.filter(t=>f==='all'||t.status===f).length;
   h+=`<div class="sect"><h2>대회 목록</h2><span class="small muted">행을 누르면 대진표로 이동</span></div>`;
   if(!rows.length)h+=`<div class="card empty">아직 대회가 없습니다.${canEdit()?'<br>선수 명단을 등록한 뒤 대회를 개최해 보세요.':''}</div>`;
-  else h+=`<div class="tbwrap dtb"><table class="tb"><thead><tr><th>대회</th><th>날짜</th><th>방식</th><th>참가</th><th>진행률</th><th>상태</th><th>순위 (1~4위)</th></tr></thead><tbody>${rows.map(t=>{const pc=dashPct(t);const sc=t.status==='done'?'ok':t.status==='active'?'run':t.status==='cancelled'?'late':'idle';const sl=t.status==='done'?'완료':t.status==='active'?'진행 중':t.status==='cancelled'?'취소':'예정';return `<tr class="dgo" data-act="nav" data-h="t-${t.id}"><td><span class="ddot ${sc}"></span><b>${esc(t.name)}</b></td><td style="white-space:nowrap">${esc((t.date||'').slice(5).replace('-','/'))}</td><td>${esc(kindLabel(tKind(t))||'-')}</td><td style="white-space:nowrap">${activeList(t).length}명</td><td style="white-space:nowrap"><span class="dmini"><i style="width:${pc}%"></i></span>${pc}%</td><td><span class="dpill ${sc}">${sl}</span></td><td>${t.status==='done'?dashRank(t):'<span class="muted">-</span>'}</td></tr>`;}).join('')}</tbody></table></div>${total>rows.length?`<div style="text-align:center;margin-top:8px"><button class="btn sm" data-act="dashMore">전체 ${total}건 보기</button></div>`:''}`;
+  else h+=`<div class="tbwrap dtb"><table class="tb"><thead><tr><th>대회</th><th>날짜</th><th>방식</th><th>참가</th><th>진행률</th><th>상태</th><th>순위 (1~4위)</th></tr></thead><tbody>${rows.map(t=>{const pc=dashPct(t);const sc=t.status==='done'?'ok':t.status==='active'?'run':t.status==='cancelled'?'late':'idle';const sl=t.status==='done'?'완료':t.status==='active'?'진행 중':t.status==='cancelled'?'취소':'예정';return `<tr class="dgo" data-act="nav" data-h="t-${t.id}"><td><span class="ddot ${sc}"></span><b>${esc(t.name)}</b></td><td style="white-space:nowrap">${esc((t.date||'').slice(5).replace('-','/'))}</td><td>${esc(kindLabel(tKind(t))||'-')}</td><td style="white-space:nowrap">${activeList(t).length}명</td><td style="white-space:nowrap"><span class="dmini"><i style="width:${pc}%"></i></span>${pc}%</td><td><span class="dpill ${sc}">${sl}</span></td><td>${t.status==='done'?dashRank(t):'<span class="muted">-</span>'}</td></tr>`;}).join('')}</tbody></table></div>${total>5?`<div style="text-align:center;margin-top:8px;display:flex;gap:6px;justify-content:center">${total>rows.length?`<button class="btn sm" data-act="dashMore">5개 더 보기 (${rows.length}/${total})</button>`:''}${rows.length>5?'<button class="btn sm" data-act="dashLess">접기</button>':''}</div>`:''}`;
   h+=`<div class="show-m">${communityCard()}</div>`;
   return h;
 }
@@ -1645,8 +1650,8 @@ ACT.tourMenu=()=>{openModal(`<h3>대회 관리</h3><div class="tmenu">${S._tbtns
 ACT.nav=d=>go(d.h);
 ACT.viewOnly=()=>{S.viewOnly=!S.viewOnly;renderShell();render();};
 ACT.tourFilter=d=>{S.tab.tourFilter=d.v;render();};
-ACT.dashFilter=d=>{S.tab.dashFilter=d.v;render();};
-ACT.dashMore=()=>{S.tab.dashAll=true;render();};
+ACT.dashFilter=d=>{S.tab.dashFilter=d.v;S.tab.dashN=5;render();};
+ACT.dashMore=()=>{S.tab.dashN=(S.tab.dashN||5)+5;render();};ACT.dashLess=()=>{S.tab.dashN=5;render();};
 ACT.ttab=d=>{S.tab[d.t]=d.v;render();window.scrollTo(0,0);};
 function T(d){const t=S.tours[d.t];if(!t)throw new Error('대회를 찾을 수 없습니다');return clone(t);}
 
