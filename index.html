@@ -835,6 +835,25 @@ h2.pg{font-size:20px;font-weight:800}
 .vedpop .lgpop{position:absolute;inset:0;border-radius:0}
 .clc.ro{cursor:default}.clc.ro:hover{transform:none;box-shadow:none}
 .sch-pane .sch-ven.svc{max-height:none!important}
+/* 부품 재고 */
+.pk-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pk{background:#fff;border:1px solid #d6dde8;border-radius:10px;padding:12px 14px;min-width:0}.pk span{display:block;font-size:12px;color:#5b6778;font-weight:600}.pk b{display:block;font-size:22px;font-weight:800;color:#14161b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk small{font-size:11.5px;color:#8793a5}
+.pk.dark{background:#14161b;border-color:#14161b}.pk.dark span,.pk.dark small{color:#aeb6c4}.pk.dark b{color:#fff}
+.pk.warn b{color:#b3261e}
+.pt-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pt-2col>.card{margin:0}
+.pt-cat{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:#e3eaf7;color:#1f3a6e;white-space:nowrap}
+.pt-img{border-radius:6px;object-fit:cover;background:#f3f5f8;border:1px solid #e1e6ee;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.pt-noimg{font-size:11px;font-weight:700;color:#8793a5}
+.pt-q{display:inline-block;min-width:30px;text-align:center;font-weight:800;color:#1f3a6e;background:#e3eaf7;border-radius:999px;padding:1px 8px;font-size:13px}.pt-q.low{background:#fde0dc;color:#a3231a}.pt-q.z{background:#f3f5f8;color:#b3bccb}
+.pt-tb td{vertical-align:middle}.pt-nm{cursor:pointer;min-width:160px}.pt-nm b{display:block;font-size:13.5px}.pt-nm small{display:block;font-size:11.5px;color:#8793a5}.pt-nm:hover b{color:#1f3a6e;text-decoration:underline}
+.pt-act{white-space:nowrap}.pt-act .btn{padding:3px 8px!important;font-size:12px!important}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.pt-bar{gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}.pt-bar .ttabs{margin:0}
+.pt-list{display:flex;flex-direction:column;gap:4px}.pt-li{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #e6ebf2;border-radius:8px;cursor:pointer}.pt-li:hover{border-color:#1f3a6e}.pt-li-b{flex:1;min-width:0}.pt-li-b b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pt-li-b small{color:#8793a5;font-size:11px}
+.pi-top{display:flex;gap:12px;align-items:flex-start}
+.pi-pic{width:96px;height:96px;flex:none;border:1px dashed #b9c4d6;border-radius:10px;background:#f3f5f8;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#5b6778;cursor:pointer;overflow:hidden}.pi-pic img{width:100%;height:100%;object-fit:contain;background:#fff}.pi-pic small{font-size:10px;color:#8793a5}.pi-pic:hover{border-color:#1f3a6e}
+@media(max-width:900px){.pk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pt-2col{grid-template-columns:1fr}}
+@media(max-width:640px){.pt-tb th:nth-child(4),.pt-tb td:nth-child(4),.pt-tb th:nth-child(5),.pt-tb td:nth-child(5),.pt-tb th:nth-child(8),.pt-tb td:nth-child(8){display:none}}
 /* 선수 명단 간략화 */
 .pl-hd{gap:8px 10px}.pl-hd .pg{margin:0}
 .pl-q{border:1px solid #d6dde8;border-radius:6px;padding:5px 10px;font-size:13px;height:30px;box-sizing:border-box;width:200px;max-width:100%;background:#fff}
@@ -1177,7 +1196,7 @@ function renderShell(){
   const wl=watchList();
   const alBtn=`<a href="#" class="qrbtn albtn ${wl.length?'on':''}" data-act="watch" title="선수 차례 알림">🔔<span>${wl.length?`알림 ${wl.length}명`:'알림 신청'}</span></a>`;
   const qrBtn=watchUrl()?`<a href="#" class="qrbtn" data-act="qrWatch" title="대진표 QR (관람모드)"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm11-2h2v2h-2v-2zm-3 0h2v2h-2v-2zm3 3h2v2h-2v-2zm3-3h2v2h-2v-2zm0 3h2v5h-5v-2h3v-3zm-6 2h2v3h-2v-3z"/></svg><span>QR</span></a>`:'';
-  $('#nav').innerHTML=`<div class="navs">${NAV.filter(n=>canEdit()||n[0]!=='config').map(n=>`<a href="#${n[0]}" class="${base===n[0]?'on':''}">${n[1]}</a>`).join('')}</div>`+alBtn+qrBtn+(canEdit()?`<a href="#new" class="newbtn ${base==='new'?'on':''}">+ <span class="lg2">대회 </span>개최</a>`:'');
+  $('#nav').innerHTML=`<div class="navs">${NAV.filter(n=>canEdit()||(n[0]!=='config'&&n[0]!=='parts')).map(n=>`<a href="#${n[0]}" class="${base===n[0]?'on':''}">${n[1]}</a>`).join('')}</div>`+alBtn+qrBtn+(canEdit()?`<a href="#new" class="newbtn ${base==='new'?'on':''}">+ <span class="lg2">대회 </span>개최</a>`:'');
   let mb='';
   if(S.mode==='fb'){
     if(S.fbUser)mb=`<div class="modebar ro">진행자 로그인: ${esc(S.fbUser.email||'')} · ${S.viewOnly?'<a href="#" data-act="viewOnly">진행자 모드로 전환</a> · ':''}<a href="#" data-act="logout">로그아웃</a></div>`;
@@ -1237,7 +1256,7 @@ function render(fromData){
     else if(r==='hof')html=vHof();
     else if(r==='sched')html=vSched();
     else if(r==='track')html=vTrack();
-    else if(r==='parts')html=`<div class="pgrow"><h2 class="pg">부품</h2></div><div class="card empty" style="padding:60px 20px">준비 중입니다.</div>`;
+    else if(r==='parts')html=vParts();
     else if(r==='config')html=vConfig();
     else if(r.indexOf('t-')===0)html=vTour(r.slice(2));
     else html=vDash();
@@ -2950,6 +2969,157 @@ ACT.schPng=async()=>{const m=document.getElementById('sch-outm');if(m)m.classLis
   if(vused.length){y+=26;F(14,800);g.fillStyle='#1f3a6e';g.fillText('경기장',pad,y);y+=10;const colW=(W-pad*2)/3;
     vused.forEach((v,i)=>{const cx2=pad+colW*(i%3),cy=y+Math.floor(i/3)*26;const w=chip(cx2,cy,v.key,v.color||'#888',11);F(12.5,500);g.fillStyle='#2b3445';g.fillText(fit((v.name||'')+(v.addr?' · '+v.addr:''),colW-w-14),cx2+w+6,cy+13);});}
   cv.toBlob(b=>{if(b)saveFile(hd&&hd.name||fn,b,hd);else toast('이미지를 만들 수 없습니다');},'image/png');};
+/* ================= 부품 재고 (편집자 전용) ================= */
+var PT_CATS=['킷','부품','기타'];
+function ptCat(c){c=String(c||'').trim();const n=c.toLowerCase();if(!c)return '기타';if(n==='kit'||c==='킷')return '킷';if(n==='part'||n==='parts'||c==='부품')return '부품';if(n==='etc'||n==='etc.'||c==='기타')return '기타';return c;}
+function ptSleep(ms){return new Promise(r=>setTimeout(r,ms));}
+async function ptWrite(path,data){queueWrite(path,data);let n=0;while(Object.values(infl).filter(Boolean).length>6&&n<400){await ptSleep(40);n++;}}
+function ptEnsure(){
+  if(S.ptSub)return;S.ptSub=true;S.parts=S.parts||{};S.ptx=S.ptx||{};
+  if(DB){
+    DB.collection('parts').onSnapshot(qs=>{const m={};qs.docs.forEach(d=>{const o=parseJ((d.data()||{}).json,null);if(o&&o.id)m[o.id]=o;});S.parts=m;S.ptLoaded=true;if(route()==='parts')render(true);},e=>{S.ptLoaded=true;S.ptErr=(e&&e.message)||'읽기 실패';if(route()==='parts')render(true);});
+    DB.collection('ptx').onSnapshot(qs=>{const m={};qs.docs.forEach(d=>{const a=parseJ((d.data()||{}).json,[]);if(Array.isArray(a))m[d.id]=a;});S.ptx=m;if(route()==='parts')render(true);},()=>{});
+  }else{
+    try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;
+      if(k.indexOf('jjnb:parts/')===0){const o=parseJ(JSON.parse(localStorage.getItem(k)).json,null);if(o&&o.id)S.parts[o.id]=o;}
+      if(k.indexOf('jjnb:ptx/')===0){S.ptx[k.slice(9)]=parseJ(JSON.parse(localStorage.getItem(k)).json,[]);}}}catch(e){}
+    S.ptLoaded=true;
+  }
+}
+function ptTxAll(){const a=[];Object.values(S.ptx||{}).forEach(l=>(l||[]).forEach(t=>a.push(t)));return a.sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.at||0)-(x.at||0));}
+function ptStock(){const q={};ptTxAll().forEach(t=>{q[t.item]=(q[t.item]||0)+(t.type==='out'?-1:1)*(+t.qty||0);});return q;}
+function ptSaveItem(o){o.updatedAt=Date.now();S.parts[o.id]=o;render(true);return ptWrite('parts/'+o.id,{json:JSON.stringify(o),updatedAt:o.updatedAt});}
+function ptSaveMonth(ym){const l=S.ptx[ym]||[];render(true);if(!l.length){delete S.ptx[ym];queueDelete('ptx/'+ym);return Promise.resolve();}return ptWrite('ptx/'+ym,{json:JSON.stringify(l),updatedAt:Date.now()});}
+function ptAddTx(t){const ym=(t.date||today()).slice(0,7);(S.ptx[ym]=S.ptx[ym]||[]).push(t);return ptSaveMonth(ym);}
+function ptThumb(src,M){return new Promise(res=>{const img=new Image();img.onload=()=>{const k=Math.min(1,(M||120)/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.72));};img.onerror=()=>res('');img.src=src;});}
+function ptMoney(n){return (Math.round(+n||0)).toLocaleString('ko-KR');}
+
+function vParts(){
+  if(!canEdit())return `<div class="pgrow"><h2 class="pg">부품</h2></div><div class="card empty" style="padding:60px 20px">🔒 부품 재고는 진행자(편집 권한)만 볼 수 있습니다.</div>`;
+  ptEnsure();
+  const st=S.tab.pt||'dash';const tb=(k,l)=>`<button class="${st===k?'on':''}" data-act="ptTab" data-v="${k}">${l}</button>`;
+  let h=`<div class="pgrow"><h2 class="pg">부품 재고</h2><div class="ttabs">${tb('dash','대시보드')}${tb('stock','재고 현황')}${tb('tx','입출고 내역')}${tb('data','데이터')}</div><span class="sp"></span><button class="btn sm" data-act="ptTxNew" data-t="in">＋ 입고</button><button class="btn sm" data-act="ptTxNew" data-t="out">－ 출고</button><button class="btn sm pri" data-act="ptItem" data-id="">+ 품목 추가</button></div>`;
+  if(!S.ptLoaded)return h+'<div class="card empty">불러오는 중…</div>';
+  if(S.ptErr)h+=`<div class="card" style="color:#a3231a">부품 데이터를 읽지 못했습니다: ${esc(S.ptErr)}</div>`;
+  const items=Object.values(S.parts||{}),q=ptStock(),txs=ptTxAll();
+  if(st==='stock')h+=ptStockHTML(items,q);else if(st==='tx')h+=ptTxHTML(txs);else if(st==='data')h+=ptDataHTML(items,txs);else h+=ptDashHTML(items,q,txs);
+  return h;
+}
+function ptDashHTML(items,q,txs){
+  const qty=items.reduce((a,o)=>a+Math.max(0,q[o.id]||0),0),val=items.reduce((a,o)=>a+Math.max(0,q[o.id]||0)*(+o.price||0),0);
+  const low=items.filter(o=>(+o.min||0)>0&&(q[o.id]||0)<=+o.min);const ym=today().slice(0,7);const mt=txs.filter(t=>(t.date||'').slice(0,7)===ym);
+  const cats={};items.forEach(o=>{const c=ptCat(o.cat);cats[c]=cats[c]||{n:0,q:0};cats[c].n++;cats[c].q+=Math.max(0,q[o.id]||0);});
+  const kp=(l,v,s,c)=>`<div class="pk${c?' '+c:''}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  let h=`<div class="pk-grid">${kp('등록 품목',items.length.toLocaleString(),'보유 '+items.filter(o=>(q[o.id]||0)>0).length+'종')}${kp('총 재고 수량',qty.toLocaleString()+'개')}${kp('재고 금액 (정가)',ptMoney(val)+'원','',' dark')}${kp('부족 품목',low.length+'종','최소 재고 이하',low.length?'warn':'')}${kp('이번 달 입출고',mt.length+'건','입고 '+mt.filter(t=>t.type!=='out').length+' · 출고 '+mt.filter(t=>t.type==='out').length)}</div>`;
+  h+=`<div class="pt-2col"><div class="card"><h3>분류별 현황</h3>${Object.keys(cats).length?`<table class="tb"><thead><tr><th>분류</th><th class="num">품목</th><th class="num">재고</th></tr></thead><tbody>${Object.entries(cats).sort((a,b)=>b[1].n-a[1].n).map(([c,v])=>`<tr class="dgo" data-act="ptCatGo" data-v="${esc(c)}"><td><span class="pt-cat">${esc(c)}</span></td><td class="num">${v.n}</td><td class="num"><b>${v.q.toLocaleString()}</b></td></tr>`).join('')}</tbody></table>`:'<div class="empty">등록된 품목이 없습니다. [데이터] 탭에서 창고 백업을 가져오거나 품목을 추가하세요.</div>'}</div>
+   <div class="card"><h3>부족 품목 <small class="muted">${low.length}종</small></h3>${low.length?`<div class="pt-list">${low.slice(0,12).map(o=>`<div class="pt-li" data-act="ptItem" data-id="${o.id}">${ptImg(o,28)}<div class="pt-li-b"><b>${esc(o.name)}</b><small>${esc(o.code||'')}</small></div><span class="pt-q low">${q[o.id]||0} / ${o.min}</span></div>`).join('')}</div>`:'<div class="empty">부족한 품목이 없습니다.</div>'}</div></div>`;
+  h+=`<div class="card"><h3>최근 입출고</h3>${txs.length?ptTxTable(txs.slice(0,10),false):'<div class="empty">입출고 내역이 없습니다.</div>'}</div>`;
+  return h;
+}
+function ptImg(o,sz){return o.img?`<img class="pt-img" src="${esc(o.img)}" style="width:${sz}px;height:${sz}px" alt="">`:`<span class="pt-img pt-noimg" style="width:${sz}px;height:${sz}px">${esc((ptCat(o.cat)||'?').slice(0,1))}</span>`;}
+function ptStockHTML(items,q){
+  const f=S.tab.ptf||{q:'',c:'',z:false};const s=(f.q||'').trim().toLowerCase();
+  const cats=[...new Set(items.map(o=>ptCat(o.cat)))];
+  let list=items.filter(o=>(f.z||(q[o.id]||0)!==0||!Object.keys(S.ptx||{}).length)&&(!f.c||ptCat(o.cat)===f.c)&&(!s||`${o.name} ${o.code||''} ${o.chassis||''} ${o.location||''} ${o.note||''}`.toLowerCase().includes(s)));
+  list.sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'ko',{numeric:true})||String(a.name).localeCompare(String(b.name)));
+  const ch=(k,l)=>`<button class="${(f.c||'')===k?'on':''}" data-act="ptF" data-k="c" data-v="${esc(k)}">${esc(l)}</button>`;
+  const shown=list.slice(0,S.tab.ptN||200);
+  return `<div class="card"><div class="row pt-bar"><div class="ttabs">${ch('','전체')}${cats.map(c=>ch(c,c)).join('')}</div><input id="pt-q" class="pl-q" value="${esc(f.q||'')}" placeholder="🔍 품명·코드·섀시·위치"><label class="small" style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" data-act="ptF" data-k="z" ${f.z?'checked':''}>재고 0 포함</label><span class="sp"></span><span class="small muted">${list.length.toLocaleString()}종 · ${list.reduce((a,o)=>a+Math.max(0,q[o.id]||0),0).toLocaleString()}개</span></div>
+   <div class="tbwrap"><table class="tb pt-tb"><thead><tr><th></th><th>코드</th><th>품명</th><th>분류</th><th>섀시</th><th class="num">정가</th><th class="num">재고</th><th>위치</th><th></th></tr></thead><tbody>${shown.map(o=>{const n=q[o.id]||0,lw=(+o.min||0)>0&&n<=+o.min;return `<tr><td>${ptImg(o,34)}</td><td class="mono">${esc(o.code||'')}</td><td class="pt-nm" data-act="ptItem" data-id="${o.id}"><b>${esc(o.name)}</b>${o.note?`<small>${esc(o.note)}</small>`:''}</td><td><span class="pt-cat">${esc(ptCat(o.cat))}</span></td><td>${esc(o.chassis||'')}</td><td class="num">${o.price?ptMoney(o.price):'-'}</td><td class="num"><span class="pt-q${lw?' low':n>0?'':' z'}">${n}</span></td><td class="small">${esc(o.location||'')}</td><td class="pt-act"><button class="btn sm" data-act="ptTxNew" data-t="in" data-id="${o.id}">입고</button><button class="btn sm" data-act="ptTxNew" data-t="out" data-id="${o.id}">출고</button></td></tr>`;}).join('')||`<tr><td colspan="9" class="empty">조건에 맞는 품목이 없습니다.</td></tr>`}</tbody></table></div>
+   ${list.length>shown.length?`<div style="text-align:center;margin-top:8px"><button class="btn sm" data-act="ptMore">더 보기 (${shown.length}/${list.length})</button></div>`:''}</div>`;
+}
+function ptTxTable(rows,ed){
+  return `<div class="tbwrap"><table class="tb pt-tb"><thead><tr><th>날짜</th><th>구분</th><th>품목</th><th class="num">수량</th><th class="num">단가</th><th>메모</th>${ed?'<th></th>':''}</tr></thead><tbody>${rows.map(t=>{const o=S.parts[t.item]||{name:'(삭제된 품목)'};return `<tr><td class="mono" style="white-space:nowrap">${esc(t.date||'')}</td><td><span class="dpill ${t.type==='out'?'late':'ok'}">${t.type==='out'?'출고':'입고'}</span></td><td class="pt-nm" ${o.id?`data-act="ptItem" data-id="${o.id}"`:''}><b>${esc(o.name)}</b><small>${esc(o.code||'')}</small></td><td class="num"><b>${t.type==='out'?'-':'+'}${+t.qty||0}</b></td><td class="num">${t.price?ptMoney(t.price):'-'}</td><td class="small">${esc(t.memo||'')}</td>${ed?`<td><button class="btn sm red" data-act="ptTxDel" data-id="${t.id}" data-ym="${esc((t.date||'').slice(0,7))}">삭제</button></td>`:''}</tr>`;}).join('')}</tbody></table></div>`;
+}
+function ptTxHTML(txs){
+  const f=S.tab.ptt||{t:'',m:'',q:''};const s=(f.q||'').trim().toLowerCase();
+  const months=Object.keys(S.ptx||{}).sort().reverse();
+  const rows=txs.filter(t=>(!f.t||(f.t==='out')===(t.type==='out'))&&(!f.m||(t.date||'').slice(0,7)===f.m)&&(!s||`${(S.parts[t.item]||{}).name||''} ${(S.parts[t.item]||{}).code||''} ${t.memo||''}`.toLowerCase().includes(s)));
+  const tb=(k,l)=>`<button class="${(f.t||'')===k?'on':''}" data-act="ptTF" data-k="t" data-v="${k}">${l}</button>`;
+  const sum=rows.reduce((a,t)=>{a[t.type==='out'?'o':'i']+=+t.qty||0;return a;},{i:0,o:0});
+  return `<div class="card"><div class="row pt-bar"><div class="ttabs">${tb('','전체')}${tb('in','입고')}${tb('out','출고')}</div><select id="pt-m" class="pl-q" style="width:auto"><option value="">전체 기간</option>${months.map(m=>`<option value="${m}" ${f.m===m?'selected':''}>${m}</option>`).join('')}</select><input id="pt-tq" class="pl-q" value="${esc(f.q||'')}" placeholder="🔍 품명·코드·메모"><span class="sp"></span><span class="small muted">${rows.length}건 · 입고 ${sum.i} · 출고 ${sum.o}</span></div>
+   ${rows.length?ptTxTable(rows.slice(0,S.tab.ptTN||200),true):'<div class="empty">입출고 내역이 없습니다.</div>'}${rows.length>(S.tab.ptTN||200)?`<div style="text-align:center;margin-top:8px"><button class="btn sm" data-act="ptTMore">더 보기</button></div>`:''}</div>`;
+}
+function ptDataHTML(items,txs){
+  return `<div class="card"><h3>창고 프로그램에서 가져오기</h3><div class="small muted" style="margin-bottom:10px">'MINI4WD WAREHOUSE(재고 관리 프로그램)'의 <b>설정 → 전체 백업(JSON)</b> 파일이나 내보낸 <b>단독 HTML</b> 파일을 선택하세요. 같은 ID의 품목·내역은 덮어쓰고, 사진은 작게 줄여 저장합니다.</div>
+   <div class="row" style="gap:6px"><label class="btn pri" style="cursor:pointer">📂 백업 파일 선택<input type="file" id="pt-imp" accept=".json,.html,.htm,application/json,text/html" style="display:none"></label><span id="pt-imp-st" class="small muted"></span></div></div>
+   <div class="card"><h3>내보내기</h3><div class="row" style="gap:6px"><button class="btn" data-act="ptExpXlsx">📊 엑셀 (재고·내역)</button><button class="btn" data-act="ptExpJson">💾 백업 JSON</button></div><div class="small muted" style="margin-top:6px">품목 ${items.length.toLocaleString()}개 · 입출고 ${txs.length.toLocaleString()}건</div></div>
+   <div class="card"><h3 style="color:#a3231a">초기화</h3><div class="small muted" style="margin-bottom:8px">부품 품목과 입출고 내역을 모두 지웁니다. 되돌릴 수 없으니 먼저 백업하세요.</div><button class="btn red" data-act="ptWipe">전체 삭제</button></div>`;
+}
+ACT.ptTab=d=>{S.tab.pt=d.v;render();};
+ACT.ptCatGo=d=>{S.tab.pt='stock';S.tab.ptf=Object.assign({},S.tab.ptf||{},{c:d.v});render();};
+ACT.ptF=(d,el)=>{const f=Object.assign({q:'',c:'',z:false},S.tab.ptf||{});if(d.k==='z')f.z=el.checked;else f[d.k]=d.v;S.tab.ptf=f;S.tab.ptN=200;render();};
+ACT.ptTF=d=>{S.tab.ptt=Object.assign({},S.tab.ptt||{},{[d.k]:d.v});render();};
+ACT.ptMore=()=>{S.tab.ptN=(S.tab.ptN||200)+200;render();};
+ACT.ptTMore=()=>{S.tab.ptTN=(S.tab.ptTN||200)+200;render();};
+document.addEventListener('input',e=>{const id=e.target.id;
+  if(id==='pt-q'){S.tab.ptf=Object.assign({},S.tab.ptf||{},{q:e.target.value});clearTimeout(S._ptq);S._ptq=setTimeout(()=>{const p=e.target.selectionStart;render();const i=$('#pt-q');if(i){i.focus();i.setSelectionRange(p,p);}},250);}
+  if(id==='pt-tq'){S.tab.ptt=Object.assign({},S.tab.ptt||{},{q:e.target.value});clearTimeout(S._ptq);S._ptq=setTimeout(()=>{const p=e.target.selectionStart;render();const i=$('#pt-tq');if(i){i.focus();i.setSelectionRange(p,p);}},250);}});
+document.addEventListener('change',e=>{if(e.target.id==='pt-m'){S.tab.ptt=Object.assign({},S.tab.ptt||{},{m:e.target.value});render();}
+  if(e.target.id==='pt-imp'&&e.target.files[0]){ptImport(e.target.files[0]);e.target.value='';}
+  if(e.target.id==='pi-file'&&e.target.files[0]){const r=new FileReader();r.onload=async()=>{const d=await ptThumb(r.result,240);if(d)ptSetPic(d);};r.readAsDataURL(e.target.files[0]);}});
+document.addEventListener('paste',e=>{if(!document.getElementById('pi-pic'))return;const it=[...((e.clipboardData&&e.clipboardData.items)||[])].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(!it)return;e.preventDefault();const r=new FileReader();r.onload=async()=>{const d=await ptThumb(r.result,240);if(d)ptSetPic(d);};r.readAsDataURL(it.getAsFile());});
+function ptSetPic(d){const p=$('#pi-pic');if(!p)return;$('#pi-img').value=d;p.innerHTML=d?`<img src="${d}" alt="">`:'<span>+ 사진<br><small>클릭 또는 Ctrl+V</small></span>';}
+ACT.ptItem=d=>{const o=S.parts[d.id]||{id:'',cat:'부품',code:'',name:'',chassis:'',price:'',min:'',location:'',note:'',img:''};const q=ptStock()[o.id]||0;
+  const cats=[...new Set(PT_CATS.concat(Object.values(S.parts).map(x=>ptCat(x.cat))))];
+  openModal(`<div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">${o.id?'품목 수정':'품목 추가'}</h3>${o.id?`<span class="pt-q" style="margin-left:8px">재고 ${q}</span>`:''}<span class="sp"></span><button type="button" class="vr-x" data-act="close">✕</button></div>
+   <div class="pi-top"><label class="pi-pic" id="pi-pic" title="사진 (클릭 또는 Ctrl+V)">${o.img?`<img src="${esc(o.img)}" alt="">`:'<span>+ 사진<br><small>클릭 또는 Ctrl+V</small></span>'}<input type="file" id="pi-file" accept="image/*" style="display:none"></label><input type="hidden" id="pi-img" value="${esc(o.img||'')}">
+    <div style="flex:1;min-width:0"><div class="sf-l">분류</div><div class="sf-cls" id="pi-cats">${cats.map(c=>`<label class="sf-tg" style="--c:#1f3a6e;--t:#fff"><input type="radio" name="pi-cat" value="${esc(c)}" ${ptCat(o.cat)===c?'checked':''}>${esc(c)}</label>`).join('')}</div>
+    <div class="sf-grid" style="margin-top:8px"><div class="vf"><label class="sf-l">코드(품번)</label><input id="pi-code" class="sf-in" value="${esc(o.code||'')}"></div><div class="vf"><label class="sf-l">섀시</label><input id="pi-ch" class="sf-in" value="${esc(o.chassis||'')}" placeholder="MA, FM-A …"></div></div></div></div>
+   <div class="vf" style="margin-top:8px"><label class="sf-l">품명 *</label><input id="pi-name" class="sf-in" value="${esc(o.name||'')}"></div>
+   <div class="sf-grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:8px"><div class="vf"><label class="sf-l">정가(원)</label><input id="pi-price" class="sf-in" type="number" min="0" value="${esc(o.price||'')}"></div><div class="vf"><label class="sf-l">최소 재고</label><input id="pi-min" class="sf-in" type="number" min="0" value="${esc(o.min||'')}"></div><div class="vf"><label class="sf-l">보관 위치</label><input id="pi-loc" class="sf-in" value="${esc(o.location||'')}"></div></div>
+   <div class="vf" style="margin-top:8px"><label class="sf-l">메모</label><input id="pi-note" class="sf-in" value="${esc(o.note||'')}"></div>
+   ${o.id?'':`<div class="sf-grid" style="margin-top:8px"><div class="vf"><label class="sf-l">초기 입고 수량 (선택)</label><input id="pi-q0" class="sf-in" type="number" min="0" placeholder="0"></div><div></div></div>`}
+   <div class="mact">${o.id?`<button class="btn sm red" data-act="ptItemDel" data-id="${o.id}" style="margin-right:auto">삭제</button>`:''}<button class="btn sm" data-act="close">취소</button><button class="btn sm pri" data-act="ptItemSave" data-id="${o.id}">저장</button></div>`);
+  const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='520px';
+  const pic=$('#pi-pic');if(pic)pic.onclick=ev=>{if(ev.target.id!=='pi-file'){ev.preventDefault();$('#pi-file').click();}};};
+ACT.ptItemSave=async d=>{const name=$('#pi-name').value.trim();if(!name){toast('품명을 입력하세요');return;}
+  const c=document.querySelector('input[name="pi-cat"]:checked');const old=S.parts[d.id]||{};
+  const o=Object.assign({},old,{id:d.id||('p'+uid()),cat:c?c.value:'부품',code:$('#pi-code').value.trim(),name,chassis:$('#pi-ch').value.trim(),price:+$('#pi-price').value||0,min:+$('#pi-min').value||0,location:$('#pi-loc').value.trim(),note:$('#pi-note').value.trim(),img:$('#pi-img').value||''});
+  const q0=$('#pi-q0')?+$('#pi-q0').value||0:0;closeModal();ptSaveItem(o);
+  if(q0>0)ptAddTx({id:'t'+uid(),item:o.id,type:'in',date:today(),qty:q0,price:o.price||0,memo:'초기 입고',at:Date.now()});
+  toast(d.id?'품목을 수정했습니다':'품목을 추가했습니다');};
+ACT.ptItemDel=async d=>{const n=ptTxAll().filter(t=>t.item===d.id).length;if(!(await ask(n?`입출고 내역 ${n}건이 있는 품목입니다. 품목과 내역을 모두 삭제할까요?`:'이 품목을 삭제할까요?','삭제',true)))return;
+  const yms=new Set();Object.entries(S.ptx).forEach(([ym,l])=>{const k=l.filter(t=>t.item!==d.id);if(k.length!==l.length){S.ptx[ym]=k;yms.add(ym);}});yms.forEach(ptSaveMonth);
+  delete S.parts[d.id];queueDelete('parts/'+d.id);render();toast('삭제했습니다');};
+ACT.ptTxNew=d=>{const items=Object.values(S.parts).sort((a,b)=>String(a.name).localeCompare(String(b.name)));if(!items.length){toast('먼저 품목을 추가하세요');return;}
+  const sel=d.id?S.parts[d.id]:null;const q=ptStock();
+  openModal(`<div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">입출고 등록</h3><span class="sp"></span><button type="button" class="vr-x" data-act="close">✕</button></div>
+   <div class="sf-cls" style="margin-bottom:10px"><label class="sf-tg" style="--c:#14602a;--t:#fff"><input type="radio" name="tx-t" value="in" ${d.t!=='out'?'checked':''}>입고</label><label class="sf-tg" style="--c:#a3231a;--t:#fff"><input type="radio" name="tx-t" value="out" ${d.t==='out'?'checked':''}>출고</label></div>
+   <div class="vf"><label class="sf-l">품목 (품명·코드 검색)</label><input id="tx-item" class="sf-in" list="tx-items" value="${sel?esc((sel.code?sel.code+' · ':'')+sel.name):''}" placeholder="품명이나 코드를 입력"><datalist id="tx-items">${items.map(o=>`<option value="${esc((o.code?o.code+' · ':'')+o.name)}">재고 ${q[o.id]||0}</option>`).join('')}</datalist></div>
+   <div class="sf-grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:8px"><div class="vf"><label class="sf-l">날짜</label><input id="tx-date" type="date" class="sf-in" value="${today()}"></div><div class="vf"><label class="sf-l">수량</label><input id="tx-qty" type="number" min="1" class="sf-in" value="1"></div><div class="vf"><label class="sf-l">단가(원)</label><input id="tx-price" type="number" min="0" class="sf-in" value="${sel&&sel.price?sel.price:''}"></div></div>
+   <div class="vf" style="margin-top:8px"><label class="sf-l">메모</label><input id="tx-memo" class="sf-in" placeholder="예) 대회 상품, 판매, 매입처"></div>
+   <div class="mact"><button class="btn sm" data-act="close">취소</button><button class="btn sm pri" data-act="ptTxSave">등록</button></div>`);
+  const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='460px';setTimeout(()=>{const i=sel?$('#tx-qty'):$('#tx-item');if(i)i.focus();},50);};
+ACT.ptTxSave=()=>{const v=$('#tx-item').value.trim();const o=Object.values(S.parts).find(x=>((x.code?x.code+' · ':'')+x.name)===v)||Object.values(S.parts).find(x=>x.code&&String(x.code)===v)||Object.values(S.parts).find(x=>x.name===v);
+  if(!o){toast('목록에서 품목을 선택하세요');return;}const qty=+$('#tx-qty').value||0;if(qty<=0){toast('수량을 입력하세요');return;}
+  const type=(document.querySelector('input[name="tx-t"]:checked')||{}).value||'in';const cur=ptStock()[o.id]||0;
+  if(type==='out'&&qty>cur&&!confirm(`현재 재고(${cur})보다 많이 출고합니다. 계속할까요?`))return;
+  ptAddTx({id:'t'+uid(),item:o.id,type,date:$('#tx-date').value||today(),qty,price:+$('#tx-price').value||0,memo:$('#tx-memo').value.trim(),at:Date.now()});closeModal();toast(`${o.name} ${type==='out'?'출고':'입고'} ${qty}개 등록`);};
+ACT.ptTxDel=(d,el)=>{if(!el.dataset.sure){el.dataset.sure='1';el.textContent='확인';return;}const l=S.ptx[d.ym]||[];S.ptx[d.ym]=l.filter(t=>t.id!==d.id);ptSaveMonth(d.ym);toast('내역을 삭제했습니다');};
+ACT.ptWipe=async()=>{if(!(await ask('부품 품목과 입출고 내역을 모두 삭제할까요?','전체 삭제',true)))return;Object.keys(S.parts).forEach(id=>queueDelete('parts/'+id));Object.keys(S.ptx).forEach(ym=>queueDelete('ptx/'+ym));S.parts={};S.ptx={};render();toast('모두 삭제했습니다');};
+ACT.ptExpJson=()=>{const b=new Blob([JSON.stringify({app:'JJNB-parts',items:S.parts,tx:ptTxAll()})],{type:'application/json'});saveFile('JJNB_부품_'+today()+'.json',b,null);};
+ACT.ptExpXlsx=async()=>{const X=await needXLSX();const q=ptStock();const wb=X.utils.book_new();
+  X.utils.book_append_sheet(wb,X.utils.json_to_sheet(Object.values(S.parts).map(o=>({코드:o.code||'',품명:o.name,분류:ptCat(o.cat),섀시:o.chassis||'',정가:+o.price||0,재고:q[o.id]||0,재고금액:(q[o.id]||0)*(+o.price||0),최소재고:+o.min||0,위치:o.location||'',메모:o.note||''}))),'재고현황');
+  X.utils.book_append_sheet(wb,X.utils.json_to_sheet(ptTxAll().map(t=>({날짜:t.date,구분:t.type==='out'?'출고':'입고',코드:(S.parts[t.item]||{}).code||'',품명:(S.parts[t.item]||{}).name||'',수량:+t.qty||0,단가:+t.price||0,메모:t.memo||''}))),'입출고내역');
+  const out=X.write(wb,{bookType:'xlsx',type:'array'});saveFile('JJNB_부품재고_'+today()+'.xlsx',new Blob([out],{type:MIME.xlsx[0]}),null);};
+async function ptImport(file){const stEl=()=>$('#pt-imp-st');const st=m=>{const e=stEl();if(e)e.textContent=m;};
+  try{st('파일 읽는 중…');let txt=await file.text();let j=null;
+    if(/^\s*</.test(txt)){const m=txt.match(/<script[^>]*id=["']m4-seed["'][^>]*>([\s\S]*?)<\/script>/i);if(!m)throw new Error('HTML 안에서 창고 데이터를 찾지 못했습니다');j=JSON.parse(m[1]);}
+    else j=JSON.parse(txt);txt=null;
+    const its=j.items||(j.data&&j.data.items)||{},txs=j.tx||j.transactions||(j.data&&j.data.tx)||{};
+    const iArr=Array.isArray(its)?its:Object.entries(its).map(([k,v])=>Object.assign({id:k},v));
+    const tArr=Array.isArray(txs)?txs:Object.entries(txs).map(([k,v])=>Object.assign({id:k},v));
+    if(!iArr.length&&!tArr.length)throw new Error('품목/내역이 없는 파일입니다');
+    if(!(await ask(`품목 ${iArr.length.toLocaleString()}개, 입출고 ${tArr.length.toLocaleString()}건을 가져올까요?`,'가져오기')))return st('');
+    let n=0;for(const v of iArr){n++;if(n%10===0)st(`품목 저장 중 ${n} / ${iArr.length}`);
+      let img=S.parts[v.id]&&S.parts[v.id].img||'';if(typeof v.image==='string'&&/^data:image|^https?:/.test(v.image))img=await ptThumb(v.image,160)||img;
+      const o={id:String(v.id),cat:ptCat(v.cat),code:String(v.code||''),name:String(v.name||'(이름 없음)'),chassis:v.chassis||'',price:+v.price||0,min:+v.min||0,location:v.location||'',note:[v.note,v.condition].filter(Boolean).join(' · '),img,updatedAt:Date.now()};
+      S.parts[o.id]=o;await ptWrite('parts/'+o.id,{json:JSON.stringify(o),updatedAt:o.updatedAt});}
+    st('입출고 정리 중…');const by={};tArr.forEach(t=>{if(!t||!t.item)return;const x={id:String(t.id),item:String(t.item),type:t.type==='out'?'out':'in',date:String(t.date||today()).slice(0,10),qty:+t.qty||0,price:+t.price||0,memo:t.memo||'',at:+t.at||Date.now()};const ym=x.date.slice(0,7);(by[ym]=by[ym]||{})[x.id]=x;});
+    for(const [ym,m] of Object.entries(by)){const cur={};(S.ptx[ym]||[]).forEach(t=>cur[t.id]=t);Object.assign(cur,m);S.ptx[ym]=Object.values(cur);await ptSaveMonth(ym);}
+    st(`완료: 품목 ${iArr.length.toLocaleString()}개, 입출고 ${tArr.length.toLocaleString()}건`);render();toast('창고 데이터를 가져왔습니다');
+  }catch(e){console.error(e);st('');toast('가져오기 실패: '+(e&&e.message||e));}}
 ACT.schTab=d=>{S.tab.st=d.v;render();};
 ACT.schVenSel=d=>{S.tab.vsel=S.tab.vsel===d.id?'':d.id;ACT.schVenList();};
 ACT.schVenCopy=d=>{const v=getSched().venues.find(x=>x.id===d.id);if(!v||!v.addr)return;const t=v.addr;
