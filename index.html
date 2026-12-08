@@ -1745,12 +1745,17 @@ function schCityMapHTML(o){
   const used={};
   const arr=o.list.map((v,i)=>{const ad=v.addr||'',t2=(v.name||'')+' '+(v.key||'');const g=bs?(BS_GU.find(d=>ad.indexOf(/[구군]$/.test(d[0])?d[0]:d[0]+'구')>=0||ad.indexOf(d[0]+'군')>=0)||BS_GU.find(d=>ad.indexOf(d[0])>=0)||BS_GU.find(d=>t2.indexOf(d[0])>=0&&d[0]!=='기장')):null;
     let q=g?P(g[1],g[2]):P(c[1],c[2]);const k=q.map(n=>Math.round(n/14)).join(',');const n=used[k]=(used[k]||0)+1;
+    if(bs&&!g)return null;
     if(n>1||!g){const a=(i*2.4)%(2*Math.PI),r=g?14*(n-1):28+6*(i%3);q=[q[0]+Math.cos(a)*r,q[1]+Math.sin(a)*r];}
-    return {v:v,q:q};});
-  const pins=arr.map((p,i)=>{const q=p.q,v=p.v,col=v.color||'#1f3a6e';
-    const left=arr.some((o,j)=>j!==i&&o.q[0]>q[0]&&o.q[0]-q[0]<58&&Math.abs(o.q[1]-q[1])<16);
-    return `<g class="vm-pin" data-act="schVenRg" data-v="${esc(c[0])}" data-vid="${esc(v.id)}"><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="6" fill="${esc(col)}" stroke="#fff" stroke-width="2"/><text x="${(left?q[0]-9:q[0]+9).toFixed(1)}" y="${(q[1]+4).toFixed(1)}" text-anchor="${left?'end':'start'}" font-size="12" font-weight="700" fill="#14161b" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(v.key)}</text></g>`;}).join('');
-  return `<svg viewBox="0 0 368 300" class="vm-big vm-city">${land}<text x="10" y="20" font-size="13" font-weight="800" fill="#1f3a6e" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(c[0])} 상세 · ${o.list.length}곳</text>${pins}${bs?'<text x="300" y="290" font-size="12" fill="#8793a5">남해</text>':''}</svg>`;
+    return {v:v,q:q};}).filter(Boolean);
+  const unk=o.list.length-arr.length;const boxes=[];
+  const hit=(b)=>boxes.some(x=>b[0]<x[2]&&b[2]>x[0]&&b[1]<x[3]&&b[3]>x[1])||arr.some(o=>o.q[0]+7>b[0]&&o.q[0]-7<b[2]&&o.q[1]+7>b[1]&&o.q[1]-7<b[3]);
+  const pins=arr.map((p,i)=>{const q=p.q,v=p.v,col=v.color||'#1f3a6e';const w=String(v.key).length*12+4,h=14;
+    const cand=[[q[0]+9,q[1]+4,'start'],[q[0]-9,q[1]+4,'end'],[q[0],q[1]-11,'middle'],[q[0],q[1]+20,'middle']];
+    const bx=c0=>{const x=c0[2]==='start'?c0[0]:c0[2]==='end'?c0[0]-w:c0[0]-w/2;return [x,c0[1]-h+2,x+w,c0[1]+2];};
+    let L=cand.find(c0=>!hit(bx(c0)))||cand[0];boxes.push(bx(L));
+    return `<g class="vm-pin" data-act="schVenRg" data-v="${esc(c[0])}" data-vid="${esc(v.id)}"><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="6" fill="${esc(col)}" stroke="#fff" stroke-width="2"/><text x="${L[0].toFixed(1)}" y="${L[1].toFixed(1)}" text-anchor="${L[2]}" font-size="12" font-weight="700" fill="#14161b" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(v.key)}</text></g>`;}).join('');
+  return `<svg viewBox="0 0 368 300" class="vm-big vm-city">${land}<text x="10" y="20" font-size="13" font-weight="800" fill="#1f3a6e" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(c[0])} 상세 · ${o.list.length}곳</text>${unk?`<text x="10" y="36" font-size="11" fill="#8793a5">주소 미입력 ${unk}곳은 표시 안 됨</text>`:''}${pins}${bs?'<text x="300" y="290" font-size="12" fill="#8793a5">남해</text>':''}</svg>`;
 }
 function schVenMapHTML(vs){
   const g={};vs.forEach(v=>{const c=venCity(v);if(!c)return;(g[c[0]]=g[c[0]]||{c:c,list:[]}).list.push(v);});
