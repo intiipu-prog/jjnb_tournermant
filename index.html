@@ -724,6 +724,37 @@ h2.pg{font-size:20px;font-weight:800}
 .hoft2 .medal{width:16px;height:16px;font-size:10px}
 .hoft2 td{font-size:13.5px}
 @media(max-width:760px){.hof-top{grid-template-columns:1fr}.hof-q{width:160px}}
+/* ===== 모바일 최적화 ===== */
+@media(max-width:640px){
+ nav.tabs .wrap{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-top:6px!important;padding-bottom:6px!important}
+ nav.tabs .navs{display:contents!important}
+ nav.tabs a,nav.tabs a.qrbtn,nav.tabs a.albtn,nav.tabs a.newbtn{margin:0!important;padding:7px 2px!important;font-size:12px!important;justify-content:center;text-align:center;border-radius:6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;display:flex;align-items:center;gap:3px}
+ nav.tabs .navs a{background:#e6ebf2;color:#5b6778}
+ nav.tabs .navs a.on{background:#fff;color:#14161b;box-shadow:0 0 0 1px #1f3a6e inset;font-weight:700}
+ nav.tabs a.qrbtn span,nav.tabs a.albtn span{display:inline!important}
+ .pgrow{gap:6px 8px;margin-bottom:10px}
+ .ttabs{flex-wrap:wrap;width:100%}
+ .ttabs input{flex:1 1 60%!important;max-width:none!important;min-width:0!important;margin-left:0!important;order:9}.ttabs .btn{order:10}
+ .dtb{overflow:visible}
+ .dtb table{min-width:0!important}.dtb table,.dtb tbody{display:block}.dtb thead{display:none}
+ .dtb tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 12px;border-bottom:1px solid #e6ebf2}
+ .dtb td{display:block;border:0!important;padding:0!important;white-space:nowrap}
+ .dtb td:nth-child(1){order:0;flex:1 1 calc(100% - 90px);min-width:0;white-space:normal;font-size:14px}
+ .dtb td:nth-child(6){order:1}
+ .dtb td:nth-child(2){order:2;flex-basis:auto;font-size:12px;color:#5b6778}
+ .dtb td:nth-child(3){order:3;font-size:12px;color:#5b6778}
+ .dtb td:nth-child(4){order:4;font-size:12px;color:#5b6778}
+ .dtb td:nth-child(5){order:5;flex:1 1 90px}
+ .dtb td:nth-child(7){order:6;flex:1 1 100%;white-space:normal}
+ .plgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .plc{flex-wrap:wrap;padding:9px 10px!important}
+ .plc .pact{flex-direction:row!important;width:100%;gap:4px!important}
+ .plc .pact .btn{flex:1;justify-content:center;padding:4px 6px!important;font-size:12px!important}
+ .hof-tools{width:100%}.hof-q{flex:1;width:auto}
+ .dcnts{gap:6px}
+ .mbox{padding:16px;max-height:92vh;overflow:auto}
+ .vr-1{flex-wrap:wrap}.vr .m-key{width:64px}
+}
 .trc .podium{font-size:14px;gap:3px 8px;margin-top:6px}.trc .podium .medal{width:17px;height:17px;font-size:11px}
 </style>
 </head>
