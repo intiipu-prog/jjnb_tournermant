@@ -2609,7 +2609,9 @@ function schClsOf(tok,sc){
   const n=schNorm(tok);if(!n)return null;
   const ex=sc.classes.find(c=>schNorm(c.name)===n);if(ex)return ex.name;
   if(n==='MSPEED'||n==='SPEED'||n==='스피드'){const sp=sc.classes.find(c=>schNorm(c.name)==='스피드');return sp?sp.name:'스피드';}
+  if(n==='슈퍼키본킷'){const sk=sc.classes.find(c=>schNorm(c.name)==='슈퍼기본킷');return sk?sk.name:'슈퍼기본킷';}
   if(/^(M\d[A-Z]?|OPEN)$/.test(n))return String(tok).toUpperCase();
+  if(/^(비기너|스톡)$/.test(n))return String(tok);
   return null;
 }
 function schVenOf(tok,sc){
@@ -2617,21 +2619,30 @@ function schVenOf(tok,sc){
   return sc.venues.find(v=>schNorm(v.key)===n)||sc.venues.find(v=>schNorm(v.name)===n)||null;
 }
 function schMkItem(sc,Y,Mo,D,h,mi,rest){
-  if(!(Mo>=1&&Mo<=12&&D>=1&&D<=31&&h>=0&&h<=24))return {err:true};
-  const tk=String(rest||'').trim().split(/\s+/).filter(Boolean);
+  if(!(Mo>=1&&Mo<=12&&D>=1&&D<=31&&(h==null||(h>=0&&h<=24))))return {err:true};
+  let note='';rest=String(rest||'').replace(/\(([^)]*)\)/g,(m0,a)=>{note=a.trim();return ' ';});
+  const tk=rest.trim().split(/\s+/).filter(Boolean);
   if(!tk.length)return {err:true};
   const cls=[];
-  while(tk.length>1){const c=schClsOf(tk[tk.length-1],sc);if(!c)break;cls.unshift(c);tk.pop();}
+  while(tk.length>1){
+    let c=null;
+    if(tk.length>2){c=schClsOf(tk[tk.length-2]+' '+tk[tk.length-1],sc);if(c){cls.unshift(c);tk.pop();tk.pop();continue;}}
+    c=schClsOf(tk[tk.length-1],sc);if(!c)break;cls.unshift(c);tk.pop();
+  }
   let vtok='',title='';
   if(tk.length>=2){vtok=tk[0];title=tk.slice(1).join(' ');}
   else{vtok=tk[0];title='';}
-  const v=schVenOf(vtok,sc);
-  if(!v&&tk.length<2&&!cls.length)return {err:true};
-  return {date:Y+'-'+p2(Mo)+'-'+p2(D),time:p2(h)+':'+p2(mi||0),vkey:v?v.key:vtok,vnew:!v,title:title,cls:cls};
+  let v=schVenOf(vtok,sc);
+  if(!v&&tk.length<2){
+    if(!cls.length)return {err:true};
+    title=vtok;vtok='미정';v=schVenOf(vtok,sc);
+  }
+  if(note)title=(title?title+' ':'')+'('+note+')';
+  return {date:Y+'-'+p2(Mo)+'-'+p2(D),time:h==null?'':p2(h)+':'+p2(mi||0),vkey:v?v.key:vtok,vnew:!v,title:title,cls:cls};
 }
 function schParseText(txt,year,sc){
   const out=[],bad=[];let mon=0;
-  String(txt||'').split(/\r?\n/).forEach(raw=>{
+  String(txt||'').replace(/([^\s\d])(\d{1,2}\s*일\s*[월화수목금토일]요일)/g,'$1\n$2').split(/\r?\n/).forEach(raw=>{
     const ln=raw.replace(/^[\s@#*•·\-]+/,'').trim();if(!ln)return;
     let m;
     if((m=ln.match(/^(\d{1,2})\s*월\s*$/))){mon=+m[1];return;}
@@ -2640,10 +2651,11 @@ function schParseText(txt,year,sc){
     else if((m=ln.match(/^(?:(\d{4})\s*[-./]\s*)?(\d{1,2})\s*[-./]\s*(\d{1,2})\s+(.*)$/))){if(m[1])Y=+m[1];Mo=+m[2];D=+m[3];rest=m[4];}
     else if((m=ln.match(/^(\d{1,2})\s*일\s*(.*)$/))&&mon){D=+m[1];rest=m[2];}
     else{bad.push(ln);return;}
+    rest=rest.replace(/^(?:[월화수목금토일]요일|\([월화수목금토일]\))\s*/,'');
     const t=rest.match(/^(?:(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?|(\d{1,2}):(\d{2}))\s*(.*)$/);
-    if(!t){bad.push(ln);return;}
-    const h=t[1]!=null?+t[1]:+t[3],mi=t[1]!=null?(+t[2]||0):+t[4];
-    const it=schMkItem(sc,Y,Mo,D,h,mi,t[5]);
+    let h=null,mi=0,tail=rest;
+    if(t){h=t[1]!=null?+t[1]:+t[3];mi=t[1]!=null?(+t[2]||0):+t[4];tail=t[5];}
+    const it=schMkItem(sc,Y,Mo,D,h,mi,tail);
     if(it.err)bad.push(ln);else out.push(it);
   });
   return {items:out,bad:bad};
