@@ -791,6 +791,23 @@ h2.pg{font-size:20px;font-weight:800}
 .vm .vm-dot.hl{stroke:#ffb300;stroke-width:2;r:5}
 @media(max-width:760px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:480px){.svc{grid-template-columns:1fr!important}}
+.vm-info{display:flex;align-items:center;gap:10px;border:1px solid #1f3a6e;background:#f6f8fc;border-radius:10px;padding:9px 12px;margin-bottom:10px}
+.vm-info.vm-hint{border:1px dashed #b9c4d6;background:#fff;color:#8793a5;font-size:12.5px;justify-content:center}
+.vi-b{flex:1;min-width:0}.vi-b b{display:flex;align-items:center;gap:5px;font-size:14.5px}.vi-b .sv-lg{width:20px;height:20px;border:0}
+.vi-a{font-size:13px;color:#2b3445;user-select:text;word-break:keep-all}.vi-t{font-size:12.5px;color:#1f3a6e;font-weight:700}
+.vi-u{font-size:12px;color:#3b5bb5;word-break:break-all}
+.vi-act{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+.svc .sv.sel{border-color:#1f3a6e!important;box-shadow:0 0 0 1px #1f3a6e inset;background:#f6f8fc}
+@media(max-width:640px){.vm-info{flex-wrap:wrap}.vi-act{width:100%;justify-content:flex-start}}
+.scal.fit .sc{min-height:0!important;overflow:auto;scrollbar-width:thin;padding:4px 6px}
+.scal.fit .sc-d{font-size:14px!important;margin-bottom:1px}
+.scal.fit .se{margin:1px 0 3px;padding:1px 0 1px 6px}
+.scal.fit .se-t{font-size:11.5px}.scal.fit .se-t b{font-size:12.5px}
+.scal.fit .se-n{font-size:11px;line-height:1.25}.scal.fit .se-n .sch-chip{font-size:10px;padding:0 5px!important}
+.scal.fit .sc-h div{padding:5px 0!important}
+.scal.fit .se{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
+.scal.fit .se-t{flex:none}.scal.fit .se-n{flex:1;min-width:0;flex-wrap:nowrap;overflow:hidden}
+.scal.fit .se-n .sch-chip{order:-1;flex:none}.scal.fit .se-n>span:not(.sch-chip){overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-width:760px){.vm3{flex-wrap:wrap}.vm3 .vm-mini{display:none}.vm3 .vm-big{flex:1 1 100%}}
 .trc .podium{font-size:14px;gap:3px 8px;margin-top:6px}.trc .podium .medal{width:17px;height:17px;font-size:11px}
 </style>
@@ -1155,7 +1172,12 @@ function fitBracket(){
   });
 }
 function bkFitBtn(){return window.innerWidth<900?'':`<button class="btn sm" data-act="bkFit" title="대진표를 한 화면에 맞춥니다">${bkFitOn()?'⤢ 원래 크기':'⤢ 화면 맞춤'}</button>`;}
-window.addEventListener('resize',()=>requestAnimationFrame(()=>{fitBracket();drawBracketLinks();}));
+function fitCal(){const el=document.querySelector('.scal');if(!el)return;el.classList.remove('fit');el.style.height='';el.style.gridTemplateRows='';
+  if(window.innerWidth<700||window.innerHeight<560)return;
+  const wk=Math.round((el.querySelectorAll('.sc').length)/7);if(!wk)return;
+  const top=el.getBoundingClientRect().top+window.scrollY;const h=Math.max(380,window.innerHeight-top-14);
+  el.classList.add('fit');el.style.height=h+'px';el.style.gridTemplateRows='auto repeat('+wk+',minmax(0,1fr))';}
+window.addEventListener('resize',()=>requestAnimationFrame(()=>{fitBracket();drawBracketLinks();fitCal();}));
 function render(fromData){
   applyColors();
   const r=route();
@@ -1181,7 +1203,7 @@ function render(fromData){
   const all=Object.values(S.tours);
   $('#hstats').innerHTML=`<div class="lv"><b>${all.filter(t=>t.status==='active').length}</b><span>진행중</span></div><div><b>${all.filter(t=>t.status!=='cancelled').length}</b><span>전체 대회</span></div><div><b>${S.players.length}</b><span>등록 선수</span></div>`;
   drawQRs(app);
-  requestAnimationFrame(()=>{fitBracket();drawBracketLinks();});
+  requestAnimationFrame(()=>{fitBracket();drawBracketLinks();fitCal();});
   if(r==='players')applyPlayerFilter();
   if(r==='hof')applyHofFilter();
   if(r==='tours')applyTourFilter();
@@ -1704,7 +1726,7 @@ function schYM(){const ym=S.tab.sm;if(ym)return ym;const d=new Date();return d.g
 function schChip(c){return `<span class="sch-chip" style="background:${esc(c.color)};color:${inkOn(c.color)}">${esc(c.name)}</span>`;}
 function schEvHTML(e,sc,ed){
   const v=sc.venues.find(x=>x.id===e.venue);const cl=(e.classes||[]).map(id=>sc.classes.find(c=>c.id===id)).filter(Boolean);
-  return `<div class="se ${ed?'ed':''}" style="--vc:${esc(v?v.color:'#999')}" ${ed?`data-act="schEdit" data-id="${e.id}"`:''}><div class="se-t"><b>${esc(e.time||'')}</b> <span>${v&&v.logo?`<img class="se-lg" src="${esc(v.logo)}" alt="">`:''}${esc(v?v.key:'')}</span></div><div class="se-n">${e.title?`<span>${esc(e.title)}</span>`:''}${cl.map(schChip).join('')}</div></div>`;
+  return `<div class="se ${ed?'ed':''}" title="${esc((e.time||'')+' '+(v?v.name:'')+' '+(e.title||'')+' '+cl.map(c=>c.name).join(','))}" style="--vc:${esc(v?v.color:'#999')}" ${ed?`data-act="schEdit" data-id="${e.id}"`:''}><div class="se-t"><b>${esc(e.time||'')}</b> <span>${v&&v.logo?`<img class="se-lg" src="${esc(v.logo)}" alt="">`:''}${esc(v?v.key:'')}</span></div><div class="se-n">${e.title?`<span>${esc(e.title)}</span>`:''}${cl.map(schChip).join('')}</div></div>`;
 }
 function vSched(){
   const sc=getSched();const ed=canEdit();const ym=schYM();const Y=+ym.slice(0,4),M=+ym.slice(5,7);
@@ -1779,7 +1801,9 @@ function schVenListHTML(sc){
   const cnt={};sc.venues.forEach(v=>{const p=prov(v);cnt[p]=(cnt[p]||0)+1;});
   const vs=sc.venues.filter(v=>!rg||prov(v)===rg||((venCity(v)||[])[0]===rg));
   const chip=(k,l,n)=>`<button class="vm-chip${rg===k?' on':''}" data-act="schVenRg" data-v="${esc(k)}">${esc(l)} ${n}</button>`;
-  return `${schVenMapHTML(sc.venues)}<div class="vm-chips">${chip('','전체',sc.venues.length)}${Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(k=>chip(k,k,cnt[k])).join('')}</div><div class="sch-ven svc">${vs.map(v=>`<div class="sv${canEdit()?' ed':''}" data-vid="${esc(v.id)}" data-city="${esc((venCity(v)||[''])[0])}" ${canEdit()?`data-act="schVenEdit" data-id="${esc(v.id)}" title="눌러서 수정"`:''}><span class="sv-k" style="background:${esc(v.color)};color:${inkOn(v.color)}">${esc(v.key)}</span><div class="sv-b"><b>${v.logo?`<img class="sv-lg" src="${esc(v.logo)}" alt="">`:''}${esc(v.name)}</b><div class="sv-a">${esc(v.addr||'주소 미입력')}</div>${v.tel?`<div class="sv-t">${esc(v.tel)}</div>`:''}</div></div>`).join('')||'<div class="muted small">등록된 경기장이 없습니다.</div>'}</div>`;}
+  const sv=sc.venues.find(x=>x.id===S.tab.vsel);
+  const info=sv?`<div class="vm-info"><span class="sv-k" style="background:${esc(sv.color)};color:${inkOn(sv.color)}">${esc(sv.key)}</span><div class="vi-b"><b>${sv.logo?`<img class="sv-lg" src="${esc(sv.logo)}" alt="">`:''}${esc(sv.name)}</b><div class="vi-a">${esc(sv.addr||'주소 미입력')}</div>${sv.tel?`<div class="vi-t">☎ ${esc(sv.tel)}</div>`:''}${sv.url?`<a class="vi-u" href="${esc(sv.url)}" target="_blank" rel="noopener">${esc(sv.url.replace(/^https?:\/\//,''))}</a>`:''}</div><div class="vi-act">${sv.addr?`<button class="btn sm" data-act="schVenCopy" data-id="${esc(sv.id)}">주소 복사</button>`:''}${sv.url?`<a class="btn sm" href="${esc(sv.url)}" target="_blank" rel="noopener">홈페이지</a>`:''}${canEdit()?`<button class="btn sm pri" data-act="schVenEdit" data-id="${esc(sv.id)}">수정</button>`:''}</div></div>`:'<div class="vm-info vm-hint">아래 경기장을 누르면 주소·전화·홈페이지가 여기에 표시됩니다.</div>';
+  return `${schVenMapHTML(sc.venues)}${info}<div class="vm-chips">${chip('','전체',sc.venues.length)}${Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(k=>chip(k,k,cnt[k])).join('')}</div><div class="sch-ven svc">${vs.map(v=>`<div class="sv ed${S.tab.vsel===v.id?' sel':''}" data-vid="${esc(v.id)}" data-city="${esc((venCity(v)||[''])[0])}" data-act="schVenSel" data-id="${esc(v.id)}" title="눌러서 주소 보기"><span class="sv-k" style="background:${esc(v.color)};color:${inkOn(v.color)}">${esc(v.key)}</span><div class="sv-b"><b>${v.logo?`<img class="sv-lg" src="${esc(v.logo)}" alt="">`:''}${esc(v.name)}</b><div class="sv-a">${esc(v.addr||'주소 미입력')}</div>${v.tel?`<div class="sv-t">${esc(v.tel)}</div>`:''}</div></div>`).join('')||'<div class="muted small">등록된 경기장이 없습니다.</div>'}</div>`;}
 function ds0(Y,M,d){return Y+'-'+p2(M)+'-'+p2(d);}
 function schEvModal(id,date){
   const sc=getSched();const e=id?sc.events.find(x=>x.id===id):null;
@@ -2804,26 +2828,31 @@ function venFormHTML(v){const lg=v.logo||'';return `<div class="vr vform" data-i
    <div class="vf-kc"><label>약칭 · 색상</label><div class="row" style="gap:6px;flex-wrap:nowrap"><input class="m-key" value="${esc(v.key||'')}" placeholder="예) 챔서" maxlength="8"><input type="color" class="m-color" value="${esc(v.color||'#888888')}" title="색상"></div></div></div>
   <div class="vf"><label>경기장 이름</label><input class="m-name" value="${esc(v.name||'')}" placeholder="예) SMC몰 챔피언서킷"></div>
   <div class="vf"><label>주소</label><input class="m-addr" value="${esc(v.addr||'')}" placeholder="예) 부산 남구 수영로 38"></div>
-  <div class="vf"><label>전화 (선택)</label><input class="m-tel" value="${esc(v.tel||'')}" placeholder="010-0000-0000"></div></div>`;}
+  <div class="vf"><label>전화 (선택)</label><input class="m-tel" value="${esc(v.tel||'')}" placeholder="010-0000-0000"></div>
+  <div class="vf"><label>홈페이지 (선택)</label><input class="m-url" value="${esc(v.url||'')}" placeholder="https://… (밴드·카페·인스타 등)"></div></div>`;}
 ACT.schVenEdit=d=>{const mb=document.querySelector('#modal .mbox');if(!mb)return;document.querySelectorAll('.vedpop').forEach(x=>x.remove());
   const sc=getSched();const v=sc.venues.find(x=>x.id===d.id)||{id:'',color:SCH_PAL[sc.venues.length%SCH_PAL.length]};
   const p=document.createElement('div');p.className='lgpop vedpop';
   p.innerHTML=`<div class="lgp-box ved-box"><div class="row" style="align-items:center;margin-bottom:10px"><b style="font-size:15px">${v.id?'경기장 수정':'경기장 추가'}</b><span class="sp"></span><button type="button" class="vr-x" data-act="schVenEditClose">✕</button></div>${venFormHTML(v)}<div class="row" style="gap:6px;margin-top:14px">${v.id?`<button type="button" class="btn sm red" data-act="schVenEditDel" data-id="${esc(v.id)}">삭제</button>`:''}<span class="sp"></span><button type="button" class="btn sm" data-act="schVenEditClose">취소</button><button type="button" class="btn sm pri" data-act="schVenEditSave">저장</button></div></div>`;
   mb.style.position='relative';mb.appendChild(p);const k=p.querySelector(v.id?'.m-name':'.m-key');if(k)k.focus();};
+ACT.schVenSel=d=>{S.tab.vsel=S.tab.vsel===d.id?'':d.id;ACT.schVenList();};
+ACT.schVenCopy=d=>{const v=getSched().venues.find(x=>x.id===d.id);if(!v||!v.addr)return;const t=v.addr;
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('주소를 복사했습니다');}catch(e){toast('복사하지 못했습니다');}ta.remove();};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('주소를 복사했습니다'),fb);else fb();};
+function venHL(box,it){box.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));box.classList.toggle('hlon',!!it);if(!it)return;
+  const c=it.dataset.city,id=it.dataset.vid;box.querySelectorAll('[data-vid="'+id+'"]').forEach(x=>x.classList.add('hl'));if(c)box.querySelectorAll('[data-city="'+c+'"]').forEach(x=>x.classList.add('hl'));}
 ACT.schVenEditClose=()=>{document.querySelectorAll('.vedpop').forEach(x=>x.remove());};
 document.addEventListener('mouseover',e=>{const it=e.target.closest&&e.target.closest('.svc .sv');const box=document.querySelector('#modal .vm');if(!box)return;
-  if(it===box._hl)return;box._hl=it;box.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));box.classList.toggle('hlon',!!it);if(!it)return;
-  const c=it.dataset.city,id=it.dataset.vid;
-  box.querySelectorAll('[data-vid="'+id+'"]').forEach(x=>x.classList.add('hl'));
-  if(c)box.querySelectorAll('[data-city="'+c+'"]').forEach(x=>x.classList.add('hl'));});
+  const t=it||document.querySelector('#modal .svc .sv.sel');if(t===box._hl)return;box._hl=t;venHL(box,t);});
 ACT.schVenEditSave=()=>{const r=document.querySelector('.vedpop .vr');if(!r)return;const sc=getSched();
   const v={id:r.dataset.id||('v_'+uid()),key:r.querySelector('.m-key').value.trim(),name:r.querySelector('.m-name').value.trim(),addr:r.querySelector('.m-addr').value.trim(),tel:r.querySelector('.m-tel').value.trim(),color:r.querySelector('.m-color').value,logo:r.querySelector('.m-logo').value||''};
+  const uu=((r.querySelector('.m-url')||{}).value||'').trim();v.url=uu&&!/^https?:\/\//i.test(uu)?'https://'+uu:uu;
   if(!v.key&&!v.name){toast('약칭이나 이름을 입력하세요');return;}if(!v.key)v.key=v.name.slice(0,3);
   const i=sc.venues.findIndex(x=>x.id===v.id);if(i>=0)sc.venues[i]=Object.assign({},sc.venues[i],v);else sc.venues.push(v);
-  saveSched(sc);toast('경기장을 저장했습니다');ACT.schVenList();};
+  saveSched(sc);S.tab.vsel=v.id;toast('경기장을 저장했습니다');ACT.schVenList();};
 ACT.schVenEditDel=(d,el)=>{if(!el.dataset.sure){el.dataset.sure='1';el.textContent='한 번 더 누르면 삭제';return;}
   const sc=getSched();sc.venues=sc.venues.filter(x=>x.id!==d.id);saveSched(sc);toast('경기장을 삭제했습니다');ACT.schVenList();};
-ACT.schVenList=()=>{const sc=getSched();openModal(`<div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">경기장 주소</h3><span class="sp"></span>${canEdit()?'<button class="btn sm pri" data-act="schVenEdit" data-id="">+ 경기장 추가</button>':''}</div>${schVenListHTML(sc)}<div class="mact"><button class="btn" data-act="close">닫기</button></div>`);const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='760px';};
+ACT.schVenList=()=>{const sc=getSched();openModal(`<div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">경기장 주소</h3><span class="sp"></span>${canEdit()?'<button class="btn sm pri" data-act="schVenEdit" data-id="">+ 경기장 추가</button>':''}</div>${schVenListHTML(sc)}<div class="mact"><button class="btn" data-act="close">닫기</button></div>`);const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='760px';const bx=$('#modal .vm'),se=$('#modal .svc .sv.sel');if(bx&&se){bx._hl=se;venHL(bx,se);}};
 ACT.schRowAdd=d=>{const box=$('#mrows');if(!box)return;const t=document.createElement('div');t.innerHTML=d.k==='v'?schRowV({color:'#4a63c8'}):schRowC({color:'#1565c0'});box.appendChild(t.firstChild);};
 ACT.schRowDel=(d,el)=>{const r=el&&el.closest&&el.closest('.mr,.vr,.cr');if(r)r.remove();};
 function venLogoSet(file,row){if(!file||!row)return;const img=new Image();const url=URL.createObjectURL(file);
