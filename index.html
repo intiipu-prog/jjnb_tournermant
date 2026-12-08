@@ -2920,7 +2920,7 @@ ACT.schLogoPop=(d,el)=>{const row=el&&el.closest&&el.closest('.vr');const mb=doc
 ACT.schLogoPopClose=()=>{document.querySelectorAll('.lgpop:not(.vedpop)').forEach(x=>x.remove());};
 ACT.schLogoRmPop=()=>{const r=S._lgRow;if(r){const b=r.querySelector('.vr-rm');if(b)ACT.schLogoRm({},b);}ACT.schLogoPopClose();};
 document.addEventListener('change',e=>{if(e.target.id==='lg-in'&&e.target.files[0])venLogoSet(e.target.files[0],S._lgRow);});
-document.addEventListener('paste',e=>{if(!document.querySelector('.lgpop'))return;const items=[...((e.clipboardData&&e.clipboardData.items)||[])];
+document.addEventListener('paste',e=>{if(!document.querySelector('.lgpop:not(.vedpop)'))return;const items=[...((e.clipboardData&&e.clipboardData.items)||[])];
   const it=items.find(x=>x.kind==='file'&&/^image\//.test(x.type));e.preventDefault();
   if(it){venLogoSet(it.getAsFile(),S._lgRow);return;}
   const html=e.clipboardData.getData('text/html')||'';const m=html.match(/<img[^>]+src=["'](data:image[^"']+)["']/i);
