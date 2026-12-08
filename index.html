@@ -821,6 +821,16 @@ h2.pg{font-size:20px;font-weight:800}
 .ce-sw.on{box-shadow:0 0 0 2px #1f3a6e}
 .ce-cus{position:relative;display:flex;align-items:center;justify-content:center;background:#fff;color:#5b6778;font-weight:700;font-size:16px}
 .ce-cus input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.sf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sf-l{display:block;font-size:12px;font-weight:600;color:#5b6778;margin-bottom:4px}.sf-l small{font-weight:400;color:#8793a5}
+.sf-in{width:100%;box-sizing:border-box;border:1px solid #d6dde8;border-radius:6px;padding:8px 10px;font-size:14px;background:#fff}
+.sf-in:focus{outline:2px solid #e3eaf7;border-color:#1f3a6e}
+.sf-ven,.sf-cls{display:flex;flex-wrap:wrap;gap:5px}
+.sf-tg{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;cursor:pointer;background:color-mix(in srgb,var(--c) 13%,#fff);color:#2b3445;border:1.5px solid transparent;user-select:none;transition:background .1s}
+.sf-tg:hover{border-color:var(--c)}
+.sf-tg input{display:none}
+.sf-tg:has(input:checked){background:var(--c);color:var(--t);border-color:var(--c);box-shadow:0 2px 6px rgba(20,30,50,.18)}
+.sf-tg img{width:15px;height:15px;object-fit:contain;border-radius:3px;background:#fff}
 .scal.fit .se{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
 .scal.fit .se-t{flex:none}.scal.fit .se-n{flex:1;min-width:0;flex-wrap:nowrap;overflow:hidden}
 .scal.fit .se-n .sch-chip{order:-1;flex:none}.scal.fit .se-n>span:not(.sch-chip){overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -1824,13 +1834,14 @@ function ds0(Y,M,d){return Y+'-'+p2(M)+'-'+p2(d);}
 function schEvModal(id,date){
   const sc=getSched();const e=id?sc.events.find(x=>x.id===id):null;
   const ev=e||{date:date||(schYM()+'-01'),time:'',venue:(sc.venues[0]||{}).id,title:'',classes:[]};
-  openModal(`<h3>${e?'일정 수정':'일정 추가'}</h3>
-   <div class="fld"><label>날짜</label><input type="date" id="sf-date" value="${esc(ev.date)}"></div>
-   <div class="fld"><label>시간</label><input type="time" id="sf-time" value="${esc(ev.time||'')}"></div>
-   <div class="fld"><label>경기장</label><select id="sf-venue" style="width:100%;border:1px solid #d5d9df;border-radius:10px;padding:10px 12px;background:#fff">${sc.venues.map(v=>`<option value="${v.id}" ${v.id===ev.venue?'selected':''}>${esc(v.key)} · ${esc(v.name)}</option>`).join('')}</select></div>
-   <div class="fld"><label>경기명 / 비고</label><input id="sf-title" value="${esc(ev.title||'')}" placeholder="예) 수요레이스, TMAC 예선 (선착순 40명)"></div>
-   <div class="fld"><label>종목 (여러 개 선택 가능)</label><div class="sf-cls">${sc.classes.map(c=>`<label class="sf-c"><input type="checkbox" value="${c.id}" ${(ev.classes||[]).includes(c.id)?'checked':''}>${schChip(c)}</label>`).join('')||'<span class="muted small">종목을 먼저 등록하세요</span>'}</div></div>
-   <div class="mact">${e?`<button class="btn red" data-act="schDel" data-id="${e.id}" style="margin-right:auto">삭제</button>`:''}<button class="btn" data-act="close">취소</button><button class="btn pri" data-act="schSave" data-id="${e?e.id:''}">저장</button></div>`);
+  const tg=(type,name,val,on,col,label,tip)=>`<label class="sf-tg" style="--c:${esc(col)};--t:${inkOn(col)}" ${tip?`title="${esc(tip)}"`:''}><input type="${type}" name="${name}" value="${esc(val)}" ${on?'checked':''}>${label}</label>`;
+  openModal(`<div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">${e?'일정 수정':'일정 추가'}</h3><span class="sp"></span><button type="button" class="vr-x" data-act="close">✕</button></div>
+   <div class="sf-grid"><div class="vf"><label class="sf-l">날짜</label><input type="date" id="sf-date" class="sf-in" value="${esc(ev.date)}"></div><div class="vf"><label class="sf-l">시간</label><input type="time" id="sf-time" class="sf-in" value="${esc(ev.time||'')}"></div></div>
+   <div class="vf"><label class="sf-l">경기명 / 비고</label><input id="sf-title" class="sf-in" value="${esc(ev.title||'')}" placeholder="예) 수요레이스, TMAC 예선 (선착순 40명)"></div>
+   <div class="vf"><label class="sf-l">경기장</label><div class="sf-ven">${sc.venues.map(v=>tg('radio','sf-v',v.id,v.id===ev.venue,v.color||'#888',`${v.logo?`<img src="${esc(v.logo)}" alt="">`:''}${esc(v.key)}`,v.name)).join('')||'<span class="muted small">경기장을 먼저 등록하세요</span>'}</div></div>
+   <div class="vf"><label class="sf-l">종목 <small>(여러 개 선택)</small></label><div class="sf-cls">${sc.classes.map(c=>tg('checkbox','sf-c',c.id,(ev.classes||[]).includes(c.id),c.color,esc(c.name))).join('')||'<span class="muted small">종목을 먼저 등록하세요</span>'}</div></div>
+   <div class="mact">${e?`<button class="btn sm red" data-act="schDel" data-id="${e.id}" style="margin-right:auto">삭제</button>`:''}<button class="btn sm" data-act="close">취소</button><button class="btn sm pri" data-act="schSave" data-id="${e?e.id:''}">저장</button></div>`);
+  const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='460px';
 }
 function schRowV(v){const lg=v.logo||'';return `<div class="vr" data-id="${esc(v.id||'')}" style="border-left-color:${esc(v.color||'#888888')}"><div class="vr-lg"><div class="vr-pic" data-act="schLogoPop" title="로고 추가·변경">${lg?`<img src="${esc(lg)}" alt="">`:'<span>+<br>로고</span>'}</div><button type="button" class="vr-rm" data-act="schLogoRm" ${lg?'':'style="display:none"'} title="로고 삭제">삭제</button><input type="hidden" class="m-logo" value="${esc(lg)}"></div><div class="vr-f"><div class="vr-1"><input class="m-key" value="${esc(v.key||'')}" placeholder="약칭" maxlength="8"><input class="m-name" value="${esc(v.name||'')}" placeholder="경기장 이름"><input type="color" class="m-color" value="${esc(v.color||'#888888')}" title="색상"></div><div class="vr-2"><input class="m-addr" value="${esc(v.addr||'')}" placeholder="주소"><input class="m-tel" value="${esc(v.tel||'')}" placeholder="전화(선택)"></div></div><button type="button" class="vr-x" data-act="schRowDel" title="경기장 삭제">✕</button></div>`;}
 function schRowC(c){const col=c.color||'#888888';return `<div class="cr" data-id="${esc(c.id||'')}"><label class="cr-sw" style="background:${esc(col)}" title="색상"><input type="color" class="m-color" value="${esc(col)}"></label><input class="m-name" value="${esc(c.name||'')}" placeholder="종목 이름"><span class="cr-pv sch-chip" style="background:${esc(col)};color:${inkOn(col)}">${esc(c.name||'미리보기')}</span><button type="button" class="vr-x" data-act="schRowDel" title="종목 삭제">✕</button></div>`;}
@@ -2832,7 +2843,7 @@ ACT.schAdd=d=>schEvModal(null,d.d||'');
 ACT.schEdit=d=>schEvModal(d.id);
 ACT.schSave=d=>{
   const date=$('#sf-date').value;if(!date){toast('날짜를 입력하세요');return;}
-  const sc=getSched();const ev={id:d.id||uid(),date,time:$('#sf-time').value||'',venue:$('#sf-venue').value,title:$('#sf-title').value.trim(),classes:[...document.querySelectorAll('.sf-cls input:checked')].map(i=>i.value)};
+  const sc=getSched();const ev={id:d.id||uid(),date,time:$('#sf-time').value||'',venue:(document.querySelector('.sf-ven input:checked')||{}).value||'',title:$('#sf-title').value.trim(),classes:[...document.querySelectorAll('.sf-cls input:checked')].map(i=>i.value)};
   const list=sc.events.filter(x=>x.id!==ev.id);list.push(ev);sc.events=list;saveSched(sc);S.tab.sm=date.slice(0,7);closeModal();render();toast('일정을 저장했습니다');
 };
 ACT.schDel=async d=>{if(!(await ask('이 일정을 삭제할까요?','삭제',true)))return;const sc=getSched();sc.events=sc.events.filter(x=>x.id!==d.id);saveSched(sc);closeModal();toast('삭제했습니다');};
