@@ -805,6 +805,11 @@ h2.pg{font-size:20px;font-weight:800}
 .scal.fit .se-t{font-size:11.5px}.scal.fit .se-t b{font-size:12.5px}
 .scal.fit .se-n{font-size:11px;line-height:1.25}.scal.fit .se-n .sch-chip{font-size:10px;padding:0 5px!important}
 .scal.fit .sc-h div{padding:5px 0!important}
+.sch-outw{position:relative;display:inline-flex}
+.sch-outm{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:#fff;border:1px solid #d6dde8;border-radius:8px;box-shadow:0 8px 22px rgba(20,30,50,.16);padding:4px;min-width:180px;flex-direction:column}
+.sch-outm.on{display:flex}
+.sch-outm button{background:none!important;border:0;text-align:left;padding:8px 10px!important;border-radius:6px;font-size:13.5px;color:#2b3445!important;white-space:nowrap}
+.sch-outm button:hover{background:#eef2fa!important}
 .scal.fit .se{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
 .scal.fit .se-t{flex:none}.scal.fit .se-n{flex:1;min-width:0;flex-wrap:nowrap;overflow:hidden}
 .scal.fit .se-n .sch-chip{order:-1;flex:none}.scal.fit .se-n>span:not(.sch-chip){overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -1746,7 +1751,7 @@ function vSched(){
   if(!agenda)agenda='<div class="empty">이 달 일정이 없습니다.</div>';
   const used=new Set();
   return `<div class="card sch">
-    <div class="sch-nav"><div class="snseg"><button data-act="schNav" data-v="-1">◀</button><b>${Y}년 ${M}월</b><button data-act="schNav" data-v="1">▶</button><button data-act="schNav" data-v="0">오늘</button></div><span class="sp"></span><div class="snseg">${ed?'<button class="pri" data-act="schAddMenu">+ 일정 추가</button>':''}<button data-act="schVenList">경기장</button>${ed?'<button data-act="schClasses">종목</button>':''}</div></div>
+    <div class="sch-nav"><div class="snseg"><button data-act="schNav" data-v="-1">◀</button><b>${Y}년 ${M}월</b><button data-act="schNav" data-v="1">▶</button><button data-act="schNav" data-v="0">오늘</button></div><span class="sp"></span><div class="snseg">${ed?'<button class="pri" data-act="schAddMenu">+ 일정 추가</button>':''}<button data-act="schVenList">경기장</button>${ed?'<button data-act="schClasses">종목</button>':''}<span class="sch-outw"><button data-act="schOut">출력 ▾</button><div class="sch-outm" id="sch-outm"><button data-act="schPng">🖼 PNG 이미지 저장</button><button data-act="schShare">🔗 공유 (주소 복사)</button></div></span></div></div>
     <div class="sch-leg"><span class="sch-cnt">경기 ${evs.length}건</span><span class="sch-line"></span>${sc.classes.filter(c=>evs.some(e=>(e.classes||[]).includes(c.id))).map(schChip).join('')}</div>
     <div class="scal"><div class="sc-h">${['SUN','MON','TUE','WED','THU','FRI','SAT'].map(x=>`<div>${x}</div>`).join('')}</div>${grid}</div>
     <div class="sag">${agenda}</div>
@@ -2835,6 +2840,49 @@ ACT.schVenEdit=d=>{const mb=document.querySelector('#modal .mbox');if(!mb)return
   const p=document.createElement('div');p.className='lgpop vedpop';
   p.innerHTML=`<div class="lgp-box ved-box"><div class="row" style="align-items:center;margin-bottom:10px"><b style="font-size:15px">${v.id?'경기장 수정':'경기장 추가'}</b><span class="sp"></span><button type="button" class="vr-x" data-act="schVenEditClose">✕</button></div>${venFormHTML(v)}<div class="row" style="gap:6px;margin-top:14px">${v.id?`<button type="button" class="btn sm red" data-act="schVenEditDel" data-id="${esc(v.id)}">삭제</button>`:''}<span class="sp"></span><button type="button" class="btn sm" data-act="schVenEditClose">취소</button><button type="button" class="btn sm pri" data-act="schVenEditSave">저장</button></div></div>`;
   mb.style.position='relative';mb.appendChild(p);const k=p.querySelector(v.id?'.m-name':'.m-key');if(k)k.focus();};
+ACT.schOut=(d,el)=>{const m=document.getElementById('sch-outm');if(m)m.classList.toggle('on');};
+document.addEventListener('click',e=>{const m=document.getElementById('sch-outm');if(m&&m.classList.contains('on')&&!e.target.closest('.sch-outw'))m.classList.remove('on');});
+function copyText(t,msg){const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg);}catch(e){prompt('아래 주소를 복사하세요',t);}ta.remove();};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(msg),fb);else fb();}
+ACT.schShare=async()=>{const m=document.getElementById('sch-outm');if(m)m.classList.remove('on');
+  const base=appUrl();if(!base){toast('설정 > 링크에서 앱 주소를 먼저 입력하세요');return;}
+  const ym=schYM();const url=base+'#sched';const txt=`JJNB ${+ym.slice(5,7)}월 경기 일정`;
+  if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){try{await navigator.share({title:txt,text:txt,url:url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  copyText(url,'일정표 주소를 복사했습니다');};
+ACT.schPng=async()=>{const m=document.getElementById('sch-outm');if(m)m.classList.remove('on');
+  const ym=schYM();const fn=`JJNB_일정표_${ym}.png`;const hd=await pickSave(fn);if(hd==='cancel')return;
+  const sc=getSched();const Y=+ym.slice(0,4),M=+ym.slice(5,7);const dim=new Date(Y,M,0).getDate(),lead=new Date(Y,M-1,1).getDay(),weeks=Math.ceil((lead+dim)/7);
+  const evs=sc.events.filter(e=>e.date&&e.date.slice(0,7)===ym).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  const by={};evs.forEach(e=>{const d=+e.date.slice(8,10);(by[d]=by[d]||[]).push(e);});
+  const FF=getComputedStyle(document.body).fontFamily;const W=1400,pad=28,cw=(W-pad*2)/7,EH=40,HH=34;
+  const rows=[];for(let w=0;w<weeks;w++){let n=0;for(let k=0;k<7;k++){const d=w*7+k-lead+1;if(d>=1&&d<=dim)n=Math.max(n,(by[d]||[]).length);}rows.push(Math.max(104,30+n*EH));}
+  const used=sc.classes.filter(c=>evs.some(e=>(e.classes||[]).includes(c.id)));const vused=sc.venues.filter(v=>evs.some(e=>e.venue===v.id));
+  const top=pad+96,gridH=HH+rows.reduce((a,b)=>a+b,0);const vRows=Math.ceil(vused.length/3);const H=top+gridH+(vRows?40+vRows*26:0)+pad;
+  const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const g=cv.getContext('2d');g.scale(2,2);
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();};
+  const F=(sz,wt)=>g.font=`${wt||400} ${sz}px ${FF}`;
+  const fit=(t,mw)=>{t=String(t||'');if(g.measureText(t).width<=mw)return t;while(t.length&&g.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…';};
+  const chip=(x,y,txt,col,sz)=>{F(sz||11,700);const w=g.measureText(txt).width+12;g.fillStyle=col;rr(x,y,w,sz?sz+8:17,8);g.fill();g.fillStyle=inkOn(col);g.textBaseline='middle';g.fillText(txt,x+6,y+(sz?sz+8:17)/2+0.5);g.textBaseline='alphabetic';return w;};
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  F(30,800);g.fillStyle='#1f3a6e';g.fillText(`${Y}년 ${M}월 경기 일정`,pad,pad+32);
+  F(14,600);g.fillStyle='#8793a5';const sub='JJNB MINI 4WD · 경기 '+evs.length+'건';g.fillText(sub,W-pad-g.measureText(sub).width,pad+30);
+  let cx=pad;used.forEach(c=>{const w=chip(cx,pad+50,c.name,c.color,12);cx+=w+6;});
+  g.fillStyle='#1f3a6e';rr(pad,top,W-pad*2,HH+4,8);g.fill();g.fillRect(pad,top+10,W-pad*2,HH-6);
+  F(13,700);g.fillStyle='#fff';['SUN','MON','TUE','WED','THU','FRI','SAT'].forEach((d,i)=>{const tw=g.measureText(d).width;g.fillText(d,pad+cw*i+cw/2-tw/2,top+22);});
+  let y=top+HH;const today=new Date();const tds=today.getFullYear()+'-'+p2(today.getMonth()+1)+'-'+p2(today.getDate());
+  rows.forEach((rh,w)=>{for(let k=0;k<7;k++){const x=pad+cw*k,d=w*7+k-lead+1,inM=d>=1&&d<=dim;
+      g.fillStyle=inM?((by[d]||[]).length?'#fff':'#f8f9fc'):'#eef1f6';g.fillRect(x,y,cw,rh);g.strokeStyle='#d6dde8';g.lineWidth=1;g.strokeRect(x+.5,y+.5,cw-1,rh-1);
+      if(!inM)continue;F(16,700);g.fillStyle=k===0?'#c0392b':k===6?'#3b5bb5':'#2b3445';g.fillText(String(d),x+8,y+22);
+      (by[d]||[]).forEach((e,i)=>{const v=sc.venues.find(z=>z.id===e.venue)||{};const ey=y+30+i*EH;
+        g.fillStyle=v.color||'#999';g.fillRect(x+8,ey,3,EH-6);
+        F(13,800);g.fillStyle='#14161b';const t1=(e.time||'')+' ';g.fillText(t1,x+16,ey+13);let tx=x+16+g.measureText(t1).width;
+        F(13,700);g.fillStyle='#2b3445';g.fillText(fit(v.key||'',cw-(tx-x)-8),tx,ey+13);
+        let px=x+16;(e.classes||[]).map(id=>sc.classes.find(c=>c.id===id)).filter(Boolean).forEach(c=>{if(px<x+cw-40)px+=chip(px,ey+18,c.name,c.color,10)+4;});
+        F(11.5,500);g.fillStyle='#5b6778';if(e.title&&px<x+cw-20)g.fillText(fit(e.title,x+cw-6-px),px+1,ey+30);});}
+    y+=rh;});
+  if(vused.length){y+=26;F(14,800);g.fillStyle='#1f3a6e';g.fillText('경기장',pad,y);y+=10;const colW=(W-pad*2)/3;
+    vused.forEach((v,i)=>{const cx2=pad+colW*(i%3),cy=y+Math.floor(i/3)*26;const w=chip(cx2,cy,v.key,v.color||'#888',11);F(12.5,500);g.fillStyle='#2b3445';g.fillText(fit((v.name||'')+(v.addr?' · '+v.addr:''),colW-w-14),cx2+w+6,cy+13);});}
+  cv.toBlob(b=>{if(b)saveFile(hd&&hd.name||fn,b,hd);else toast('이미지를 만들 수 없습니다');},'image/png');};
 ACT.schVenSel=d=>{S.tab.vsel=S.tab.vsel===d.id?'':d.id;ACT.schVenList();};
 ACT.schVenCopy=d=>{const v=getSched().venues.find(x=>x.id===d.id);if(!v||!v.addr)return;const t=v.addr;
   const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('주소를 복사했습니다');}catch(e){toast('복사하지 못했습니다');}ta.remove();};
