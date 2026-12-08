@@ -1969,7 +1969,7 @@ function trkLog(url){
 function vTrack(){
   const st=S.settings;const src=trackSrc();const ed=canEdit();const log=st.trackLog||[];
   let h=`<div class="pgrow"><h2 class="pg">🏁 트랙정보</h2>${ed?'<button class="btn pri sm" data-act="track">+ 트랙 추가</button>':''}</div>`;
-  h+=`<div class="card"><h3>최근 트랙${log[0]?` <small class="muted" style="font-weight:500">등록 ${esc(log[0].date)}</small>`:''}</h3><div class="trk-img">${src?`<a href="${esc(src)}" target="_blank" rel="noopener"><img id="trk-pic" src="${esc(src)}" alt="트랙 이미지"></a>`:'<div class="empty">등록된 트랙 이미지가 없습니다.</div>'}</div></div>`;
+  h+=`<div class="card"><div class="row" style="margin-bottom:8px;gap:8px"><h3 style="margin:0">대회 트랙${log[0]?` <small class="muted" style="font-weight:500">등록 ${esc(log[0].date)}</small>`:''}</h3><span class="sp"></span>${ed?`<label class="btn sm dark" style="cursor:pointer">이미지 변경<input type="file" id="trk-in" accept="image/*" style="display:none"></label>${st.trackImg?'<button class="btn sm red" data-act="trkRmImg">이미지 삭제</button>':''}`:''}</div><div class="trk-img">${src?`<a href="${esc(src)}" target="_blank" rel="noopener"><img id="trk-pic" src="${esc(src)}" alt="트랙 이미지"></a>`:'<div class="empty">등록된 트랙 이미지가 없습니다.</div>'}</div></div>`;
   h+=`<div class="card"><h3>등록 기록</h3>${log.length?`<div class="tbwrap"><table class="tb"><thead><tr><th>등록일</th><th>트랙 주소</th>${ed?'<th></th>':''}</tr></thead><tbody>${log.map((x,i)=>`<tr><td style="white-space:nowrap">${esc(x.date)}${i===0?' <span class="badge">최근</span>':''}</td><td style="word-break:break-all">${x.url?(/^https?:\/\//i.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a>`:esc(x.url)):'<span class="muted">이미지 직접 등록</span>'}</td>${ed?`<td style="white-space:nowrap"><button class="btn sm" data-act="trkLogEdit" data-i="${i}">수정</button> <button class="btn sm red" data-act="trkLogDel" data-i="${i}">삭제</button></td>`:''}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">아직 등록 기록이 없습니다.</div>'}</div>`;
   return h;
 }
@@ -2022,7 +2022,7 @@ ACT.trkLogDel=async d=>{
   log.splice(i,1);st.trackLog=log;if(i===0)trkApplyLatest(st);
   saveSettings(st);toast('삭제했습니다');
 };
-ACT.trkRmImg=()=>{const s2=Object.assign({},S.settings);delete s2.trackImg;saveSettings(s2);ACT.track();};
+ACT.trkRmImg=()=>{const s2=Object.assign({},S.settings);delete s2.trackImg;saveSettings(s2);if($('#trk-paste'))ACT.track();};
 ACT.qrWatch=()=>{const u=watchUrl();openModal(`<h3>대진표 QR <small class="muted" style="font-weight:500">관람모드</small></h3><div class="qrbox"><div class="qr" id="qr-tour" data-qr="${esc(u)}" data-sz="240"></div><div class="small muted">스캔하면 진행 버튼이 숨겨진 관람모드로 실시간 대진표를 봅니다.</div><input readonly value="${esc(u)}" style="width:100%;border:1px solid #d5d9df;border-radius:10px;padding:9px;font-size:14px" onclick="this.select()"></div><div class="mact"><button class="btn" data-act="copyUrl" data-u="${esc(u)}">링크 복사</button><button class="btn dark" data-act="saveQR" data-q="qr-tour" data-n="JJNB_대진표_QR">QR 이미지 저장</button><button class="btn pri" data-act="close">닫기</button></div>`);};
 ACT.copyUrl=async d=>{try{await navigator.clipboard.writeText(d.u);toast('링크를 복사했습니다');}catch(e){toast('복사가 안되면 주소 칸을 길게 눌러 복사하세요');}};
 
