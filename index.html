@@ -1063,10 +1063,10 @@ function renderShell(){
 }
 function drawBracketLinks(){
   document.querySelectorAll('.bk-link').forEach(L=>{
-    const lr=L.getBoundingClientRect();if(!lr.height)return;
+    const z=+(((L.closest('.bk-main')||{}).dataset||{}).z)||1;const lr0=L.getBoundingClientRect();if(!lr0.height)return;const lr={top:lr0.top,width:lr0.width/z,height:lr0.height/z};
     const q=id=>[...document.querySelectorAll('.bk-col[data-col="'+id+'"] .heat')];
     const A=q(L.dataset.from),B=L.dataset.to.split(',').flatMap(q);
-    const mid=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2-lr.top;};
+    const mid=el=>{const r=el.getBoundingClientRect();return (r.top+r.height/2-lr.top)/z;};
     const ya=A.map(mid),yb=B.map(mid),all=ya.concat(yb);if(!all.length)return;
     const w=lr.width,bx=Math.round(w/2);let d='';
     ya.forEach(y=>d+='M0 '+y+'H'+bx);yb.forEach(y=>d+='M'+bx+' '+y+'H'+w);
@@ -1074,7 +1074,20 @@ function drawBracketLinks(){
     L.innerHTML='<svg width="'+w+'" height="'+lr.height+'" style="position:absolute;left:0;top:0"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   });
 }
-window.addEventListener('resize',()=>requestAnimationFrame(drawBracketLinks));
+function bkFitOn(){try{return localStorage.getItem('jjnb:bkfit')!=='0';}catch(e){return true;}}
+function fitBracket(){
+  document.querySelectorAll('.bk-main').forEach(m=>{
+    m.style.zoom='';m.dataset.z='1';
+    if(window.innerWidth<900||!bkFitOn())return;
+    const sc=m.parentElement;const aw=sc.clientWidth;const nw=m.scrollWidth,nh=m.scrollHeight;if(!nw||!nh)return;
+    const tb=document.getElementById('topbar');const ts=document.querySelector('.tstick');
+    const ah=window.innerHeight-(tb?tb.offsetHeight:0)-(ts?ts.offsetHeight:0)-70;
+    const z=Math.max(0.45,Math.min(1,aw/nw,ah/nh));
+    if(z<0.999){m.style.zoom=z;m.dataset.z=String(z);}
+  });
+}
+function bkFitBtn(){return window.innerWidth<900?'':`<button class="btn sm" data-act="bkFit" title="대진표를 한 화면에 맞춥니다">${bkFitOn()?'⤢ 원래 크기':'⤢ 화면 맞춤'}</button>`;}
+window.addEventListener('resize',()=>requestAnimationFrame(()=>{fitBracket();drawBracketLinks();}));
 function render(fromData){
   applyColors();
   const r=route();
@@ -1100,7 +1113,7 @@ function render(fromData){
   const all=Object.values(S.tours);
   $('#hstats').innerHTML=`<div class="lv"><b>${all.filter(t=>t.status==='active').length}</b><span>진행중</span></div><div><b>${all.filter(t=>t.status!=='cancelled').length}</b><span>전체 대회</span></div><div><b>${S.players.length}</b><span>등록 선수</span></div>`;
   drawQRs(app);
-  requestAnimationFrame(drawBracketLinks);
+  requestAnimationFrame(()=>{fitBracket();drawBracketLinks();});
   if(r==='players')applyPlayerFilter();
   if(r==='hof')applyHofFilter();
   if(r==='tours')applyTourFilter();
@@ -1468,7 +1481,7 @@ function vFinals(t,ed){
     if(brs.length)main+=linkHTML(id1,[ur&&ur.first,lr&&lr.first].filter(Boolean).join(','))+`<div class="bk-br">${brs.join('')}</div>`;
     else main+=`<div class="bk-wait">1차 조 결과를 모두 입력하면<br>최종 결승·순위결정전이 편성됩니다</div>`;
   }else main=`<div class="bk-br">${brs.join('')||'<div class="bk-wait">대상자 없음</div>'}</div>`;
-  h+=`<div class="bkt ${(S.settings&&S.settings.bkTheme)==='dark'?'dk':''}">${e?`<div class="bk-tools"><span class="bk-ttl">🏆 결승라운드 대진</span><button class="btn sm red" data-act="resetFinals" data-t="${t.id}">결승 대진 초기화</button></div>`:`<div class="bk-tools"><span class="bk-ttl">🏆 결승라운드 대진</span></div>`}<div class="bk-scroll"><div class="bk-main">${main}</div></div></div>`;
+  h+=`<div class="bkt ${(S.settings&&S.settings.bkTheme)==='dark'?'dk':''}">${e?`<div class="bk-tools"><span class="bk-ttl">🏆 결승라운드 대진</span>${bkFitBtn()}<button class="btn sm red" data-act="resetFinals" data-t="${t.id}">결승 대진 초기화</button></div>`:`<div class="bk-tools"><span class="bk-ttl">🏆 결승라운드 대진</span>${bkFitBtn()}</div>`}<div class="bk-scroll"><div class="bk-main">${main}</div></div></div>`;
   if(t.result)h+=`<div class="flow"><div class="msg">🏁 결승라운드 종료 — 최종 결과가 확정되었습니다.</div><button class="btn pri" data-act="ttab" data-t="${t.id}" data-v="res">최종 결과 보기</button></div>`;
   return h;
 }
@@ -1644,7 +1657,7 @@ function vSched(){
   const used=new Set();
   return `<div class="card sch">
     <div class="sch-nav"><div class="snseg"><button data-act="schNav" data-v="-1">◀</button><b>${Y}년 ${M}월</b><button data-act="schNav" data-v="1">▶</button><button data-act="schNav" data-v="0">오늘</button></div><span class="sp"></span>${ed?`<div class="snseg"><button class="pri" data-act="schAddMenu">+ 일정 추가</button><button data-act="schVenues">경기장</button><button data-act="schClasses">종목</button></div>`:''}</div>
-    <div class="sch-leg"><span class="sch-cnt">경기 ${evs.length}건</span><span class="sch-line"></span>${sc.classes.map(schChip).join('')}</div>
+    <div class="sch-leg"><span class="sch-cnt">경기 ${evs.length}건</span><span class="sch-line"></span>${sc.classes.filter(c=>evs.some(e=>(e.classes||[]).includes(c.id))).map(schChip).join('')}</div>
     <div class="scal"><div class="sc-h">${['SUN','MON','TUE','WED','THU','FRI','SAT'].map(x=>`<div>${x}</div>`).join('')}</div>${grid}</div>
     <div class="sag">${agenda}</div>
     <div class="sch-bar" style="margin-top:22px"></div>
@@ -1752,7 +1765,7 @@ ACT.nav=d=>go(d.h);
 ACT.viewOnly=()=>{S.viewOnly=!S.viewOnly;renderShell();render();};
 ACT.tourFilter=d=>{S.tab.tourFilter=d.v;render();};
 ACT.dashFilter=d=>{S.tab.dashFilter=d.v;S.tab.dashN=5;render();};
-ACT.dashMore=()=>{S.tab.dashN=(S.tab.dashN||5)+5;render();};ACT.dashLess=()=>{S.tab.dashN=5;render();};
+ACT.dashMore=()=>{S.tab.dashN=(S.tab.dashN||5)+5;render();};ACT.dashLess=()=>{S.tab.dashN=5;render();};ACT.bkFit=()=>{try{localStorage.setItem('jjnb:bkfit',bkFitOn()?'0':'1');}catch(e){}render();};
 ACT.ttab=d=>{S.tab[d.t]=d.v;render();window.scrollTo(0,0);};
 function T(d){const t=S.tours[d.t];if(!t)throw new Error('대회를 찾을 수 없습니다');return clone(t);}
 
