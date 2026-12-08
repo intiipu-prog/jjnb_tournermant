@@ -810,6 +810,17 @@ h2.pg{font-size:20px;font-weight:800}
 .sch-outm.on{display:flex}
 .sch-outm button{background:none!important;border:0;text-align:left;padding:8px 10px!important;border-radius:6px;font-size:13.5px;color:#2b3445!important;white-space:nowrap}
 .sch-outm button:hover{background:#eef2fa!important}
+.clist{display:flex;flex-wrap:wrap;gap:8px}
+.clc{border:0;cursor:pointer;font-size:13.5px!important;padding:6px 14px!important;transition:transform .1s,box-shadow .1s}
+.clc:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(20,30,50,.2)}
+.ce-pv{display:flex;justify-content:center;padding:14px;background:#f3f5f8;border-radius:10px;margin-bottom:10px}.ce-pv .sch-chip{font-size:15px!important;padding:5px 16px!important}
+.ce-in{width:100%;box-sizing:border-box;border:1px solid #d6dde8;border-radius:6px;padding:9px 11px;font-size:15px;font-weight:600}
+.ce-in:focus{outline:2px solid #e3eaf7;border-color:#1f3a6e}
+.ce-pal{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:12px}
+.ce-sw{width:100%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d6dde8;cursor:pointer;padding:0}
+.ce-sw.on{box-shadow:0 0 0 2px #1f3a6e}
+.ce-cus{position:relative;display:flex;align-items:center;justify-content:center;background:#fff;color:#5b6778;font-weight:700;font-size:16px}
+.ce-cus input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .scal.fit .se{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
 .scal.fit .se-t{flex:none}.scal.fit .se-n{flex:1;min-width:0;flex-wrap:nowrap;overflow:hidden}
 .scal.fit .se-n .sch-chip{order:-1;flex:none}.scal.fit .se-n>span:not(.sch-chip){overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -2826,7 +2837,28 @@ ACT.schSave=d=>{
 };
 ACT.schDel=async d=>{if(!(await ask('이 일정을 삭제할까요?','삭제',true)))return;const sc=getSched();sc.events=sc.events.filter(x=>x.id!==d.id);saveSched(sc);closeModal();toast('삭제했습니다');};
 ACT.schVenues=()=>{const sc=getSched();openModal(`<h3>경기장 관리</h3><div class="small muted" style="margin-bottom:10px">약칭과 로고는 달력에, 이름·주소는 아래 경기장 주소 목록에 표시됩니다.</div><div id="mrows" class="vrows">${sc.venues.map(schRowV).join('')}</div><button class="btn sm" data-act="schRowAdd" data-k="v" style="margin-top:10px">+ 경기장 추가</button><div class="mact"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="schVenSave">저장</button></div>`);const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='620px';};
-ACT.schClasses=()=>{const sc=getSched();openModal(`<h3>종목 관리</h3><div class="small muted" style="margin-bottom:10px">색상 칸을 눌러 색을 바꾸고, 오른쪽 칩으로 달력에 보일 모양을 확인하세요.</div><div id="mrows" class="crows">${sc.classes.map(schRowC).join('')}</div><button class="btn sm" data-act="schRowAdd" data-k="c" style="margin-top:8px">+ 종목 추가</button><div class="mact"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="schClsSave">저장</button></div>`);};
+var CLS_PAL=['#d32f2f','#ef7c00','#f4d03f','#2e9a3a','#1565c0','#7e57c2','#14161b','#0e8a8a','#6d5444','#c2338a','#8a3a14','#4a63c8','#1c9a9a','#8793a5'];
+ACT.schClasses=()=>{const sc=getSched();openModal(`<div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">종목</h3><span class="sp"></span><button class="btn sm pri" data-act="schClsEdit" data-id="">+ 종목 추가</button></div><div class="small muted" style="margin-bottom:12px">종목을 누르면 이름과 색을 바꿀 수 있습니다.</div><div class="clist">${sc.classes.map(c=>`<button class="sch-chip clc" style="background:${esc(c.color)};color:${inkOn(c.color)}" data-act="schClsEdit" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('')||'<span class="muted small">등록된 종목이 없습니다.</span>'}</div><div class="mact"><button class="btn" data-act="close">닫기</button></div>`);const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='520px';};
+ACT.schClsEdit=d=>{const mb=document.querySelector('#modal .mbox');if(!mb)return;document.querySelectorAll('.vedpop').forEach(x=>x.remove());
+  const sc=getSched();const c=sc.classes.find(x=>x.id===d.id)||{id:'',name:'',color:CLS_PAL[sc.classes.length%CLS_PAL.length]};
+  const p=document.createElement('div');p.className='lgpop vedpop';
+  p.innerHTML=`<div class="lgp-box" style="width:min(360px,94%)"><div class="row" style="align-items:center;margin-bottom:12px"><b style="font-size:15px">${c.id?'종목 수정':'종목 추가'}</b><span class="sp"></span><button type="button" class="vr-x" data-act="schVenEditClose">✕</button></div>
+   <div class="ce" data-id="${esc(c.id)}"><div class="ce-pv"><span class="sch-chip" id="ce-chip" style="background:${esc(c.color)};color:${inkOn(c.color)}">${esc(c.name||'미리보기')}</span></div>
+   <input id="ce-name" class="ce-in" value="${esc(c.name)}" placeholder="종목 이름 (예: M2B)" maxlength="14">
+   <input type="hidden" id="ce-color" value="${esc(c.color)}">
+   <div class="ce-pal">${CLS_PAL.map(x=>`<button type="button" class="ce-sw${x.toLowerCase()===String(c.color).toLowerCase()?' on':''}" style="background:${x}" data-act="schClsPick" data-v="${x}"></button>`).join('')}<label class="ce-sw ce-cus" title="직접 고르기">+<input type="color" id="ce-cus" value="${esc(c.color)}"></label></div></div>
+   <div class="row" style="gap:6px;margin-top:14px">${c.id?`<button type="button" class="btn sm red" data-act="schClsDel" data-id="${esc(c.id)}">삭제</button>`:''}<span class="sp"></span><button type="button" class="btn sm" data-act="schVenEditClose">취소</button><button type="button" class="btn sm pri" data-act="schClsSave1">저장</button></div></div>`;
+  mb.style.position='relative';mb.style.minHeight='480px';mb.appendChild(p);const n=p.querySelector('#ce-name');if(n)n.focus();};
+function clsPv(){const n=$('#ce-name'),col=$('#ce-color').value,ch=$('#ce-chip');if(!ch)return;ch.style.background=col;ch.style.color=inkOn(col);ch.textContent=(n&&n.value)||'미리보기';document.querySelectorAll('.ce-sw').forEach(b=>b.classList.toggle('on',(b.dataset.v||'').toLowerCase()===col.toLowerCase()));}
+ACT.schClsPick=d=>{$('#ce-color').value=d.v;clsPv();};
+document.addEventListener('input',e=>{if(e.target.id==='ce-name')clsPv();if(e.target.id==='ce-cus'){$('#ce-color').value=e.target.value;clsPv();}});
+ACT.schClsSave1=()=>{const box=document.querySelector('.vedpop .ce');if(!box)return;const name=$('#ce-name').value.trim();if(!name){toast('종목 이름을 입력하세요');return;}
+  const sc=getSched();const id=box.dataset.id;const col=$('#ce-color').value;
+  if(sc.classes.some(x=>x.id!==id&&schNorm(x.name)===schNorm(name))){toast('같은 이름의 종목이 이미 있습니다');return;}
+  const c=sc.classes.find(x=>x.id===id);if(c){c.name=name;c.color=col;}else sc.classes.push({id:'c_'+uid(),name:name,color:col});
+  saveSched(sc);toast('종목을 저장했습니다');ACT.schClasses();};
+ACT.schClsDel=(d,el)=>{if(!el.dataset.sure){el.dataset.sure='1';el.textContent='한 번 더 누르면 삭제';return;}
+  const sc=getSched();sc.classes=sc.classes.filter(x=>x.id!==d.id);sc.events.forEach(e=>{e.classes=(e.classes||[]).filter(id=>id!==d.id);});saveSched(sc);toast('종목을 삭제했습니다');ACT.schClasses();};
 ACT.schVenRg=d=>{S.tab.vrg=(S.tab.vrg===d.v)?'':d.v;ACT.schVenList();};
 function venFormHTML(v){const lg=v.logo||'';return `<div class="vr vform" data-id="${esc(v.id||'')}">
   <div class="vf-top"><div class="vr-lg"><div class="vr-pic" data-act="schLogoPop" title="로고 추가·변경">${lg?`<img src="${esc(lg)}" alt="">`:'<span>+<br>로고</span>'}</div><button type="button" class="vr-rm" data-act="schLogoRm" ${lg?'':'style="display:none"'}>삭제</button><input type="hidden" class="m-logo" value="${esc(lg)}"></div>
@@ -2889,7 +2921,7 @@ ACT.schVenCopy=d=>{const v=getSched().venues.find(x=>x.id===d.id);if(!v||!v.addr
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('주소를 복사했습니다'),fb);else fb();};
 function venHL(box,it){box.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));box.classList.toggle('hlon',!!it);if(!it)return;
   const c=it.dataset.city,id=it.dataset.vid;box.querySelectorAll('[data-vid="'+id+'"]').forEach(x=>x.classList.add('hl'));if(c)box.querySelectorAll('[data-city="'+c+'"]').forEach(x=>x.classList.add('hl'));}
-ACT.schVenEditClose=()=>{document.querySelectorAll('.vedpop').forEach(x=>x.remove());};
+ACT.schVenEditClose=()=>{document.querySelectorAll('.vedpop').forEach(x=>x.remove());const mb=document.querySelector('#modal .mbox');if(mb)mb.style.minHeight='';};
 document.addEventListener('mouseover',e=>{const it=e.target.closest&&e.target.closest('.svc .sv');const box=document.querySelector('#modal .vm');if(!box)return;
   const t=it||document.querySelector('#modal .svc .sv.sel');if(t===box._hl)return;box._hl=t;venHL(box,t);});
 ACT.schVenEditSave=()=>{const r=document.querySelector('.vedpop .vr');if(!r)return;const sc=getSched();
