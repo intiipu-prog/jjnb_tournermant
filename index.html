@@ -881,7 +881,7 @@ function renderShell(){
   const wl=watchList();
   const alBtn=`<a href="#" class="qrbtn albtn ${wl.length?'on':''}" data-act="watch" title="선수 차례 알림">🔔<span>${wl.length?`알림 ${wl.length}명`:'알림 신청'}</span></a>`;
   const qrBtn=watchUrl()?`<a href="#" class="qrbtn" data-act="qrWatch" title="대진표 QR (관람모드)"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm11-2h2v2h-2v-2zm-3 0h2v2h-2v-2zm3 3h2v2h-2v-2zm3-3h2v2h-2v-2zm0 3h2v5h-5v-2h3v-3zm-6 2h2v3h-2v-3z"/></svg><span>QR</span></a>`:'';
-  $('#nav').innerHTML=`<div class="navs">${NAV.filter(n=>canEdit()||n[0]!=='config').map(n=>`<a href="#${n[0]}" class="${base===n[0]?'on':''}">${n[1]}</a>`+(n[0]==='hof'?`<a href="#sched" class="${base==='sched'?'on':''}">일정표</a><a href="#" data-act="track">트랙정보</a>`:'')).join('')}</div>`+alBtn+qrBtn+(canEdit()?`<a href="#new" class="newbtn ${base==='new'?'on':''}">+ <span class="lg2">대회 </span>개최</a>`:'');
+  $('#nav').innerHTML=`<div class="navs">${NAV.filter(n=>canEdit()||n[0]!=='config').map(n=>`<a href="#${n[0]}" class="${base===n[0]?'on':''}">${n[1]}</a>`+(n[0]==='hof'?`<a href="#sched" class="${base==='sched'?'on':''}">일정표</a><a href="#track" class="${base==='track'?'on':''}">트랙정보</a>`:'')).join('')}</div>`+alBtn+qrBtn+(canEdit()?`<a href="#new" class="newbtn ${base==='new'?'on':''}">+ <span class="lg2">대회 </span>개최</a>`:'');
   let mb='';
   if(S.mode==='fb'){
     if(S.fbUser)mb=`<div class="modebar ro">진행자 로그인: ${esc(S.fbUser.email||'')} · ${S.viewOnly?'<a href="#" data-act="viewOnly">진행자 모드로 전환</a> · ':''}<a href="#" data-act="logout">로그아웃</a></div>`;
@@ -922,6 +922,7 @@ function render(fromData){
     else if(r==='players')html=vPlayers();
     else if(r==='hof')html=vHof();
     else if(r==='sched')html=vSched();
+    else if(r==='track')html=vTrack();
     else if(r==='config')html=vConfig();
     else if(r.indexOf('t-')===0)html=vTour(r.slice(2));
     else html=vDash();
@@ -1515,7 +1516,7 @@ function uploadLogo(file,key){
     let d=big?enc(1,0.82):enc(1,1);const tries=[[1,0.85],[1,0.7],[1,0.55],[0.8,0.6],[0.65,0.6],[0.5,0.6],[0.4,0.55],[0.3,0.5]];
     for(const [a,q] of tries){if(d.length<=budget)break;d=enc(a,big||key!=='logo'?q:Math.max(q,0.7));}
     URL.revokeObjectURL(url);if(d.length>budget){toast('이미지가 너무 큽니다. 더 작은 이미지를 사용해 주세요');return;}
-    saveSettings(Object.assign({},S.settings,{[key]:d}));render();if(big)ACT.track();toast(key==='logo'?'로고를 저장했습니다':big?'트랙 이미지를 저장했습니다':'그림을 저장했습니다');
+    saveSettings(Object.assign({},S.settings,{[key]:d}));if(big){trkLog('');ACT.close();}render();toast(key==='logo'?'로고를 저장했습니다':big?'트랙 이미지를 저장했습니다':'그림을 저장했습니다');
   };
   img.onerror=()=>toast('이미지를 읽을 수 없습니다');
   img.src=url;
@@ -1911,6 +1912,19 @@ ACT.saveQR=async d=>{
   const qn=(d.n||'QR').replace(/[\\/:*?"<>|]/g,'_')+'.png';const hd=await pickSave(qn);if(hd==='cancel')return;
   out.toBlob(b=>{if(b)saveFile(hd&&hd.name||qn,b,hd);else toast('QR 이미지를 만들 수 없습니다');},'image/png');
 };
+function trkLog(url){
+  const st=Object.assign({},S.settings);const log=(st.trackLog||[]).slice();
+  if(url&&log.length&&log[0].url===url&&log[0].date===today())return;
+  log.unshift({url:url||'',date:today()});st.trackLog=log.slice(0,50);
+  saveSettings(st);
+}
+function vTrack(){
+  const st=S.settings;const src=trackSrc();const ed=canEdit();const log=st.trackLog||[];
+  let h=`<div class="pgrow"><h2 class="pg">🏁 트랙정보</h2>${ed?'<button class="btn pri sm" data-act="track">+ 트랙 추가</button>':''}</div>`;
+  h+=`<div class="card"><h3>최근 트랙${log[0]?` <small class="muted" style="font-weight:500">등록 ${esc(log[0].date)}</small>`:''}</h3><div class="trk-img">${src?`<a href="${esc(src)}" target="_blank" rel="noopener"><img id="trk-pic" src="${esc(src)}" alt="트랙 이미지"></a>`:'<div class="empty">등록된 트랙 이미지가 없습니다.</div>'}</div></div>`;
+  h+=`<div class="card"><h3>등록 기록</h3>${log.length?`<div class="tbwrap"><table class="tb"><thead><tr><th>등록일</th><th>트랙 주소</th></tr></thead><tbody>${log.map((x,i)=>`<tr><td style="white-space:nowrap">${esc(x.date)}${i===0?' <span class="badge">최근</span>':''}</td><td style="word-break:break-all">${x.url?(/^https?:\/\//i.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a>`:esc(x.url)):'<span class="muted">이미지 직접 등록</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">아직 등록 기록이 없습니다.</div>'}</div>`;
+  return h;
+}
 function trackSrc(){const st=S.settings;const u=(st.trackUrl||'').trim();return st.trackImg||(/^https?:\/\//i.test(u)?u:'');}
 ACT.track=()=>{
   const st=S.settings;const u=(st.trackUrl||'').trim();const src=trackSrc();const ed=canEdit();
@@ -1936,7 +1950,7 @@ document.addEventListener('paste',e=>{
     toast('붙여넣은 내용에 이미지가 없습니다. 이미지를 복사한 뒤 다시 붙여넣어 주세요.');
   }
 });
-ACT.trkSave=()=>{const v=$('#trk-url').value.trim();saveSettings(Object.assign({},S.settings,{trackUrl:v}));ACT.track();toast('트랙 주소를 저장했습니다');};
+ACT.trkSave=()=>{const v=$('#trk-url').value.trim();saveSettings(Object.assign({},S.settings,{trackUrl:v}));if(v)trkLog(v);ACT.close();toast('트랙 주소를 저장했습니다');};
 ACT.trkRmImg=()=>{const s2=Object.assign({},S.settings);delete s2.trackImg;saveSettings(s2);ACT.track();};
 ACT.qrWatch=()=>{const u=watchUrl();openModal(`<h3>대진표 QR <small class="muted" style="font-weight:500">관람모드</small></h3><div class="qrbox"><div class="qr" id="qr-tour" data-qr="${esc(u)}" data-sz="240"></div><div class="small muted">스캔하면 진행 버튼이 숨겨진 관람모드로 실시간 대진표를 봅니다.</div><input readonly value="${esc(u)}" style="width:100%;border:1px solid #d5d9df;border-radius:10px;padding:9px;font-size:14px" onclick="this.select()"></div><div class="mact"><button class="btn" data-act="copyUrl" data-u="${esc(u)}">링크 복사</button><button class="btn dark" data-act="saveQR" data-q="qr-tour" data-n="JJNB_대진표_QR">QR 이미지 저장</button><button class="btn pri" data-act="close">닫기</button></div>`);};
 ACT.copyUrl=async d=>{try{await navigator.clipboard.writeText(d.u);toast('링크를 복사했습니다');}catch(e){toast('복사가 안되면 주소 칸을 길게 눌러 복사하세요');}};
