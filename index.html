@@ -757,6 +757,13 @@ h2.pg{font-size:20px;font-weight:800}
 }
 .mbox .sch-ven{grid-template-columns:repeat(2,minmax(0,1fr));max-height:65vh;overflow:auto}
 @media(max-width:640px){.mbox .sch-ven{grid-template-columns:1fr}}
+.vm{display:flex;gap:12px;align-items:stretch;background:#f3f5f8;border-radius:10px;padding:10px;margin-bottom:10px}
+.vm-mini{width:110px;flex:none}.vm-big{flex:1;min-width:0;background:#eaf1f8;border-radius:8px;max-height:300px}
+.vm-pin{cursor:pointer}.vm-pin:hover circle{stroke:#1f3a6e}
+.vm-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.vm-chip{font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid #d6dde8;background:#fff;color:#2b3445;cursor:pointer}
+.vm-chip.on{background:#1f3a6e;border-color:#1f3a6e;color:#fff}
+@media(max-width:640px){.vm-mini{width:70px}}
 .trc .podium{font-size:14px;gap:3px 8px;margin-top:6px}.trc .podium .medal{width:17px;height:17px;font-size:11px}
 </style>
 </head>
@@ -1695,7 +1702,31 @@ function vSched(){
     <div class="sag">${agenda}</div>
   </div>`;
 }
-function schVenListHTML(sc){return `<div class="sch-ven">${sc.venues.map(v=>`<div class="sv">${v.logo?`<img class="sv-lg" src="${esc(v.logo)}" alt="">`:''}<span class="sv-k" style="background:${esc(v.color)};color:${inkOn(v.color)}">${esc(v.key)}</span><div><b>${esc(v.name)}</b><div class="small muted">${esc(v.addr||'')}</div>${v.tel?`<div class="small" style="font-weight:800;color:var(--gray)">${esc(v.tel)}</div>`:''}</div></div>`).join('')||'<div class="muted small">등록된 경기장이 없습니다.</div>'}</div>`;}
+var KR_OUT=[[126.1,37.75],[126.7,37.95],[127.2,38.3],[128.35,38.6],[128.6,38.2],[129.0,37.6],[129.4,36.9],[129.45,36.3],[129.55,35.95],[129.4,35.55],[129.25,35.3],[129.12,35.1],[128.9,35.05],[128.6,34.9],[128.4,34.85],[128.0,34.85],[127.6,34.7],[127.3,34.45],[126.8,34.35],[126.3,34.4],[126.25,34.75],[126.4,35.1],[126.5,35.6],[126.7,35.95],[126.6,36.4],[126.15,36.75],[126.5,37.0],[126.6,37.3]];
+var KR_CITY=[['마산',128.57,35.2,'경남'],['창원',128.68,35.23,'경남'],['김해',128.88,35.23,'경남'],['진주',128.08,35.18,'경남'],['양산',129.04,35.34,'경남'],['거제',128.62,34.88,'경남'],['통영',128.43,34.85,'경남'],['사천',128.06,35.0,'경남'],['밀양',128.75,35.5,'경남'],['부산',129.07,35.16,'부산'],['울산',129.31,35.54,'울산'],['대구',128.6,35.87,'대구'],['포항',129.36,36.02,'경북'],['경주',129.22,35.86,'경북'],['구미',128.34,36.12,'경북'],['서울',126.98,37.57,'수도권'],['인천',126.7,37.46,'수도권'],['수원',127.03,37.26,'수도권'],['대전',127.38,36.35,'충청'],['청주',127.49,36.64,'충청'],['광주',126.85,35.16,'호남'],['전주',127.15,35.82,'호남'],['순천',127.49,34.95,'호남'],['제주',126.53,33.5,'제주']];
+function venCity(v){const t=(v.addr||'')+' '+(v.name||'')+' '+(v.key||'');return KR_CITY.find(c=>t.indexOf(c[0])>=0)||null;}
+function schVenMapHTML(vs){
+  const g={};vs.forEach(v=>{const c=venCity(v);if(!c)return;(g[c[0]]=g[c[0]]||{c:c,list:[]}).list.push(v);});
+  const pts=Object.values(g);if(!pts.length)return '';
+  const pa=(lo,la)=>[(lo-125.9)*38,(38.75-la)*45.6];
+  const X0=127.85,Y0=36.1,K=230;const pb=(lo,la)=>[(lo-X0)*K,(Y0-la)*K*1.2];
+  const poly=f=>KR_OUT.map(q=>f(q[0],q[1]).map(n=>n.toFixed(1)).join(',')).join(' ');
+  const inB=c=>c[1]>=X0&&c[1]<=129.45&&c[2]<=Y0&&c[2]>=34.85;
+  let mini=`<svg viewBox="0 0 145 255" class="vm-mini"><polygon points="${poly(pa)}" fill="#dfe6f1" stroke="#aab6cb"/><ellipse cx="24.7" cy="244.9" rx="11" ry="5" fill="#dfe6f1" stroke="#aab6cb"/><rect x="74" y="120.8" width="61" height="57" fill="rgba(31,58,110,.12)" stroke="#1f3a6e" stroke-width="1.5" rx="3"/>${pts.map(o=>{const q=pa(o.c[1],o.c[2]);return `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${o.list.length>1?3.2:2.5}" fill="${o.list.length>1?'#c0392b':'#1f3a6e'}"/>`;}).join('')}<text x="72" y="236" font-size="10" fill="#5b6778">대한민국</text></svg>`;
+  const ins=pts.filter(o=>inB(o.c)).map(o=>{const q=pb(o.c[1],o.c[2]);return {o:o,x:q[0],y:q[1]};});
+  const big=ins.length?`<svg viewBox="0 0 368 330" class="vm-big"><polygon points="${poly(pb)}" fill="#fff" stroke="#aab6cb" stroke-width="1.5"/><text x="300" y="320" font-size="12" fill="#8793a5">남해</text>${ins.map(p=>{
+      const n=p.o.list.length,col=n>1?'#c0392b':(p.o.list[0].color||'#1f3a6e'),r=n>1?11:7;
+      const below=ins.some(q=>q!==p&&Math.abs(q.x-p.x)<75&&q.y<p.y&&p.y-q.y<45);
+      const ty=below?p.y+r+15:p.y-r-6;
+      return `<g class="vm-pin" data-act="schVenRg" data-v="${esc(p.o.c[0])}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${esc(col)}" stroke="#fff" stroke-width="2"/>${n>1?`<text x="${p.x.toFixed(1)}" y="${(p.y+4).toFixed(1)}" fill="#fff" text-anchor="middle" font-size="11" font-weight="700">${n}</text>`:''}<text x="${p.x.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#14161b" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(p.o.c[0])} <tspan fill="#8793a5" font-weight="400">${n}곳</tspan></text></g>`;}).join('')}</svg>`:'';
+  return `<div class="vm">${mini}${big}</div>`;
+}
+function schVenListHTML(sc){
+  const rg=S.tab.vrg||'';const prov=v=>{const c=venCity(v);return c?c[3]:'기타';};
+  const cnt={};sc.venues.forEach(v=>{const p=prov(v);cnt[p]=(cnt[p]||0)+1;});
+  const vs=sc.venues.filter(v=>!rg||prov(v)===rg||((venCity(v)||[])[0]===rg));
+  const chip=(k,l,n)=>`<button class="vm-chip${rg===k?' on':''}" data-act="schVenRg" data-v="${esc(k)}">${esc(l)} ${n}</button>`;
+  return `${schVenMapHTML(sc.venues)}<div class="vm-chips">${chip('','전체',sc.venues.length)}${Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(k=>chip(k,k,cnt[k])).join('')}</div><div class="sch-ven">${vs.map(v=>`<div class="sv">${v.logo?`<img class="sv-lg" src="${esc(v.logo)}" alt="">`:''}<span class="sv-k" style="background:${esc(v.color)};color:${inkOn(v.color)}">${esc(v.key)}</span><div><b>${esc(v.name)}</b><div class="small muted">${esc(v.addr||'')}</div>${v.tel?`<div class="small" style="font-weight:800;color:var(--gray)">${esc(v.tel)}</div>`:''}</div></div>`).join('')||'<div class="muted small">등록된 경기장이 없습니다.</div>'}</div>`;}
 function ds0(Y,M,d){return Y+'-'+p2(M)+'-'+p2(d);}
 function schEvModal(id,date){
   const sc=getSched();const e=id?sc.events.find(x=>x.id===id):null;
@@ -2714,6 +2745,7 @@ ACT.schSave=d=>{
 ACT.schDel=async d=>{if(!(await ask('이 일정을 삭제할까요?','삭제',true)))return;const sc=getSched();sc.events=sc.events.filter(x=>x.id!==d.id);saveSched(sc);closeModal();toast('삭제했습니다');};
 ACT.schVenues=()=>{const sc=getSched();openModal(`<h3>경기장 관리</h3><div class="small muted" style="margin-bottom:10px">약칭과 로고는 달력에, 이름·주소는 아래 경기장 주소 목록에 표시됩니다.</div><div id="mrows" class="vrows">${sc.venues.map(schRowV).join('')}</div><button class="btn sm" data-act="schRowAdd" data-k="v" style="margin-top:10px">+ 경기장 추가</button><div class="mact"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="schVenSave">저장</button></div>`);const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='620px';};
 ACT.schClasses=()=>{const sc=getSched();openModal(`<h3>종목 관리</h3><div class="small muted" style="margin-bottom:10px">색상 칸을 눌러 색을 바꾸고, 오른쪽 칩으로 달력에 보일 모양을 확인하세요.</div><div id="mrows" class="crows">${sc.classes.map(schRowC).join('')}</div><button class="btn sm" data-act="schRowAdd" data-k="c" style="margin-top:8px">+ 종목 추가</button><div class="mact"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="schClsSave">저장</button></div>`);};
+ACT.schVenRg=d=>{S.tab.vrg=(S.tab.vrg===d.v)?'':d.v;ACT.schVenList();};
 ACT.schVenList=()=>{const sc=getSched();openModal(`<div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">경기장 주소</h3><span class="sp"></span>${canEdit()?'<button class="btn sm pri" data-act="schVenues">+ 추가 · 관리</button>':''}</div>${schVenListHTML(sc)}<div class="mact"><button class="btn" data-act="close">닫기</button></div>`);const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='760px';};
 ACT.schRowAdd=d=>{const box=$('#mrows');if(!box)return;const t=document.createElement('div');t.innerHTML=d.k==='v'?schRowV({color:'#4a63c8'}):schRowC({color:'#1565c0'});box.appendChild(t.firstChild);};
 ACT.schRowDel=(d,el)=>{const r=el&&el.closest&&el.closest('.mr,.vr,.cr');if(r)r.remove();};
