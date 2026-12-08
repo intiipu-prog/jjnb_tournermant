@@ -1168,7 +1168,7 @@ function statusBadge(t){return t.status==='planned'?'<span class="badge plan">�
 const DEFAULT_LOGO=`<svg viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" height="64"><rect width="220" height="64" rx="10" fill="#e10600"/><g fill="#fff"><rect x="8" y="8" width="8" height="8"/><rect x="24" y="8" width="8" height="8"/><rect x="16" y="16" width="8" height="8"/><rect x="8" y="24" width="8" height="8"/><rect x="24" y="24" width="8" height="8"/><rect x="16" y="32" width="8" height="8"/><rect x="8" y="40" width="8" height="8"/><rect x="24" y="40" width="8" height="8"/><rect x="16" y="48" width="8" height="8"/></g><text x="44" y="38" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#fff" font-style="italic">JJNB</text><text x="45" y="54" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="#ffc400" letter-spacing="1.5">MINI 4WD</text><path d="M150 44h56l-6-10h-14l-8-8h-16l-12 8z" fill="#fff"/><circle cx="162" cy="46" r="6" fill="#14161b" stroke="#fff" stroke-width="2"/><circle cx="194" cy="46" r="6" fill="#14161b" stroke="#fff" stroke-width="2"/></svg>`;
 
 /* ================= 셸 렌더 ================= */
-const NAV=[['dash','종합'],['sched','일정&amp;경기'],['track','트랙정보'],['tours','대회 결과'],['players','선수 명단'],['hof','명예의 전당'],['config','설정']];
+const NAV=[['dash','종합'],['sched','일정&amp;경기'],['track','트랙정보'],['tours','대회 결과'],['parts','부품'],['players','선수 명단'],['hof','명예의 전당'],['config','설정']];
 function renderShell(){
   const bu=S.settings.band||BAND_URL,ku=S.settings.kakao||KAKAO_URL;
   const hc=$('#hcomm');if(hc&&hc.dataset.k!==bu+'|'+ku){hc.dataset.k=bu+'|'+ku;hc.innerHTML=`<a href="${esc(bu)}" target="_blank" rel="noopener" title="밴드"><span class="hq" data-qr="${esc(bu)}" data-sz="44"></span><span>밴드</span></a><a href="${esc(ku)}" target="_blank" rel="noopener" title="카카오톡 오픈채팅"><span class="hq" data-qr="${esc(ku)}" data-sz="44"></span><span>오픈채팅</span></a>`;drawQRs(hc);}
@@ -1237,6 +1237,7 @@ function render(fromData){
     else if(r==='hof')html=vHof();
     else if(r==='sched')html=vSched();
     else if(r==='track')html=vTrack();
+    else if(r==='parts')html=`<div class="pgrow"><h2 class="pg">부품</h2></div><div class="card empty" style="padding:60px 20px">준비 중입니다.</div>`;
     else if(r==='config')html=vConfig();
     else if(r.indexOf('t-')===0)html=vTour(r.slice(2));
     else html=vDash();
