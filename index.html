@@ -831,6 +831,20 @@ h2.pg{font-size:20px;font-weight:800}
 .sf-tg input{display:none}
 .sf-tg:has(input:checked){background:var(--c);color:var(--t);border-color:var(--c);box-shadow:0 2px 6px rgba(20,30,50,.18)}
 .sf-tg img{width:15px;height:15px;object-fit:contain;border-radius:3px;background:#fff}
+/* 선수 명단 간략화 */
+.pl-hd{gap:8px 10px}.pl-hd .pg{margin:0}
+.pl-q{border:1px solid #d6dde8;border-radius:6px;padding:5px 10px;font-size:13px;height:30px;box-sizing:border-box;width:200px;max-width:100%;background:#fff}
+.pl-q:focus{outline:2px solid #e3eaf7;border-color:#1f3a6e}
+.pl2{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))!important;gap:6px!important}
+.pl2 .plc{display:block!important;padding:8px 10px!important;border:1px solid #e1e6ee;border-radius:8px;background:#fff;min-width:0}
+.pl2 .plc.ed{cursor:pointer}.pl2 .plc.ed:hover{border-color:#1f3a6e;background:#f6f8fc}
+.pl-l1{display:flex;align-items:baseline;gap:5px;min-width:0;white-space:nowrap;overflow:hidden}
+.pl-l1 b{font-size:14.5px;color:#14161b}.pl-nk{font-size:12px;color:#3b5bb5;overflow:hidden;text-overflow:ellipsis}
+.pl-l2{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:11.5px}
+.pl-tm{background:#e8ecf2;color:#4d5a6c;border-radius:999px;padding:0 7px;font-weight:600;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-cn{margin-left:auto;color:#1f3a6e;font-weight:700}.pl-cn.z{color:#b3bccb;font-weight:500}
+.pl-mm{font-size:11px;color:#8793a5;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.pl2{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pl-q{flex:1 1 100%;width:auto;order:5}.pl-sk{width:auto!important}}
 .scal.fit .se{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
 .scal.fit .se-t{flex:none}.scal.fit .se-n{flex:1;min-width:0;flex-wrap:nowrap;overflow:hidden}
 .scal.fit .se-n .sch-chip{order:-1;flex:none}.scal.fit .se-n>span:not(.sch-chip){overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -1675,20 +1689,19 @@ function vSurv(t,ed){
 function vPlayers(){
   const ed=canEdit();
   const so=S.tab.plSort||{k:'name',dir:1};
+  const pcnt={};sortedTours().forEach(t=>{if(t.status==='cancelled')return;const seen={};activeList(t).forEach(id=>{const n=((t.people||{})[id]||{}).name;if(n&&!seen[n]){seen[n]=1;pcnt[n]=(pcnt[n]||0)+1;}});});
   const fld={name:p=>p.name||'',nick:p=>p.nick||'',team:p=>p.team||'',memo:p=>p.memo||''};
   const list=S.players.map((p,i)=>Object.assign({_i:i},p)).sort((a,b)=>{
     if(so.k==='reg')return (a._i-b._i)*so.dir;
+    if(so.k==='cnt')return ((pcnt[b.name]||0)-(pcnt[a.name]||0))*so.dir||a.name.localeCompare(b.name,'ko');
     const x=fld[so.k](a),y=fld[so.k](b);
     if(!x&&y)return 1;if(x&&!y)return -1;
     return (x.localeCompare(y,'ko')||a.name.localeCompare(b.name,'ko'))*so.dir;
   });
-  const pcnt={};sortedTours().forEach(t=>{if(t.status==='cancelled')return;const seen={};activeList(t).forEach(id=>{const n=((t.people||{})[id]||{}).name;if(n&&!seen[n]){seen[n]=1;pcnt[n]=(pcnt[n]||0)+1;}});});
-  const sth=(k,l)=>`<th class="sth ${so.k===k?'on':''}" data-act="plSort" data-k="${k}">${l}<span class="arw">${so.k===k?(so.dir>0?'▲':'▼'):'↕'}</span></th>`;
-  let h=`<h2 class="pg">선수 명단 <span class="badge">${list.length}명</span><span class="sp"></span>${ed?`<button class="btn sm dark" data-act="plDataMenu">🗂 명단관리</button><button class="btn pri sm" data-act="editPlayer">+ 선수 등록</button>`:''}</h2>`;
-  h+=`<div class="card"><div class="row plbar" style="margin-bottom:10px"><span class="small muted">정렬</span><select id="pl-sort">${[['name','이름순'],['nick','닉네임순'],['team','소속순'],['memo','메모순'],['reg','등록순']].map(o=>`<option value="${o[0]}" ${so.k===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><button class="btn sm" data-act="plSortDir">${so.dir>0?'▲ 오름차순':'▼ 내림차순'}</button><input id="pl-q" value="${esc(S.tab.plq||'')}" placeholder="🔍 이름·닉네임·소속"></div>
-    <div class="plgrid" id="pl-tb">
-    ${list.length?list.map(p=>`<div class="plc" data-s="${esc((p.name+' '+p.nick+' '+p.team+' '+(p.memo||'')).toLowerCase())}"><div class="plm"><b class="pn">${esc(p.name)}</b><div class="pnk ${p.nick&&p.nick!==p.name?'blue':''}">${esc(p.nick&&p.nick!==p.name?p.nick:'\u00a0')}</div><div class="plr">${p.team?`<span class="pill idle">${esc(p.team)}</span>`:''}<span class="pcn">참가 ${pcnt[p.name]||0}회</span></div>${p.memo?`<div class="pmemo">${esc(p.memo)}</div>`:''}</div>${ed?`<div class="pact"><button class="btn sm pb" data-act="editPlayer" data-p="${p.id}">수정</button><button class="btn sm red pb" data-act="delPlayer" data-p="${p.id}">삭제</button></div>`:''}</div>`).join(''):`<div class="empty" style="grid-column:1/-1">등록된 선수가 없습니다.</div>`}
-    </div><div class="small muted" style="margin-top:8px">닉네임이 이름과 같으면 <span class="nk same">회색</span>, 다르면 <span class="nk blue">파란색</span>으로 표시됩니다.</div></div>`;
+  const sk=(k,l)=>`<button class="${so.k===k?'on':''}" data-act="plSort" data-k="${k}">${l}${so.k===k?(so.dir>0?' ▲':' ▼'):''}</button>`;
+  let h=`<div class="pgrow pl-hd"><h2 class="pg">선수 명단 <span class="badge">${list.length}명</span></h2><div class="ttabs pl-sk">${sk('name','이름')}${sk('nick','닉네임')}${sk('team','소속')}${sk('cnt','참가')}${sk('reg','등록순')}</div><input id="pl-q" class="pl-q" value="${esc(S.tab.plq||'')}" placeholder="🔍 이름·닉네임·소속 검색"><span class="sp"></span>${ed?`<button class="btn sm" data-act="plDataMenu">🗂 명단관리</button><button class="btn pri sm" data-act="editPlayer">+ 선수 등록</button>`:''}</div>`;
+  h+=`<div class="plgrid pl2" id="pl-tb">${list.length?list.map(p=>{const nk=p.nick&&p.nick!==p.name?p.nick:'';const n=pcnt[p.name]||0;
+    return `<div class="plc${ed?' ed':''}" ${ed?`data-act="editPlayer" data-p="${p.id}" title="눌러서 수정"`:''} data-s="${esc((p.name+' '+p.nick+' '+p.team+' '+(p.memo||'')).toLowerCase())}"><div class="pl-l1"><b>${esc(p.name)}</b>${nk?`<span class="pl-nk">${esc(nk)}</span>`:''}</div><div class="pl-l2">${p.team?`<span class="pl-tm">${esc(p.team)}</span>`:''}<span class="pl-cn${n?'':' z'}">참가 ${n}</span></div>${p.memo?`<div class="pl-mm">${esc(p.memo)}</div>`:''}</div>`;}).join(''):`<div class="card empty" style="grid-column:1/-1">등록된 선수가 없습니다.</div>`}</div>`;
   return h;
 }
 function applyTourFilter(){const q=(S.tab.trq||'').trim().toLowerCase();let n=0,all=0;document.querySelectorAll('.trc').forEach(c=>{all++;const ok=!q||c.dataset.s.indexOf(q)>=0;c.style.display=ok?'':'none';if(ok)n++;});const e=document.getElementById('tr-none');if(e)e.style.display=all&&!n?'':'none';}
@@ -2486,12 +2499,11 @@ ACT.pmNew=d=>playerModal(null,async p=>{const t=clone(S.tours[d.t]);if(!(await p
 /* 선수 */
 function playerModal(id,after){
   const p=id?S.players.find(x=>x.id===id):{name:'',nick:'',team:'',memo:''};
-  openModal(`<h3>${id?'선수 수정':'선수 등록'}</h3>
-    <div class="fld"><label>선수이름 *</label><input id="pf-name" value="${esc(p.name)}"></div>
-    <div class="fld"><label>닉네임</label><input id="pf-nick" value="${esc(p.nick)}" placeholder="비우면 이름과 동일"></div>
-    <div class="fld"><label>소속</label><input id="pf-team" value="${esc(p.team)}"></div>
-    <div class="fld"><label>메모</label><input id="pf-memo" value="${esc(p.memo)}"></div>
-    <div class="mact"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="savePlayer" data-p="${id||''}">저장</button></div>`);
+  openModal(`<div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">${id?'선수 수정':'선수 등록'}</h3><span class="sp"></span><button type="button" class="vr-x" data-act="close">✕</button></div>
+    <div class="sf-grid"><div class="vf"><label class="sf-l">선수이름 *</label><input id="pf-name" class="sf-in" value="${esc(p.name)}"></div><div class="vf"><label class="sf-l">닉네임</label><input id="pf-nick" class="sf-in" value="${esc(p.nick)}" placeholder="비우면 이름과 동일"></div></div>
+    <div class="sf-grid" style="margin-top:8px"><div class="vf"><label class="sf-l">소속</label><input id="pf-team" class="sf-in" value="${esc(p.team)}"></div><div class="vf"><label class="sf-l">메모</label><input id="pf-memo" class="sf-in" value="${esc(p.memo)}"></div></div>
+    <div class="mact">${id?`<button class="btn sm red" data-act="delPlayer" data-p="${id}" style="margin-right:auto">삭제</button>`:''}<button class="btn sm" data-act="close">취소</button><button class="btn sm pri" data-act="savePlayer" data-p="${id||''}">저장</button></div>`);
+  {const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='440px';}
   S._afterPlayer=after||null;
   setTimeout(()=>{const i=$('#pf-name');i&&i.focus();},50);
 }
