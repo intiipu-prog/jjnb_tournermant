@@ -764,6 +764,8 @@ h2.pg{font-size:20px;font-weight:800}
 .vm-chip{font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid #d6dde8;background:#fff;color:#2b3445;cursor:pointer}
 .vm-chip.on{background:#1f3a6e;border-color:#1f3a6e;color:#fff}
 @media(max-width:640px){.vm-mini{width:70px}}
+.vm3 .vm-big{max-height:260px}
+@media(max-width:760px){.vm3{flex-wrap:wrap}.vm3 .vm-mini{display:none}.vm3 .vm-big{flex:1 1 100%}}
 .trc .podium{font-size:14px;gap:3px 8px;margin-top:6px}.trc .podium .medal{width:17px;height:17px;font-size:11px}
 </style>
 </head>
@@ -1705,6 +1707,25 @@ function vSched(){
 var KR_OUT=[[126.1,37.75],[126.7,37.95],[127.2,38.3],[128.35,38.6],[128.6,38.2],[129.0,37.6],[129.4,36.9],[129.45,36.3],[129.55,35.95],[129.4,35.55],[129.25,35.3],[129.12,35.1],[128.9,35.05],[128.6,34.9],[128.4,34.85],[128.0,34.85],[127.6,34.7],[127.3,34.45],[126.8,34.35],[126.3,34.4],[126.25,34.75],[126.4,35.1],[126.5,35.6],[126.7,35.95],[126.6,36.4],[126.15,36.75],[126.5,37.0],[126.6,37.3]];
 var KR_CITY=[['마산',128.57,35.2,'경남'],['창원',128.68,35.23,'경남'],['김해',128.88,35.23,'경남'],['진주',128.08,35.18,'경남'],['양산',129.04,35.34,'경남'],['거제',128.62,34.88,'경남'],['통영',128.43,34.85,'경남'],['사천',128.06,35.0,'경남'],['밀양',128.75,35.5,'경남'],['부산',129.07,35.16,'부산'],['울산',129.31,35.54,'울산'],['대구',128.6,35.87,'대구'],['포항',129.36,36.02,'경북'],['경주',129.22,35.86,'경북'],['구미',128.34,36.12,'경북'],['서울',126.98,37.57,'수도권'],['인천',126.7,37.46,'수도권'],['수원',127.03,37.26,'수도권'],['대전',127.38,36.35,'충청'],['청주',127.49,36.64,'충청'],['광주',126.85,35.16,'호남'],['전주',127.15,35.82,'호남'],['순천',127.49,34.95,'호남'],['제주',126.53,33.5,'제주']];
 function venCity(v){const t=(v.addr||'')+' '+(v.name||'')+' '+(v.key||'');return KR_CITY.find(c=>t.indexOf(c[0])>=0)||null;}
+var BS_GU=[['해운대',129.163,35.163],['부산진',129.053,35.163],['기장',129.213,35.244],['동래',129.083,35.205],['연제',129.08,35.176],['수영',129.113,35.145],['금정',129.092,35.243],['영도',129.068,35.088],['사하',128.975,35.104],['사상',128.991,35.152],['강서',128.94,35.2],['남구',129.084,35.137],['동구',129.045,35.129],['중구',129.032,35.106],['서구',129.019,35.098],['북구',128.99,35.197],['범일',129.06,35.14],['서면',129.06,35.158],['센텀',129.13,35.17],['광복',129.034,35.1]];
+var BS_COAST=[[128.86,35.08],[128.96,35.045],[129.0,35.07],[129.03,35.09],[129.05,35.11],[129.08,35.12],[129.1,35.13],[129.12,35.15],[129.15,35.155],[129.18,35.16],[129.2,35.19],[129.23,35.22],[129.27,35.26],[129.3,35.29]];
+function schCityMapHTML(o){
+  const c=o.c,bs=c[0]==='부산';
+  const x0=bs?128.9:c[1]-0.19,x1=bs?129.28:c[1]+0.19,y1=bs?35.29:c[2]+0.125;const K=368/(x1-x0);
+  const P=(lo,la)=>[(lo-x0)*K,(y1-la)*K*1.2];
+  let land='';
+  if(bs){const pts=[[128.86,35.4]].concat(BS_COAST,[[129.3,35.4]]);land=`<polygon points="${pts.map(q=>P(q[0],q[1]).map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="#fff" stroke="#aab6cb" stroke-width="1.5"/>`;const yd=P(129.068,35.075);land+=`<ellipse cx="${yd[0].toFixed(1)}" cy="${yd[1].toFixed(1)}" rx="20" ry="13" fill="#fff" stroke="#aab6cb" stroke-width="1.5"/>`;}
+  else land='<rect x="0" y="0" width="368" height="300" fill="#fff"/>';
+  const used={};
+  const arr=o.list.map((v,i)=>{const ad=v.addr||'',t2=(v.name||'')+' '+(v.key||'');const g=bs?(BS_GU.find(d=>ad.indexOf(/[구군]$/.test(d[0])?d[0]:d[0]+'구')>=0||ad.indexOf(d[0]+'군')>=0)||BS_GU.find(d=>ad.indexOf(d[0])>=0)||BS_GU.find(d=>t2.indexOf(d[0])>=0&&d[0]!=='기장')):null;
+    let q=g?P(g[1],g[2]):P(c[1],c[2]);const k=q.map(n=>Math.round(n/14)).join(',');const n=used[k]=(used[k]||0)+1;
+    if(n>1||!g){const a=(i*2.4)%(2*Math.PI),r=g?14*(n-1):28+6*(i%3);q=[q[0]+Math.cos(a)*r,q[1]+Math.sin(a)*r];}
+    return {v:v,q:q};});
+  const pins=arr.map((p,i)=>{const q=p.q,v=p.v,col=v.color||'#1f3a6e';
+    const left=arr.some((o,j)=>j!==i&&o.q[0]>q[0]&&o.q[0]-q[0]<58&&Math.abs(o.q[1]-q[1])<16);
+    return `<g class="vm-pin" data-act="schVenRg" data-v="${esc(c[0])}"><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="6" fill="${esc(col)}" stroke="#fff" stroke-width="2"/><text x="${(left?q[0]-9:q[0]+9).toFixed(1)}" y="${(q[1]+4).toFixed(1)}" text-anchor="${left?'end':'start'}" font-size="12" font-weight="700" fill="#14161b" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(v.key)}</text></g>`;}).join('');
+  return `<svg viewBox="0 0 368 300" class="vm-big vm-city">${land}<text x="10" y="20" font-size="13" font-weight="800" fill="#1f3a6e" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(c[0])} 상세 · ${o.list.length}곳</text>${pins}${bs?'<text x="300" y="290" font-size="12" fill="#8793a5">남해</text>':''}</svg>`;
+}
 function schVenMapHTML(vs){
   const g={};vs.forEach(v=>{const c=venCity(v);if(!c)return;(g[c[0]]=g[c[0]]||{c:c,list:[]}).list.push(v);});
   const pts=Object.values(g);if(!pts.length)return '';
@@ -1719,7 +1740,8 @@ function schVenMapHTML(vs){
       const below=ins.some(q=>q!==p&&Math.abs(q.x-p.x)<75&&q.y<p.y&&p.y-q.y<45);
       const ty=below?p.y+r+15:p.y-r-6;
       return `<g class="vm-pin" data-act="schVenRg" data-v="${esc(p.o.c[0])}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${esc(col)}" stroke="#fff" stroke-width="2"/>${n>1?`<text x="${p.x.toFixed(1)}" y="${(p.y+4).toFixed(1)}" fill="#fff" text-anchor="middle" font-size="11" font-weight="700">${n}</text>`:''}<text x="${p.x.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#14161b" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(p.o.c[0])} <tspan fill="#8793a5" font-weight="400">${n}곳</tspan></text></g>`;}).join('')}</svg>`:'';
-  return `<div class="vm">${mini}${big}</div>`;
+  const cl=pts.filter(o=>o.list.length>=3).map(schCityMapHTML).join('');
+  return `<div class="vm${cl?' vm3':''}">${mini}${big}${cl}</div>`;
 }
 function schVenListHTML(sc){
   const rg=S.tab.vrg||'';const prov=v=>{const c=venCity(v);return c?c[3]:'기타';};
