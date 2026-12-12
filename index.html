@@ -878,6 +878,8 @@ h2.pg{font-size:20px;font-weight:800}
 @media(max-width:600px){.pk-wrap{grid-template-columns:1fr}.pk-frame{height:60vh}}
 /* 선수 명단 간략화 */
 #pl-tb .plc.qhide{display:none!important}
+.pl-l2{min-width:0}.pl-l2 .pl-tm{flex:0 1 auto;min-width:0}.pl-cn{flex:none;white-space:nowrap}
+.pl-l3{margin-top:4px;min-width:0;line-height:1.3}.pl-l3 .pl-car{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top;font-size:11.5px;padding:1px 6px}
 .pl-hd{gap:8px 10px}.pl-hd .pg{margin:0}
 .pl-q{border:1px solid #d6dde8;border-radius:6px;padding:5px 10px;font-size:13px;height:30px;box-sizing:border-box;width:200px;max-width:100%;background:#fff}
 .pl-q:focus{outline:2px solid #e3eaf7;border-color:#1f3a6e}
@@ -1756,7 +1758,7 @@ function vPlayers(){
   const sk=(k,l)=>`<button class="${so.k===k?'on':''}" data-act="plSort" data-k="${k}">${l}${so.k===k?(so.dir>0?' ▲':' ▼'):''}</button>`;
   let h=`<div class="pgrow pl-hd"><h2 class="pg">선수 명단 <span class="badge">${list.length}명</span></h2><div class="ttabs pl-sk">${sk('name','이름')}${sk('nick','닉네임')}${sk('team','소속')}${sk('car','차량번호')}${sk('cnt','참가')}${sk('reg','등록순')}</div><input id="pl-q" class="pl-q" value="${esc(S.tab.plq||'')}" placeholder="🔍 이름·소속·차량번호 검색"><span class="sp"></span>${ed?`<button class="btn sm" data-act="plDataMenu">🗂 명단관리</button><button class="btn pri sm" data-act="editPlayer">+ 선수 등록</button>`:''}</div>`;
   h+=`<div class="plgrid pl2" id="pl-tb">${list.length?list.map(p=>{const nk=p.nick&&p.nick!==p.name?p.nick:'';const n=pcnt[p.name]||0;
-    return `<div class="plc${ed?' ed':''}" ${ed?`data-act="editPlayer" data-p="${p.id}" title="눌러서 수정"`:''} data-s="${esc((p.name+' '+p.nick+' '+p.team+' '+(p.car||'')+' '+(p.memo||'')).toLowerCase())}"><div class="pl-l1"><b>${esc(p.name)}</b>${nk?`<span class="pl-nk">${esc(nk)}</span>`:''}</div><div class="pl-l2">${p.car?`<span class="pl-car" title="차량번호">🚗 ${esc(p.car)}</span>`:''}${p.team?`<span class="pl-tm">${esc(p.team)}</span>`:''}<span class="pl-cn${n?'':' z'}">참가 ${n}</span></div>${p.memo?`<div class="pl-mm">${esc(p.memo)}</div>`:''}</div>`;}).join(''):`<div class="card empty" style="grid-column:1/-1">등록된 선수가 없습니다.</div>`}</div>`;
+    return `<div class="plc${ed?' ed':''}" ${ed?`data-act="editPlayer" data-p="${p.id}" title="눌러서 수정"`:''} data-s="${esc((p.name+' '+p.nick+' '+p.team+' '+(p.car||'')+' '+(p.memo||'')).toLowerCase())}"><div class="pl-l1"><b>${esc(p.name)}</b>${nk?`<span class="pl-nk">${esc(nk)}</span>`:''}</div><div class="pl-l2">${p.team?`<span class="pl-tm">${esc(p.team)}</span>`:''}<span class="pl-cn${n?'':' z'}">참가 ${n}</span></div>${p.car?`<div class="pl-l3"><span class="pl-car" title="차량번호">🚗 ${esc(p.car)}</span></div>`:''}${p.memo?`<div class="pl-mm">${esc(p.memo)}</div>`:''}</div>`;}).join(''):`<div class="card empty" style="grid-column:1/-1">등록된 선수가 없습니다.</div>`}</div>`;
   return h;
 }
 function applyTourFilter(){const q=(S.tab.trq||'').trim().toLowerCase();let n=0,all=0;document.querySelectorAll('.trc').forEach(c=>{all++;const ok=!q||c.dataset.s.indexOf(q)>=0;c.style.display=ok?'':'none';if(ok)n++;});const e=document.getElementById('tr-none');if(e)e.style.display=all&&!n?'':'none';}
