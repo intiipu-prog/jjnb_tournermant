@@ -1895,7 +1895,7 @@ document.addEventListener('input',e=>{const t=e.target;const r=t.closest&&t.clos
 document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('m-color')){const r=t.closest('.vr');if(r)r.style.borderLeftColor=t.value;}});
 function vConfig(){
   const st=S.settings;const tab=S.tab.cfg||'logo';
-  const tabs=[['logo','로고'],['link','링크'],['color','색상'],['data','데이터'],['view','화면']];
+  const tabs=[['logo','로고'],['link','링크'],['color','색상'],['data','데이터'],['view','화면'],['sim','시뮬레이션']];
   const bar=`<div class="cfgtabs">${tabs.map(x=>`<button class="${tab===x[0]?'on':''}" data-act="cfgTab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   let body='';
   if(tab==='logo')body=`<div class="card"><h3>배너 로고</h3><div class="row" style="align-items:center;gap:12px"><div style="background:var(--dark);padding:10px;border-radius:10px;max-width:100%">${st.logo?`<img src="${esc(st.logo)}" style="max-height:64px;max-width:160px;display:block">`:DEFAULT_LOGO}</div>
@@ -1910,6 +1910,7 @@ function vConfig(){
   else if(tab==='data')body=`${ghCardHTML()}
   <div class="card"><h3>저장소</h3><div class="small">${S.mode==='fb'?'✅ Firebase(Firestore)에 저장 · 모든 기기에서 실시간 동기화':S.mode==='db'?'✅ 서버(백엔드 DB)에 저장 · 모든 기기에서 실시간 동기화':'⚠️ 로컬 모드: 이 브라우저에만 저장됩니다'}</div>
     ${(S.mode==='fb'||S.mode==='db')&&canEdit()?`<div class="row" style="margin-top:10px"><button class="btn sm" data-act="ghPlayers">GitHub 백업에서 선수 명단 불러오기</button><button class="btn sm" data-act="ghResults">GitHub 백업에서 대회 결과 불러오기</button></div><div class="small muted" style="margin-top:6px">저장소 data/ 폴더의 백업 파일을 불러옵니다. 조별 대진까지 옮기려면 기존 페이지에서 [결과 내보내기] 엑셀을 받아 [대회 결과 → 결과 가져오기]를 쓰세요.</div>`:''}</div>`;
+  else if(tab==='sim')body=`<div class="card empty" style="padding:60px 20px">시뮬레이션 — 준비 중입니다.</div>`;
   else body=tplTabHTML();
   return `<div class="pgrow"><h2 class="pg">설정</h2>${bar}</div><div style="max-width:760px">${body}</div>`;
 }
