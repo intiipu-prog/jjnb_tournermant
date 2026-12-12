@@ -3012,12 +3012,12 @@ ACT.park=()=>{const pu=S.settings.park||PARK_URL;let top=true;try{top=window.top
     <div class="pk-fb" id="pk-fb"><div class="pk-fb-in"><div class="pk-fb-ic">🅿️</div><b>정산 사이트는 새 창에서 열립니다</b><div class="small muted" id="pk-fb-t">${top?'정산 사이트를 이 안에 띄울 수 있는지 확인하는 중…':'Claude 아티팩트 화면은 다른 사이트를 안에 넣는 것을 막습니다.'}</div>
      <ol class="pk-steps"><li>왼쪽에서 회원 이름을 검색해 <b>차량번호를 복사</b></li><li><b>정산 사이트 열기</b>를 눌러 로그인</li><li>차량번호를 붙여넣고 정산</li></ol>
      <a class="btn pri pk-go" href="${esc(pu)}" target="_blank" rel="noopener">정산 사이트 열기 ↗</a><div class="pk-url">${esc(pu)}</div></div></div></div>
-    <div class="pk-bar"><a class="btn sm" href="${esc(pu)}" target="_blank" rel="noopener">새 창으로 열기</a><button class="btn sm" data-act="parkCopy" data-v="${esc(pu)}">주소 복사</button></div></div></div>`);
+    <div class="pk-bar"><span class="small muted" style="margin-right:auto">안에서 로그인이 안 되면 <b>새 창으로 열기</b>를 쓰세요 (브라우저가 다른 사이트 안의 로그인 정보를 막는 경우)</span><a class="btn sm pri" href="${esc(pu)}" target="_blank" rel="noopener">새 창으로 열기 ↗</a><button class="btn sm" data-act="parkCopy" data-v="${esc(pu)}">주소 복사</button></div></div></div>`);
   const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='1100px';
   if(top){const t=$('#pk-fb-t');const fail=m=>{const e=$('#pk-fb-t');if(e)e.textContent=m;};
     if(location.protocol==='https:'&&!/^https:/i.test(fu))fail('정산 사이트가 http 주소라 보안(https) 페이지 안에는 띄울 수 없습니다.');
     else{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),5000);
-      fetch(fu,{mode:'no-cors',signal:ac.signal,referrerPolicy:'no-referrer'}).then(()=>{clearTimeout(tm);const w=$('#pk-fw');if(!w)return;const f=document.createElement('iframe');f.className='pk-frame';f.src=fu;f.title='주차 정산';f.referrerPolicy='no-referrer';f.onload=()=>{const fb=$('#pk-fb');if(fb)fb.hidden=true;};w.prepend(f);})
+      fetch(fu,{mode:'no-cors',signal:ac.signal,referrerPolicy:'no-referrer'}).then(()=>{clearTimeout(tm);const w=$('#pk-fw');if(!w)return;const f=document.createElement('iframe');f.className='pk-frame';f.src=fu;f.title='주차 정산';f.allow='clipboard-write';f.onload=()=>{const fb=$('#pk-fb');if(fb)fb.hidden=true;};w.prepend(f);})
        .catch(()=>fail('정산 사이트가 보안 연결(https)을 지원하지 않아 이 안에는 띄울 수 없습니다.'));}}
   const q=$('#pk-q');q.addEventListener('input',parkFind);setTimeout(()=>q.focus(),50);};
 function parkFind(){const el=$('#pk-res');if(!el)return;const s=($('#pk-q').value||'').trim().toLowerCase();
