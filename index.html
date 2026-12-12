@@ -1797,7 +1797,7 @@ function vPlayers(){
 }
 function applyTourFilter(){const q=(S.tab.trq||'').trim().toLowerCase();let n=0,all=0;document.querySelectorAll('.trc').forEach(c=>{all++;const ok=!q||c.dataset.s.indexOf(q)>=0;c.style.display=ok?'':'none';if(ok)n++;});const e=document.getElementById('tr-none');if(e)e.style.display=all&&!n?'':'none';}
 function applyHofFilter(){const q=(S.tab.hofq||'').trim().toLowerCase();document.querySelectorAll('tr.hofr').forEach(r=>{r.style.display=!q||r.dataset.s.indexOf(q)>=0?'':'none';});}
-function applyPlayerFilter(){const q=(S.tab.plq||'').trim().toLowerCase();document.querySelectorAll('#pl-tb .plc[data-s]').forEach(r=>{r.classList.toggle('qhide',!!q&&r.dataset.s.indexOf(q)<0);});}
+function applyPlayerFilter(){const qs=(S.tab.plq||'').toLowerCase().split(/[,，]/).map(x=>x.trim()).filter(Boolean);document.querySelectorAll('#pl-tb .plc[data-s]').forEach(r=>{r.classList.toggle('qhide',!!qs.length&&!qs.some(q=>r.dataset.s.indexOf(q)>=0));});}
 
 /* ================= 명예의 전당 ================= */
 function hofTopHTML(rows){const top=rows.slice(0,3);if(!top.length)return '';
@@ -3007,7 +3007,7 @@ document.addEventListener('click',e=>{const m=document.getElementById('sch-outm'
 ACT.park=()=>{const pu=S.settings.park||PARK_URL;let top=true;try{top=window.top===window.self;}catch(e){top=false;}
   const fu=location.protocol==='https:'?pu.replace(/^http:/i,'https:'):pu;
   openModal(`<div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">🅿️ 주차 정산</h3><span class="sp"></span><button type="button" class="vr-x" data-act="close">✕</button></div>
-   <div class="pk-wrap"><div class="pk-l"><div class="sf-l">회원 차량 찾기</div><input id="pk-q" class="sf-in" placeholder="🔍 이름·닉네임" autocomplete="off"><div id="pk-res" class="pk-res"><div class="pk-hint">이름을 입력하면 등록된 차량번호가 나옵니다. 누르면 복사됩니다.</div></div></div>
+   <div class="pk-wrap"><div class="pk-l"><div class="sf-l">회원 차량 찾기</div><input id="pk-q" class="sf-in" placeholder="🔍 이름 (여러 명은 쉼표로)" autocomplete="off"><div id="pk-res" class="pk-res"><div class="pk-hint">이름을 입력하면 등록된 차량번호가 나옵니다. 누르면 복사됩니다.<br>여러 명은 쉼표(,)로 구분: 신영호, 이정채</div></div></div>
    <div class="pk-r"><div class="pk-fw" id="pk-fw">
     <div class="pk-fb" id="pk-fb"><div class="pk-fb-in"><div class="pk-fb-ic">🅿️</div><b>정산 사이트는 새 창에서 열립니다</b><div class="small muted" id="pk-fb-t">${top?'정산 사이트를 이 안에 띄울 수 있는지 확인하는 중…':'Claude 아티팩트 화면은 다른 사이트를 안에 넣는 것을 막습니다.'}</div>
      <ol class="pk-steps"><li>왼쪽에서 회원 이름을 검색해 <b>차량번호를 복사</b></li><li><b>정산 사이트 열기</b>를 눌러 로그인</li><li>차량번호를 붙여넣고 정산</li></ol>
@@ -3022,7 +3022,9 @@ ACT.park=()=>{const pu=S.settings.park||PARK_URL;let top=true;try{top=window.top
   const q=$('#pk-q');q.addEventListener('input',parkFind);setTimeout(()=>q.focus(),50);};
 function parkFind(){const el=$('#pk-res');if(!el)return;const s=($('#pk-q').value||'').trim().toLowerCase();
   if(!s){el.innerHTML='<div class="pk-hint">이름을 입력하면 등록된 차량번호가 나옵니다.</div>';return;}
-  const l=S.players.filter(p=>(p.name+' '+(p.nick||'')).toLowerCase().includes(s)).sort((a,b)=>(b.car?1:0)-(a.car?1:0)||a.name.localeCompare(b.name,'ko')).slice(0,20);
+  const qs=s.split(/[,，]/).map(x=>x.trim()).filter(Boolean);if(!qs.length){el.innerHTML='<div class="pk-hint">이름을 입력하면 등록된 차량번호가 나옵니다.</div>';return;}
+  const hit=p=>{const t=(p.name+' '+(p.nick||'')).toLowerCase();const i=qs.findIndex(q=>t.includes(q));return i;};
+  const l=S.players.map(p=>[p,hit(p)]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]||(b[0].car?1:0)-(a[0].car?1:0)||a[0].name.localeCompare(b[0].name,'ko')).map(x=>x[0]).slice(0,30);
   el.innerHTML=l.length?l.map(p=>`<div class="pk-it${p.car?'':' no'}" ${p.car?`data-act="parkCopy" data-v="${esc(p.car)}" title="눌러서 차량번호 복사"`:''}><div><b>${esc(p.name)}</b>${p.nick&&p.nick!==p.name?` <small>${esc(p.nick)}</small>`:''}</div><span class="pk-car">${p.car?esc(p.car):'차량 미등록'}</span></div>`).join(''):'<div class="pk-hint">일치하는 회원이 없습니다.</div>';}
 ACT.parkCopy=d=>copyText(d.v,'복사했습니다: '+d.v);
 function copyText(t,msg){const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg);}catch(e){prompt('아래 주소를 복사하세요',t);}ta.remove();};
