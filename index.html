@@ -873,9 +873,9 @@ h2.pg{font-size:20px;font-weight:800}
 .pk-hint{font-size:12px;color:#8793a5;padding:8px 2px}
 .pk-it{display:flex;flex-direction:column;gap:2px;border:1px solid #e1e6ee;border-radius:8px;padding:7px 10px;cursor:pointer}.pk-it:hover{border-color:#1f3a6e;background:#f6f8fc}.pk-it.no{cursor:default;opacity:.6}.pk-it.no:hover{background:none;border-color:#e1e6ee}
 .pk-it b{font-size:13.5px}.pk-it small{color:#3b5bb5}.pk-car{font-family:ui-monospace,Menlo,monospace;font-weight:800;color:#1f3a6e;font-size:14px}.pk-it.no .pk-car{font-family:inherit;font-weight:500;color:#8793a5;font-size:12px}
-.pk-r{display:flex;flex-direction:column;gap:6px;min-width:0}.pk-frame{width:100%;height:min(72vh,680px);border:1px solid #d6dde8;border-radius:10px;background:#f3f5f8}.pk-bar{display:flex;align-items:center;justify-content:flex-end;gap:6px}.pk-qr{background:#fff;padding:8px;border-radius:8px;line-height:0;display:block}
+.pk-bar{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #e6ebf2}.pk-qr{background:#fff;padding:8px;border-radius:8px;line-height:0;display:block}
 .pk-url{font-size:12px;color:#5b6778;word-break:break-all;margin:8px 0 10px}
-@media(max-width:600px){.pk-wrap{grid-template-columns:1fr}.pk-frame{height:60vh}}
+
 /* 선수 명단 간략화 */
 #pl-tb .plc.qhide{display:none!important}
 .pl-l2{min-width:0}.pl-l2 .pl-tm{flex:0 1 auto;min-width:0}.pl-cn{flex:none;white-space:nowrap}
@@ -2969,10 +2969,11 @@ ACT.schOut=(d,el)=>{const m=document.getElementById('sch-outm');if(m)m.classList
 document.addEventListener('click',e=>{const m=document.getElementById('sch-outm');if(m&&m.classList.contains('on')&&!e.target.closest('.sch-outw'))m.classList.remove('on');});
 /* 주차 정산 팝업 */
 ACT.park=()=>{const pu=S.settings.park||PARK_URL;
-  openModal(`<div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">🅿️ 주차 정산</h3><span class="sp"></span><button type="button" class="vr-x" data-act="close">✕</button></div>
-   <div class="pk-wrap"><div class="pk-l"><div class="sf-l">회원 차량 찾기</div><input id="pk-q" class="sf-in" placeholder="🔍 이름·닉네임" autocomplete="off"><div id="pk-res" class="pk-res"><div class="pk-hint">이름을 입력하면 등록된 차량번호가 나옵니다.</div></div></div>
-   <div class="pk-r"><iframe class="pk-frame" src="${esc(location.protocol==='https:'?pu.replace(/^http:/i,'https:'):pu)}" title="주차 정산" referrerpolicy="no-referrer"></iframe><div class="pk-bar"><span class="small muted">화면이 안 보이면</span><a class="btn sm pri" href="${esc(pu)}" target="_blank" rel="noopener">새 창으로 열기</a><button class="btn sm" data-act="parkCopy" data-v="${esc(pu)}">주소 복사</button></div></div></div>`);
-  const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='1100px';
+  let w=null;try{const W=Math.min(1000,screen.availWidth-420),H=Math.min(900,screen.availHeight-60);w=window.open(pu,'jjnb_park',`width=${W},height=${H},left=${Math.max(0,screen.availWidth-W)},top=20`);}catch(e){}
+  openModal(`<div class="row" style="align-items:center;margin-bottom:10px"><h3 style="margin:0">🅿️ 주차 정산</h3><span class="sp"></span><button type="button" class="vr-x" data-act="close">✕</button></div>
+   <div class="pk-l"><div class="sf-l">회원 차량 찾기</div><input id="pk-q" class="sf-in" placeholder="🔍 이름·닉네임" autocomplete="off"><div id="pk-res" class="pk-res"><div class="pk-hint">이름을 입력하면 등록된 차량번호가 나옵니다. 누르면 복사되니 정산 사이트에 붙여넣으세요.</div></div></div>
+   <div class="pk-bar">${w?'<span class="small muted" style="margin-right:auto">정산 사이트를 새 창으로 열었습니다</span>':'<span class="small muted" style="margin-right:auto">팝업이 막혔다면 버튼을 누르세요</span>'}<a class="btn sm pri" href="${esc(pu)}" target="jjnb_park" rel="noopener">정산 사이트 열기</a></div>`);
+  const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='380px';
   const q=$('#pk-q');q.addEventListener('input',parkFind);setTimeout(()=>q.focus(),50);};
 function parkFind(){const el=$('#pk-res');if(!el)return;const s=($('#pk-q').value||'').trim().toLowerCase();
   if(!s){el.innerHTML='<div class="pk-hint">이름을 입력하면 등록된 차량번호가 나옵니다.</div>';return;}
