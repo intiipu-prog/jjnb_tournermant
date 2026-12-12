@@ -865,6 +865,7 @@ h2.pg{font-size:20px;font-weight:800}
 .pl-l1 b{font-size:14.5px;color:#14161b}.pl-nk{font-size:12px;color:#3b5bb5;overflow:hidden;text-overflow:ellipsis}
 .pl-l2{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:11.5px}
 .pl-tm{background:#e8ecf2;color:#4d5a6c;border-radius:999px;padding:0 7px;font-weight:600;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-car{background:#1f3a6e;color:#fff;border-radius:5px;padding:0 6px;font-weight:800;font-family:ui-monospace,Menlo,monospace;letter-spacing:.02em;white-space:nowrap}
 .pl-cn{margin-left:auto;color:#1f3a6e;font-weight:700}.pl-cn.z{color:#b3bccb;font-weight:500}
 .pl-mm{font-size:11px;color:#8793a5;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:640px){.pl2{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pl-q{flex:1 1 100%;width:auto;order:5}.pl-sk{width:auto!important}}
@@ -1714,18 +1715,18 @@ function vPlayers(){
   const ed=canEdit();
   const so=S.tab.plSort||{k:'name',dir:1};
   const pcnt={};sortedTours().forEach(t=>{if(t.status==='cancelled')return;const seen={};activeList(t).forEach(id=>{const n=((t.people||{})[id]||{}).name;if(n&&!seen[n]){seen[n]=1;pcnt[n]=(pcnt[n]||0)+1;}});});
-  const fld={name:p=>p.name||'',nick:p=>p.nick||'',team:p=>p.team||'',memo:p=>p.memo||''};
+  const fld={name:p=>p.name||'',nick:p=>p.nick||'',team:p=>p.team||'',car:p=>p.car||'',memo:p=>p.memo||''};
   const list=S.players.map((p,i)=>Object.assign({_i:i},p)).sort((a,b)=>{
     if(so.k==='reg')return (a._i-b._i)*so.dir;
     if(so.k==='cnt')return ((pcnt[b.name]||0)-(pcnt[a.name]||0))*so.dir||a.name.localeCompare(b.name,'ko');
     const x=fld[so.k](a),y=fld[so.k](b);
     if(!x&&y)return 1;if(x&&!y)return -1;
-    return (x.localeCompare(y,'ko')||a.name.localeCompare(b.name,'ko'))*so.dir;
+    return (x.localeCompare(y,'ko',so.k==='car'?{numeric:true}:undefined)||a.name.localeCompare(b.name,'ko'))*so.dir;
   });
   const sk=(k,l)=>`<button class="${so.k===k?'on':''}" data-act="plSort" data-k="${k}">${l}${so.k===k?(so.dir>0?' ▲':' ▼'):''}</button>`;
-  let h=`<div class="pgrow pl-hd"><h2 class="pg">선수 명단 <span class="badge">${list.length}명</span></h2><div class="ttabs pl-sk">${sk('name','이름')}${sk('nick','닉네임')}${sk('team','소속')}${sk('cnt','참가')}${sk('reg','등록순')}</div><input id="pl-q" class="pl-q" value="${esc(S.tab.plq||'')}" placeholder="🔍 이름·닉네임·소속 검색"><span class="sp"></span>${ed?`<button class="btn sm" data-act="plDataMenu">🗂 명단관리</button><button class="btn pri sm" data-act="editPlayer">+ 선수 등록</button>`:''}</div>`;
+  let h=`<div class="pgrow pl-hd"><h2 class="pg">선수 명단 <span class="badge">${list.length}명</span></h2><div class="ttabs pl-sk">${sk('name','이름')}${sk('nick','닉네임')}${sk('team','소속')}${sk('car','차량번호')}${sk('cnt','참가')}${sk('reg','등록순')}</div><input id="pl-q" class="pl-q" value="${esc(S.tab.plq||'')}" placeholder="🔍 이름·소속·차량번호 검색"><span class="sp"></span>${ed?`<button class="btn sm" data-act="plDataMenu">🗂 명단관리</button><button class="btn pri sm" data-act="editPlayer">+ 선수 등록</button>`:''}</div>`;
   h+=`<div class="plgrid pl2" id="pl-tb">${list.length?list.map(p=>{const nk=p.nick&&p.nick!==p.name?p.nick:'';const n=pcnt[p.name]||0;
-    return `<div class="plc${ed?' ed':''}" ${ed?`data-act="editPlayer" data-p="${p.id}" title="눌러서 수정"`:''} data-s="${esc((p.name+' '+p.nick+' '+p.team+' '+(p.memo||'')).toLowerCase())}"><div class="pl-l1"><b>${esc(p.name)}</b>${nk?`<span class="pl-nk">${esc(nk)}</span>`:''}</div><div class="pl-l2">${p.team?`<span class="pl-tm">${esc(p.team)}</span>`:''}<span class="pl-cn${n?'':' z'}">참가 ${n}</span></div>${p.memo?`<div class="pl-mm">${esc(p.memo)}</div>`:''}</div>`;}).join(''):`<div class="card empty" style="grid-column:1/-1">등록된 선수가 없습니다.</div>`}</div>`;
+    return `<div class="plc${ed?' ed':''}" ${ed?`data-act="editPlayer" data-p="${p.id}" title="눌러서 수정"`:''} data-s="${esc((p.name+' '+p.nick+' '+p.team+' '+(p.car||'')+' '+(p.memo||'')).toLowerCase())}"><div class="pl-l1"><b>${esc(p.name)}</b>${nk?`<span class="pl-nk">${esc(nk)}</span>`:''}</div><div class="pl-l2">${p.car?`<span class="pl-car" title="차량번호">No.${esc(p.car)}</span>`:''}${p.team?`<span class="pl-tm">${esc(p.team)}</span>`:''}<span class="pl-cn${n?'':' z'}">참가 ${n}</span></div>${p.memo?`<div class="pl-mm">${esc(p.memo)}</div>`:''}</div>`;}).join(''):`<div class="card empty" style="grid-column:1/-1">등록된 선수가 없습니다.</div>`}</div>`;
   return h;
 }
 function applyTourFilter(){const q=(S.tab.trq||'').trim().toLowerCase();let n=0,all=0;document.querySelectorAll('.trc').forEach(c=>{all++;const ok=!q||c.dataset.s.indexOf(q)>=0;c.style.display=ok?'':'none';if(ok)n++;});const e=document.getElementById('tr-none');if(e)e.style.display=all&&!n?'':'none';}
@@ -2530,10 +2531,11 @@ ACT.pmNew=d=>playerModal(null,async p=>{const t=clone(S.tours[d.t]);if(!(await p
 
 /* 선수 */
 function playerModal(id,after){
-  const p=id?S.players.find(x=>x.id===id):{name:'',nick:'',team:'',memo:''};
+  const p=id?S.players.find(x=>x.id===id):{name:'',nick:'',team:'',car:'',memo:''};
   openModal(`<div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">${id?'선수 수정':'선수 등록'}</h3><span class="sp"></span><button type="button" class="vr-x" data-act="close">✕</button></div>
     <div class="sf-grid"><div class="vf"><label class="sf-l">선수이름 *</label><input id="pf-name" class="sf-in" value="${esc(p.name)}"></div><div class="vf"><label class="sf-l">닉네임</label><input id="pf-nick" class="sf-in" value="${esc(p.nick)}" placeholder="비우면 이름과 동일"></div></div>
-    <div class="sf-grid" style="margin-top:8px"><div class="vf"><label class="sf-l">소속</label><input id="pf-team" class="sf-in" value="${esc(p.team)}"></div><div class="vf"><label class="sf-l">메모</label><input id="pf-memo" class="sf-in" value="${esc(p.memo)}"></div></div>
+    <div class="sf-grid" style="margin-top:8px"><div class="vf"><label class="sf-l">소속</label><input id="pf-team" class="sf-in" value="${esc(p.team)}"></div><div class="vf"><label class="sf-l">차량번호</label><input id="pf-car" class="sf-in" value="${esc(p.car||'')}" placeholder="예) 27"></div></div>
+    <div class="vf" style="margin-top:8px"><label class="sf-l">메모</label><input id="pf-memo" class="sf-in" value="${esc(p.memo)}"></div>
     <div class="mact">${id?`<button class="btn sm red" data-act="delPlayer" data-p="${id}" style="margin-right:auto">삭제</button>`:''}<button class="btn sm" data-act="close">취소</button><button class="btn sm pri" data-act="savePlayer" data-p="${id||''}">저장</button></div>`);
   {const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='440px';}
   S._afterPlayer=after||null;
@@ -2544,21 +2546,23 @@ ACT.plSortDir=()=>{const so=S.tab.plSort||{k:'name',dir:1};S.tab.plSort={k:so.k,
 ACT.editPlayer=d=>playerModal(d.p||null);
 ACT.savePlayer=d=>{
   const name=$('#pf-name').value.trim();if(!name){toast('선수이름을 입력하세요');return;}
-  const nick=$('#pf-nick').value.trim()||name,team=$('#pf-team').value.trim(),memo=$('#pf-memo').value.trim();
+  const nick=$('#pf-nick').value.trim()||name,team=$('#pf-team').value.trim(),car=$('#pf-car').value.trim(),memo=$('#pf-memo').value.trim();
   const list=S.players.slice();let p;
-  if(d.p){const i=list.findIndex(x=>x.id===d.p);p=Object.assign({},list[i],{name,nick,team,memo});list[i]=p;}
-  else{if(list.some(x=>x.name===name&&x.nick===nick)){toast('같은 이름·닉네임의 선수가 이미 있습니다');return;}p={id:uid(),name,nick,team,memo};list.push(p);}
+  const dup=car&&list.find(x=>x.id!==d.p&&String(x.car||'').trim()===car);
+  if(d.p){const i=list.findIndex(x=>x.id===d.p);p=Object.assign({},list[i],{name,nick,team,car,memo});list[i]=p;}
+  else{if(list.some(x=>x.name===name&&x.nick===nick)){toast('같은 이름·닉네임의 선수가 이미 있습니다');return;}p={id:uid(),name,nick,team,car,memo};list.push(p);}
+  if(dup)setTimeout(()=>toast(`차량번호 ${car}번은 ${dup.name} 선수도 쓰고 있습니다`),1200);
   const after=S._afterPlayer;S._afterPlayer=null;closeModal();savePlayers(list);toast('저장했습니다');after&&after(p);
 };
 ACT.delPlayer=async d=>{const p=S.players.find(x=>x.id===d.p);if(!p)return;if(!(await ask(`'${p.name}' 선수를 명단에서 삭제할까요?\n(지난 대회 기록은 유지됩니다)`,'삭제',true)))return;savePlayers(S.players.filter(x=>x.id!==d.p));};
 ACT.expPlayers=async d=>{
   const fname=`JJNB_선수명단_${today()}.${d.v==='csv'?'csv':'xlsx'}`;
   const hd=await pickSave(fname);if(hd==='cancel')return;
-  const rows=S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(p=>({'선수이름':p.name,'닉네임':p.nick||'','소속':p.team||'','메모':p.memo||''}));
+  const rows=S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(p=>({'선수이름':p.name,'닉네임':p.nick||'','소속':p.team||'','차량번호':p.car||'','메모':p.memo||''}));
   try{
-    const X=await needXLSX();const ws=X.utils.json_to_sheet(rows,{header:['선수이름','닉네임','소속','메모']});
+    const X=await needXLSX();const ws=X.utils.json_to_sheet(rows,{header:['선수이름','닉네임','소속','차량번호','메모']});
     if(d.v==='csv'){await saveFile(hd&&hd.name||fname,'﻿'+X.utils.sheet_to_csv(ws),hd);}
-    else{const wb=X.utils.book_new();ws['!cols']=[{wch:12},{wch:14},{wch:14},{wch:30}];X.utils.book_append_sheet(wb,ws,'선수명단');await saveFile(hd&&hd.name||fname,new Uint8Array(X.write(wb,{bookType:'xlsx',type:'array'})),hd);}
+    else{const wb=X.utils.book_new();ws['!cols']=[{wch:12},{wch:14},{wch:14},{wch:10},{wch:30}];X.utils.book_append_sheet(wb,ws,'선수명단');await saveFile(hd&&hd.name||fname,new Uint8Array(X.write(wb,{bookType:'xlsx',type:'array'})),hd);}
   }catch(e){toast('내보내기 실패: '+e.message);}
 };
 async function readSheetFile(file){
@@ -2573,7 +2577,7 @@ ACT.impPlayers=()=>pickFile('.xlsx,.xls,.csv',async file=>{
   try{
     const X=await needXLSX();const wb=await readSheetFile(file);const ws=wb.Sheets[wb.SheetNames[0]];
     const rows=X.utils.sheet_to_json(ws,{defval:''});
-    const parsed=rows.map(r=>({name:pickCol(r,['선수이름','이름','선수명','name']),nick:pickCol(r,['닉네임','별명','nick','nickname']),team:pickCol(r,['소속','팀','team']),memo:pickCol(r,['메모','비고','memo','note'])})).filter(r=>r.name);
+    const parsed=rows.map(r=>({name:pickCol(r,['선수이름','이름','선수명','name']),nick:pickCol(r,['닉네임','별명','nick','nickname']),team:pickCol(r,['소속','팀','team']),car:pickCol(r,['차량번호','차번호','차량','car','carno']),memo:pickCol(r,['메모','비고','memo','note'])})).filter(r=>r.name);
     if(!parsed.length){toast('선수이름 열을 찾을 수 없습니다');return;}
     parsed.forEach(r=>{if(!r.nick)r.nick=r.name;});
     showImport(parsed,'파일');
@@ -2583,9 +2587,9 @@ function showImport(parsed,src){
     S._imp=parsed;
     const exist=parsed.filter(r=>S.players.some(p=>p.name===r.name&&p.nick===r.nick)).length;
     openModal(`<h3>선수 명단 가져오기</h3><div>${src}에서 <b>${parsed.length}명</b>을 읽었습니다. (기존 명단과 일치 ${exist}명)</div>
-      <div class="pick" style="max-height:220px;margin:10px 0">${parsed.slice(0,200).map(r=>`<div style="padding:7px 12px;border-bottom:1px solid #f0f1f3">${nmHTML(r)} <span class="small muted">${esc(r.team)}</span></div>`).join('')}</div>
+      <div class="pick" style="max-height:220px;margin:10px 0">${parsed.slice(0,200).map(r=>`<div style="padding:7px 12px;border-bottom:1px solid #f0f1f3">${nmHTML(r)} ${r.car?`<span class="pl-car" style="font-size:11.5px">No.${esc(r.car)}</span> `:''}<span class="small muted">${esc(r.team)}</span></div>`).join('')}</div>
       <div class="fld"><label>가져오기 방식</label><div class="opt" id="imp-mode"><button class="on" data-act="impMode" data-v="merge">병합 (추가·갱신)</button><button data-act="impMode" data-v="replace">전체 교체</button></div></div>
-      <div class="small muted">병합: 이름+닉네임이 같으면 소속·메모를 갱신하고, 없으면 추가합니다.</div>
+      <div class="small muted">병합: 이름+닉네임이 같으면 소속·차량번호·메모를 갱신하고, 없으면 추가합니다.</div>
       <div class="mact"><button class="btn" data-act="close">취소</button>${src==='텍스트'?'<button class="btn" data-act="bulkText">← 다시 입력</button>':''}<button class="btn pri" data-act="impDone">완료</button></div>`);
     S._impMode='merge';
 }
@@ -2613,8 +2617,8 @@ ACT.bulkNext=()=>{
 ACT.impMode=(d,b)=>{S._impMode=d.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));};
 ACT.impDone=()=>{
   const rows=S._imp||[];let list;
-  if(S._impMode==='replace'){list=rows.map(r=>{const ex=S.players.find(p=>p.name===r.name&&p.nick===r.nick);return {id:ex?ex.id:uid(),name:r.name,nick:r.nick,team:r.team,memo:r.memo};});}
-  else{list=S.players.map(p=>Object.assign({},p));rows.forEach(r=>{const ex=list.find(p=>p.name===r.name&&p.nick===r.nick);if(ex){ex.team=r.team||ex.team;ex.memo=r.memo||ex.memo;}else list.push({id:uid(),name:r.name,nick:r.nick,team:r.team,memo:r.memo});});}
+  if(S._impMode==='replace'){list=rows.map(r=>{const ex=S.players.find(p=>p.name===r.name&&p.nick===r.nick);return {id:ex?ex.id:uid(),name:r.name,nick:r.nick,team:r.team,car:r.car||(ex&&ex.car)||'',memo:r.memo};});}
+  else{list=S.players.map(p=>Object.assign({},p));rows.forEach(r=>{const ex=list.find(p=>p.name===r.name&&p.nick===r.nick);if(ex){ex.team=r.team||ex.team;ex.car=r.car||ex.car||'';ex.memo=r.memo||ex.memo;}else list.push({id:uid(),name:r.name,nick:r.nick,team:r.team,car:r.car||'',memo:r.memo});});}
   const seen=new Set();list=list.filter(p=>{const k=p.name+'|'+p.nick;if(seen.has(k))return false;seen.add(k);return true;});
   S._imp=null;S._bulkTxt='';closeModal();savePlayers(list);toast(`선수 명단을 업데이트했습니다 (${list.length}명)`);
 };
