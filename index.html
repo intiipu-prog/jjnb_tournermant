@@ -881,7 +881,8 @@ h2.pg{font-size:20px;font-weight:800}
 .pk-fb-in{max-width:420px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}.pk-fb-ic{font-size:40px;line-height:1}.pk-fb-in>b{font-size:16px;color:#14161b}
 .pk-steps{text-align:left;margin:6px 0 4px;padding-left:20px;font-size:13.5px;color:#3d4757;line-height:1.8}
 .pk-go{padding:10px 22px!important;font-size:15px!important}
-.pk-bar{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.pk-bar{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.pk-zm{display:inline-flex;gap:2px;background:#e3eaf7;border:1px solid #c9d5ea;border-radius:7px;padding:2px}.pk-zm button{border:0;background:transparent;border-radius:5px;padding:3px 7px;font-size:12px;font-weight:700;color:#5b6778;cursor:pointer}.pk-zm button.on{background:#1f3a6e;color:#fff}
 @media(max-width:600px){.pk-wrap{grid-template-columns:1fr}.pk-fw{height:auto;min-height:340px}.pk-fb{position:relative}}.pk-qr{background:#fff;padding:8px;border-radius:8px;line-height:0;display:block}
 .pk-url{font-size:12px;color:#5b6778;word-break:break-all;margin:8px 0 10px}
 
@@ -3012,12 +3013,12 @@ ACT.park=()=>{const pu=S.settings.park||PARK_URL;let top=true;try{top=window.top
     <div class="pk-fb" id="pk-fb"><div class="pk-fb-in"><div class="pk-fb-ic">🅿️</div><b>정산 사이트는 새 창에서 열립니다</b><div class="small muted" id="pk-fb-t">${top?'정산 사이트를 이 안에 띄울 수 있는지 확인하는 중…':'Claude 아티팩트 화면은 다른 사이트를 안에 넣는 것을 막습니다.'}</div>
      <ol class="pk-steps"><li>왼쪽에서 회원 이름을 검색해 <b>차량번호를 복사</b></li><li><b>정산 사이트 열기</b>를 눌러 로그인</li><li>차량번호를 붙여넣고 정산</li></ol>
      <a class="btn pri pk-go" href="${esc(pu)}" target="_blank" rel="noopener">정산 사이트 열기 ↗</a><div class="pk-url">${esc(pu)}</div></div></div></div>
-    <div class="pk-bar"><span class="small muted" style="margin-right:auto">안에서 로그인이 안 되면 <b>새 창으로 열기</b>를 쓰세요 (브라우저가 다른 사이트 안의 로그인 정보를 막는 경우)</span><a class="btn sm pri" href="${esc(pu)}" target="_blank" rel="noopener">새 창으로 열기 ↗</a><button class="btn sm" data-act="parkCopy" data-v="${esc(pu)}">주소 복사</button></div></div></div>`);
+    <div class="pk-bar"><span class="pk-zm" id="pk-zm">${[60,70,80,90,100].map(z=>`<button data-act="parkZoom" data-v="${z}" class="${pkZoom()===z?'on':''}">${z}%</button>`).join('')}</span><span class="small muted" style="margin-right:auto">로그인이 안 되면 <b>새 창으로 열기</b></span><a class="btn sm pri" href="${esc(pu)}" target="_blank" rel="noopener">새 창으로 열기 ↗</a><button class="btn sm" data-act="parkCopy" data-v="${esc(pu)}">주소 복사</button></div></div></div>`);
   const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='1100px';
   if(top){const t=$('#pk-fb-t');const fail=m=>{const e=$('#pk-fb-t');if(e)e.textContent=m;};
     if(location.protocol==='https:'&&!/^https:/i.test(fu))fail('정산 사이트가 http 주소라 보안(https) 페이지 안에는 띄울 수 없습니다.');
     else{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),5000);
-      fetch(fu,{mode:'no-cors',signal:ac.signal,referrerPolicy:'no-referrer'}).then(()=>{clearTimeout(tm);const w=$('#pk-fw');if(!w)return;const f=document.createElement('iframe');f.className='pk-frame';f.src=fu;f.title='주차 정산';f.allow='clipboard-write';f.onload=()=>{const fb=$('#pk-fb');if(fb)fb.hidden=true;};w.prepend(f);})
+      fetch(fu,{mode:'no-cors',signal:ac.signal,referrerPolicy:'no-referrer'}).then(()=>{clearTimeout(tm);const w=$('#pk-fw');if(!w)return;const f=document.createElement('iframe');f.className='pk-frame';f.src=fu;f.title='주차 정산';f.allow='clipboard-write';pkApplyZoom(f);f.onload=()=>{const fb=$('#pk-fb');if(fb)fb.hidden=true;};w.prepend(f);})
        .catch(()=>fail('정산 사이트가 보안 연결(https)을 지원하지 않아 이 안에는 띄울 수 없습니다.'));}}
   const q=$('#pk-q');q.addEventListener('input',parkFind);setTimeout(()=>q.focus(),50);};
 function parkFind(){const el=$('#pk-res');if(!el)return;const s=($('#pk-q').value||'').trim().toLowerCase();
@@ -3026,6 +3027,9 @@ function parkFind(){const el=$('#pk-res');if(!el)return;const s=($('#pk-q').valu
   const hit=p=>{const t=(p.name+' '+(p.nick||'')).toLowerCase();const i=qs.findIndex(q=>t.includes(q));return i;};
   const l=S.players.map(p=>[p,hit(p)]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]||(b[0].car?1:0)-(a[0].car?1:0)||a[0].name.localeCompare(b[0].name,'ko')).map(x=>x[0]).slice(0,30);
   el.innerHTML=l.length?l.map(p=>`<div class="pk-it${p.car?'':' no'}" ${p.car?`data-act="parkCopy" data-v="${esc(p.car)}" title="눌러서 차량번호 복사"`:''}><div><b>${esc(p.name)}</b>${p.nick&&p.nick!==p.name?` <small>${esc(p.nick)}</small>`:''}</div><span class="pk-car">${p.car?esc(p.car):'차량 미등록'}</span></div>`).join(''):'<div class="pk-hint">일치하는 회원이 없습니다.</div>';}
+function pkZoom(){let z=70;try{z=+localStorage.getItem('jjnb:pkzoom')||70;}catch(e){}return z;}
+function pkApplyZoom(f){f=f||document.querySelector('#pk-fw .pk-frame');if(!f)return;const k=pkZoom()/100;f.style.width=(100/k)+'%';f.style.height=(100/k)+'%';f.style.transform=`scale(${k})`;f.style.transformOrigin='0 0';}
+ACT.parkZoom=d=>{try{localStorage.setItem('jjnb:pkzoom',d.v);}catch(e){}document.querySelectorAll('#pk-zm button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));pkApplyZoom();};
 ACT.parkCopy=d=>copyText(d.v,'복사했습니다: '+d.v);
 function copyText(t,msg){const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg);}catch(e){prompt('아래 주소를 복사하세요',t);}ta.remove();};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(msg),fb);else fb();}
