@@ -877,6 +877,7 @@ h2.pg{font-size:20px;font-weight:800}
 .pk-url{font-size:12px;color:#5b6778;word-break:break-all;margin:8px 0 10px}
 @media(max-width:600px){.pk-wrap{grid-template-columns:1fr}.pk-r{order:-1}}
 /* 선수 명단 간략화 */
+#pl-tb .plc.qhide{display:none!important}
 .pl-hd{gap:8px 10px}.pl-hd .pg{margin:0}
 .pl-q{border:1px solid #d6dde8;border-radius:6px;padding:5px 10px;font-size:13px;height:30px;box-sizing:border-box;width:200px;max-width:100%;background:#fff}
 .pl-q:focus{outline:2px solid #e3eaf7;border-color:#1f3a6e}
@@ -1760,7 +1761,7 @@ function vPlayers(){
 }
 function applyTourFilter(){const q=(S.tab.trq||'').trim().toLowerCase();let n=0,all=0;document.querySelectorAll('.trc').forEach(c=>{all++;const ok=!q||c.dataset.s.indexOf(q)>=0;c.style.display=ok?'':'none';if(ok)n++;});const e=document.getElementById('tr-none');if(e)e.style.display=all&&!n?'':'none';}
 function applyHofFilter(){const q=(S.tab.hofq||'').trim().toLowerCase();document.querySelectorAll('tr.hofr').forEach(r=>{r.style.display=!q||r.dataset.s.indexOf(q)>=0?'':'none';});}
-function applyPlayerFilter(){const q=(S.tab.plq||'').trim().toLowerCase();document.querySelectorAll('#pl-tb .plc[data-s]').forEach(r=>{r.style.display=!q||r.dataset.s.indexOf(q)>=0?'':'none';});}
+function applyPlayerFilter(){const q=(S.tab.plq||'').trim().toLowerCase();document.querySelectorAll('#pl-tb .plc[data-s]').forEach(r=>{r.classList.toggle('qhide',!!q&&r.dataset.s.indexOf(q)<0);});}
 
 /* ================= 명예의 전당 ================= */
 function hofTopHTML(rows){const top=rows.slice(0,3);if(!top.length)return '';
