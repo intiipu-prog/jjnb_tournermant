@@ -864,9 +864,11 @@ h2.pg{font-size:20px;font-weight:800}
 .cfg-side button{display:flex;align-items:center;gap:10px;border:0;background:transparent;border-radius:8px;padding:10px 12px;font-size:14.5px;font-weight:700;color:#14161b;text-align:left;cursor:pointer;white-space:nowrap}
 .cfg-side button svg{flex:none;color:#5b6778}.cfg-side button:hover{background:#f3f5f8}
 .cfg-side button.on{background:#1f3a6e;color:#fff}.cfg-side button.on svg{color:#fff}
+.cfg-side a{display:flex;align-items:center;gap:10px;border-radius:8px;padding:10px 12px;font-size:14.5px;font-weight:700;color:#14161b;text-decoration:none;white-space:nowrap}.cfg-side a svg{flex:none;color:#5b6778}.cfg-side a:hover{background:#f3f5f8}.cfg-side a.on{background:#1f3a6e;color:#fff}.cfg-side a.on svg{color:#fff}
+.cfg-main>.pgrow:first-child{margin-top:0}.cfg-main>.card.sch-pane{border:0;box-shadow:none;padding:0;margin:0}
 .cfg-main{background:#fff;border:1px solid #d6dde8;border-radius:12px;padding:20px;min-width:0}
 .cfg-main>.card{max-width:820px}.cfg-main>.card:last-child{margin-bottom:0}
-@media(max-width:760px){.cfg-wrap{grid-template-columns:1fr;gap:12px}.cfg-side{flex-direction:row;overflow-x:auto;position:static;scrollbar-width:none;padding:6px}.cfg-side::-webkit-scrollbar{display:none}.cfg-side button{padding:8px 11px;font-size:13.5px;gap:6px}.cfg-main{padding:12px}.cfg-hd h2{font-size:20px}}
+@media(max-width:760px){.cfg-wrap{grid-template-columns:1fr;gap:12px}.cfg-side{flex-direction:row;overflow-x:auto;position:static;scrollbar-width:none;padding:6px}.cfg-side::-webkit-scrollbar{display:none}.cfg-side button,.cfg-side a{padding:8px 11px;font-size:13.5px;gap:6px}.cfg-main{padding:12px}.cfg-hd h2{font-size:20px}}
 /* 주차 정산 */
 .pk-wrap{display:grid;grid-template-columns:230px 1fr;gap:16px}
 .pk-l{display:flex;flex-direction:column;gap:6px;min-width:0}.pk-res{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto}
@@ -1239,6 +1241,10 @@ function infoSubs(){return INFO.filter(n=>canEdit()||n[0]!=='parts');}
 function isInfo(r){return INFO.some(n=>n[0]===r);}
 function infoLast(){const v=S.tab&&S.tab.info;return infoSubs().some(n=>n[0]===v)?v:'track';}
 function infoBar(r){return `<div class="infobar"><div class="ttabs">${infoSubs().map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}">${n[1]}</a>`).join('')}</div></div>`;}
+const SIC={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',ven:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',cls:'<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/>',track:'<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',tours:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M16 6h3v1a3 3 0 0 1-3 3M8 6H5v1a3 3 0 0 0 3 3M12 13v4M8 21h8M9 17h6"/>',parts:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',players:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.8.2 5 2.5 5 5.8"/>',hof:'<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8L12 3z"/>'};
+function sideIc(k){return `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${SIC[k]||''}</svg>`;}
+function sideWrap(title,nav,body){return `<div class="cfg-hd"><h2>${title}</h2></div><div class="cfg-wrap">${nav}<div class="cfg-main">${body}</div></div>`;}
+function infoWrap(r,html){return sideWrap('정보 (Info)',`<nav class="cfg-side">${infoSubs().map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}">${sideIc(n[0])}<span>${n[1]}</span></a>`).join('')}</nav>`,html);}
 function renderShell(){
   const bu=S.settings.band||BAND_URL,ku=S.settings.kakao||KAKAO_URL,pu=S.settings.park||PARK_URL;
   const hc=$('#hcomm');if(hc&&hc.dataset.k!==bu+'|'+ku+'|'+pu){hc.dataset.k=bu+'|'+ku+'|'+pu;hc.innerHTML=`<a href="#" class="hpark" data-act="park" title="주차 정산"><span class="hq" data-qr="${esc(pu)}" data-sz="44"></span><span>주차정산</span></a><a href="${esc(bu)}" target="_blank" rel="noopener" title="밴드"><span class="hq" data-qr="${esc(bu)}" data-sz="44"></span><span>밴드</span></a><a href="${esc(ku)}" target="_blank" rel="noopener" title="카카오톡 오픈채팅"><span class="hq" data-qr="${esc(ku)}" data-sz="44"></span><span>오픈채팅</span></a>`;drawQRs(hc);}
@@ -1289,7 +1295,7 @@ function bkFitBtn(){return window.innerWidth<900?'':`<button class="btn sm" data
 function fitCal(){const el=document.querySelector('.scal');if(!el)return;el.classList.remove('fit');el.style.height='';el.style.gridTemplateRows='';
   if(window.innerWidth<700||window.innerHeight<560)return;
   const wk=Math.round((el.querySelectorAll('.sc').length)/7);if(!wk)return;
-  const top=el.getBoundingClientRect().top+window.scrollY;const h=Math.max(380,window.innerHeight-top-14);
+  const top=el.getBoundingClientRect().top+window.scrollY;const h=Math.max(380,window.innerHeight-top-(el.closest('.cfg-main')?36:14));
   el.classList.add('fit');el.style.height=h+'px';el.style.gridTemplateRows='auto repeat('+wk+',minmax(0,1fr))';}
 window.addEventListener('resize',()=>requestAnimationFrame(()=>{fitBracket();drawBracketLinks();fitCal();}));
 function render(fromData){
@@ -1311,7 +1317,7 @@ function render(fromData){
     else if(r==='config')html=vConfig();
     else if(r.indexOf('t-')===0)html=vTour(r.slice(2));
     else html=vDash();
-    if(isInfo(r)){S.tab.info=r;html=infoBar(r)+html;}
+    if(isInfo(r)){S.tab.info=r;html=infoWrap(r,html);}
   }catch(e){console.error(e);html=`<div class="card">화면 오류: ${esc(e.message)}</div>`;}
   app.innerHTML=html;
   try{const nv=document.getElementById('topbar');if(nv)document.documentElement.style.setProperty('--navh',nv.offsetHeight+'px');}catch(e){}
@@ -1845,12 +1851,12 @@ function schEvHTML(e,sc,ed){
   return `<div class="se ${ed?'ed':''}" title="${esc((e.time||'')+' '+(v?v.name:'')+' '+(e.title||'')+' '+cl.map(c=>c.name).join(','))}" style="--vc:${esc(v?v.color:'#999')}" ${ed?`data-act="schEdit" data-id="${e.id}"`:''}><div class="se-t"><b>${esc(e.time||'')}</b> <span>${v&&v.logo?`<img class="se-lg" src="${esc(v.logo)}" alt="">`:''}${esc(v?v.key:'')}</span></div><div class="se-n">${e.title?`<span>${esc(e.title)}</span>`:''}${cl.map(schChip).join('')}</div></div>`;
 }
 function vSched(){const st=S.tab.st||'cal';const sc=getSched();const ed=canEdit();
-  const tb=(k,l)=>`<button class="${st===k?'on':''}" data-act="schTab" data-v="${k}">${l}</button>`;
-  let h=`<div class="pgrow"><h2 class="pg">일정&amp;경기</h2><div class="ttabs">${tb('cal','대회일정')}${tb('ven','경기장')}${tb('cls','종목')}</div></div>`;
+  const tb=(k,l)=>`<button class="${st===k?'on':''}" data-act="schTab" data-v="${k}">${sideIc(k)}<span>${l}</span></button>`;
+  const nav=`<nav class="cfg-side">${tb('cal','대회일정')}${tb('ven','경기장')}${tb('cls','종목')}</nav>`;let h='';
   if(st==='ven')h+=`<div class="card sch-pane"><div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">경기장 <small class="muted" style="font-weight:500">${sc.venues.length}곳</small></h3><span class="sp"></span>${ed?'<button class="btn sm pri" data-act="schVenEdit" data-id="">+ 경기장 추가</button>':''}</div>${schVenListHTML(sc)}</div>`;
   else if(st==='cls')h+=`<div class="card sch-pane"><div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">종목 <small class="muted" style="font-weight:500">${sc.classes.length}개</small></h3><span class="sp"></span>${ed?'<button class="btn sm pri" data-act="schClsEdit" data-id="">+ 종목 추가</button>':''}</div>${ed?'<div class="small muted" style="margin-bottom:12px">종목을 누르면 이름과 색을 바꿀 수 있습니다.</div>':''}<div class="clist">${sc.classes.map(c=>`<${ed?'button':'span'} class="sch-chip clc${ed?'':' ro'}" style="background:${esc(c.color)};color:${inkOn(c.color)}" ${ed?`data-act="schClsEdit" data-id="${esc(c.id)}"`:''}>${esc(c.name)}</${ed?'button':'span'}>`).join('')||'<span class="muted small">등록된 종목이 없습니다.</span>'}</div></div>`;
   else h+=vSchedCal();
-  return h;}
+  return sideWrap('일정&amp;경기 (Schedule)',nav,h);}
 function vSchedCal(){
   const sc=getSched();const ed=canEdit();const ym=schYM();const Y=+ym.slice(0,4),M=+ym.slice(5,7);
   const dim=new Date(Y,M,0).getDate();const lead=new Date(Y,M-1,1).getDay();const weeks=Math.ceil((lead+dim)/7);
