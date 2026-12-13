@@ -868,6 +868,17 @@ h2.pg{font-size:20px;font-weight:800}
 .cfg-main>.pgrow:first-child{margin-top:0}.cfg-main>.card.sch-pane{border:0;box-shadow:none;padding:0;margin:0}
 .cfg-main{background:#fff;border:1px solid #d6dde8;border-radius:12px;padding:20px;min-width:0}
 .cfg-main>.card{max-width:820px}.cfg-main>.card:last-child{margin-bottom:0}
+/* 달력 글자 크기 */
+.scal{--fz:1}.scal.cz-s{--fz:.8}.scal.cz-l{--fz:1.18}
+.scal .sc-d{font-size:calc(15px*var(--fz))!important}
+.scal .se{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;margin:1px 0 3px!important;padding:1px 0 1px 6px!important}
+.scal .se-t{flex:none;font-size:calc(11.5px*var(--fz))!important}.scal .se-t b{font-size:calc(13px*var(--fz))!important}
+.scal .se-n{flex:1;min-width:0;flex-wrap:nowrap!important;overflow:hidden;font-size:calc(11.5px*var(--fz))!important;line-height:1.25}
+.scal .se-n .sch-chip{order:-1;flex:none;font-size:calc(10.5px*var(--fz))!important;padding:0 calc(5px*var(--fz))!important}
+.scal .se-n>span:not(.sch-chip){overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cz-seg button{padding:6px 9px!important;font-size:12.5px!important}.cz-seg button.on{background:#fff!important;color:#1f3a6e!important;box-shadow:0 1px 2px rgba(20,30,50,.15)}
+.cfg-main>.card.sch{max-width:none}
+@media(max-width:1100px){.cfg-wrap{grid-template-columns:1fr;gap:12px}.cfg-side{flex-direction:row;overflow-x:auto;position:static;scrollbar-width:none;padding:6px}.cfg-side::-webkit-scrollbar{display:none}.cfg-side button,.cfg-side a{padding:8px 12px;font-size:14px}}
 @media(max-width:760px){.cfg-wrap{grid-template-columns:1fr;gap:12px}.cfg-side{flex-direction:row;overflow-x:auto;position:static;scrollbar-width:none;padding:6px}.cfg-side::-webkit-scrollbar{display:none}.cfg-side button,.cfg-side a{padding:8px 11px;font-size:13.5px;gap:6px}.cfg-main{padding:12px}.cfg-hd h2{font-size:20px}}
 /* 주차 정산 */
 .pk-wrap{display:grid;grid-template-columns:230px 1fr;gap:16px}
@@ -1301,6 +1312,7 @@ function fitBracket(){
   });
 }
 function bkFitBtn(){return window.innerWidth<900?'':`<button class="btn sm" data-act="bkFit" title="대진표를 한 화면에 맞춥니다">${bkFitOn()?'⤢ 원래 크기':'⤢ 화면 맞춤'}</button>`;}
+function calFz(){let v='';try{v=localStorage.getItem('jjnb:calfz')||'';}catch(e){}return v||(window.innerWidth<1300?'s':'m');}
 function fitCal(){const el=document.querySelector('.scal');if(!el)return;el.classList.remove('fit');el.style.height='';el.style.gridTemplateRows='';
   if(window.innerWidth<700||window.innerHeight<560)return;
   const wk=Math.round((el.querySelectorAll('.sc').length)/7);if(!wk)return;
@@ -1884,9 +1896,9 @@ function vSchedCal(){
   if(!agenda)agenda='<div class="empty">이 달 일정이 없습니다.</div>';
   const used=new Set();
   return `<div class="card sch">
-    <div class="sch-nav"><div class="snseg"><button data-act="schNav" data-v="-1">◀</button><b>${Y}년 ${M}월</b><button data-act="schNav" data-v="1">▶</button><button data-act="schNav" data-v="0">오늘</button></div><span class="sp"></span><div class="snseg">${ed?'<button class="pri" data-act="schAddMenu">+ 일정 추가</button>':''}<span class="sch-outw"><button data-act="schOut">출력 ▾</button><div class="sch-outm" id="sch-outm"><button data-act="schPng">🖼 PNG 이미지 저장</button><button data-act="schShare">🔗 공유 (주소 복사)</button></div></span></div></div>
+    <div class="sch-nav"><div class="snseg"><button data-act="schNav" data-v="-1">◀</button><b>${Y}년 ${M}월</b><button data-act="schNav" data-v="1">▶</button><button data-act="schNav" data-v="0">오늘</button></div><span class="sp"></span><div class="snseg cz-seg" title="달력 글자 크기">${[['s','작게'],['m','보통'],['l','크게']].map(z=>`<button class="${calFz()===z[0]?'on':''}" data-act="calFz" data-v="${z[0]}">${z[1]}</button>`).join('')}</div><div class="snseg">${ed?'<button class="pri" data-act="schAddMenu">+ 일정 추가</button>':''}<span class="sch-outw"><button data-act="schOut">출력 ▾</button><div class="sch-outm" id="sch-outm"><button data-act="schPng">🖼 PNG 이미지 저장</button><button data-act="schShare">🔗 공유 (주소 복사)</button></div></span></div></div>
     <div class="sch-leg"><span class="sch-cnt">경기 ${evs.length}건</span><span class="sch-line"></span>${sc.classes.filter(c=>evs.some(e=>(e.classes||[]).includes(c.id))).map(schChip).join('')}</div>
-    <div class="scal"><div class="sc-h">${['SUN','MON','TUE','WED','THU','FRI','SAT'].map(x=>`<div>${x}</div>`).join('')}</div>${grid}</div>
+    <div class="scal cz-${calFz()}"><div class="sc-h">${['SUN','MON','TUE','WED','THU','FRI','SAT'].map(x=>`<div>${x}</div>`).join('')}</div>${grid}</div>
     <div class="sag">${agenda}</div>
   </div>`;
 }
@@ -3223,6 +3235,7 @@ async function ptImport(file){const stEl=()=>$('#pt-imp-st');const st=m=>{const 
     for(const [ym,m] of Object.entries(by)){const cur={};(S.ptx[ym]||[]).forEach(t=>cur[t.id]=t);Object.assign(cur,m);S.ptx[ym]=Object.values(cur);await ptSaveMonth(ym);}
     st(`완료: 품목 ${iArr.length.toLocaleString()}개, 입출고 ${tArr.length.toLocaleString()}건`);render();toast('창고 데이터를 가져왔습니다');
   }catch(e){console.error(e);st('');toast('가져오기 실패: '+(e&&e.message||e));}}
+ACT.calFz=d=>{try{localStorage.setItem('jjnb:calfz',d.v);}catch(e){}render();};
 ACT.schTab=d=>{S.tab.st=d.v;render();};
 ACT.schVenSel=d=>{S.tab.vsel=S.tab.vsel===d.id?'':d.id;ACT.schVenList();};
 ACT.schVenCopy=d=>{const v=getSched().venues.find(x=>x.id===d.id);if(!v||!v.addr)return;const t=v.addr;
