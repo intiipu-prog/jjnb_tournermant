@@ -387,6 +387,14 @@ td.tot{font-weight:900;background:#fffaf0}
  .tstick .tmob .small{font-size:10.5px}
 }
 
+/* 승점포인트제 */
+.rtag.P{background:#1f3a6e;color:#fff;margin-left:4px}
+.pts-tb{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 10px}
+.pts-r{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;background:#fff;border:1px solid #e6ebf2;font-size:13.5px;min-width:0}
+.pts-r.top{border-color:#1f3a6e;background:#eef3fb}.pts-r.tie{outline:2px solid #f0b429}
+.pts-n{width:20px;font-weight:800;color:#8793a5;text-align:right;flex:none}.pts-r.top .pts-n{color:#1f3a6e}
+.pts-nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pts-h{font-size:11.5px;color:#8793a5;white-space:nowrap}.pts-v{min-width:34px;text-align:right;color:#1f3a6e}
+.sec.s-pts{border-left-color:#1f3a6e}
 /* 라운드 탭을 대회 헤더 안으로 */
 .tpcol{display:flex;flex-direction:column;gap:7px;flex:1 1 220px;min-width:140px;max-width:460px;margin:0 4px}
 .tpcol .tp-d{margin:0;max-width:none;flex:none;min-width:0}
@@ -1154,8 +1162,14 @@ function startRound(t){
   const prev=t.rounds[t.rounds.length-1]||{};
   const size=prev.size||t.opt.qualSize||3,repSize=prev.repSize||size,mainSize=prev.mainSize||t.opt.mainSize||3;
   t.rounds.push({no:t.rounds.length+1,size,repSize,mainSize,qual:{heats:makeGroups(pool,size).map(newHeat)},rep:null,main:null,qualCount:t.opt.qualCount||2});
+  if(t.opt.r1pts&&t.rounds.length===1)t.rounds[0].pts=true;
   return true;
 }
+/* 승점포인트제: 1라운드 예선을 순위로 채점 (1위 3점 · 2위 2점 · 3위 1점 · 실격 0점) */
+function ptsOf(v){return typeof v==='number'?Math.max(0,4-v):0;}
+function ptsStandings(t,r){const o=[];r.qual.heats.forEach((h,hi)=>act(t,h).forEach(p=>{const v=h.res[p];o.push({p,hi,v,pts:ptsOf(v),first:v===1?1:0});}));
+  return o.sort((a,b)=>b.pts-a.pts||b.first-a.first||a.hi-b.hi);}
+function ptsPool(t,r,tie){const sd=ptsStandings(t,r);const c=sd[2];if(tie&&c)return sd.filter(x=>x.pts>c.pts||(x.pts===c.pts&&x.first===c.first)).map(x=>x.p);return sd.slice(0,3).map(x=>x.p);}
 function qualWinners(t,r){return r.qual.heats.flatMap(h=>winners(t,h));}
 function qualLosers(t,r){return r.qual.heats.flatMap(h=>losers(t,h));}
 function finalsUpperHeat(f){const u=f&&f.upper;if(!u)return null;const l=u.stages[u.stages.length-1];return l&&l.kind==='rank'?l.heats[0]:null;}
@@ -1252,7 +1266,7 @@ function nameTxt(p){return p?(p.name+(p.nick?' / '+p.nick:'')):'';}
 function medal(r){if(!r)return '<span class="medal mx">-</span>';return `<span class="medal ${r<=4?'m'+r:'mx'}">${r}</span>`;}
 function tKind(t){return t.type==='record'?(t.kind||''):t.type;}
 function kindLabel(k){return k==='points'?'포인트전':k==='tournament'?'토너먼트':'';}
-function typeBadge(t){const k=tKind(t);const b=k==='points'?'<span class="badge pts">포인트전</span>':k==='tournament'?'<span class="badge tour">토너먼트</span>':'';return t.type==='record'?(b+' <span class="badge">기록</span>'):b;}
+function typeBadge(t){const k=tKind(t);const b=k==='points'?'<span class="badge pts">포인트전</span>':k==='tournament'?(t.opt&&t.opt.r1pts?'<span class="badge tour">승점포인트제</span>':'<span class="badge tour">토너먼트</span>'):'';return t.type==='record'?(b+' <span class="badge">기록</span>'):b;}
 function isPlanned(t){return t.status==='planned';}
 function tName(t){return esc(t.name)+(isPlanned(t)?' <span class="plan-tag">(예정)</span>':'');}
 function statusBadge(t){return t.status==='planned'?'<span class="badge plan">예정</span>':t.status==='done'?'<span class="badge done">종료</span>':t.status==='cancelled'?'<span class="badge cxl">취소</span>':'<span class="badge live">진행중</span>';}
@@ -1372,7 +1386,7 @@ function drawQRs(root){
 function sortedTours(){return Object.values(S.tours).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));}
 function tHeats(t){/* [{h,kind}] 대진 구조 순서대로 */
   const o=[];const ch=c=>{if(c)c.stages.forEach(st=>st.heats.forEach(h=>o.push({h,kind:st.kind})));};
-  (t.rounds||[]).forEach(r=>{r.qual.heats.forEach(h=>o.push({h,kind:'adv'}));if(r.rep)r.rep.heats.forEach(h=>o.push({h,kind:'adv'}));ch(r.main);});
+  (t.rounds||[]).forEach(r=>{r.qual.heats.forEach(h=>o.push({h,kind:r.pts?'rank':'adv'}));if(r.rep)r.rep.heats.forEach(h=>o.push({h,kind:'adv'}));ch(r.main);});
   const f=t.finals;if(f){if(f.stage1)f.stage1.heats.forEach(h=>o.push({h,kind:'adv'}));ch(f.upper);ch(f.lower);}
   return o;
 }
@@ -1384,7 +1398,7 @@ function simTourTotal(t){/* 표준 규칙대로 결승라운드까지 남은 경
     const u=tHeats(c).find(x=>act(c,x.h).length&&!resolved(c,x.h));
     if(u){const a=act(c,u.h);a.forEach((p,i)=>{u.h.res[p]=u.kind==='rank'?i+1:(i===0?'W':'L');});continue;}
     const R=c.rounds[c.rounds.length-1];
-    if(R&&!R.main){const pool=qualWinners(c,R).concat(R.rep?R.rep.heats.flatMap(x=>winners(c,x)):[]);R.main=chainStart(c,pool,R.mainSize||c.opt.mainSize||3,R.qualCount||c.opt.qualCount||2);continue;}
+    if(R&&!R.main){const pool=R.pts?ptsPool(c,R):qualWinners(c,R).concat(R.rep?R.rep.heats.flatMap(x=>winners(c,x)):[]);R.main=chainStart(c,pool,R.mainSize||c.opt.mainSize||3,R.qualCount||c.opt.qualCount||2);continue;}
     if(c.finals)break;
     if(R&&R.main&&!R.main.done)break;
     if(c.rounds.length<c.opt.rounds&&nextPool(c).length){const prev=R||{};const size=prev.size||c.opt.qualSize||3;c.rounds.push({no:c.rounds.length+1,size,repSize:prev.repSize||size,mainSize:prev.mainSize||c.opt.mainSize||3,qual:{heats:makeGroups(nextPool(c),size).map(newHeat)},rep:null,main:null,qualCount:c.opt.qualCount||2});continue;}
@@ -1510,10 +1524,10 @@ function vNew(){
     <div class="fld"><label class="row" style="gap:8px"><span>대회명</span><span class="sp"></span><label class="row small" style="gap:6px;cursor:pointer;color:#6b3fd6;font-weight:700"><input type="checkbox" id="nf-plan" ${F.planned?'checked':''} style="width:18px;height:18px;accent-color:#6b3fd6"> (예정) 대회로 등록</label></label><input id="nf-name" value="${esc(F.name)}" placeholder="진주놀방 11월 1차 (토너먼트)"></div>
     ${F.planned?'<div class="small" style="margin:-6px 0 10px;color:#6b3fd6">예정 대회는 참가 선수 없이도 등록할 수 있고, 대진은 [대회 시작]을 누를 때 편성됩니다.</div>':''}
     <div class="dtrow"><div class="fld" style="flex:1;min-width:0"><label>일자</label>${dateField('nf-date',F.date)}</div>
-    <div class="fld" style="flex-shrink:0"><label>진행 방식</label>${opt('type',[['tournament','토너먼트'],['points','포인트전']])}</div></div>
+    <div class="fld" style="flex-shrink:0"><label>진행 방식</label>${opt('type',[['tournament','토너먼트'],['r1pts','승점포인트제'],['points','포인트전']])}</div></div>
   </div>`;
-  if(F.type==='tournament'){
-    h+=`<div class="card"><h3>토너먼트 설정</h3>
+  if(F.type==='tournament'||F.type==='r1pts'){
+    h+=`<div class="card"><h3>${F.type==='r1pts'?'승점포인트제 설정':'토너먼트 설정'}</h3>${F.type==='r1pts'?'<div class="small" style="background:#e3eaf7;border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.7">· 1라운드: 조 편성 후 순위로 채점 (1위 3점 · 2위 2점 · 3위 1점 · 실격 0점)<br>· 승점 상위 3명이 라운드 결승전 → 결승 진출자 결정<br>· 2라운드부터는 기존 토너먼트와 동일</div>':''}
       <div class="setrow">
         <div class="fld"><label>라운드 수</label>${opt('rounds',[[2,'2회'],[3,'3회'],[4,'4회'],[5,'5회']])}</div>
         <div class="fld"><label>결승 진출 인원</label>${opt('qualCount',[[1,'1명'],[2,'2명']])}</div>
@@ -1612,6 +1626,7 @@ function heatCard(t,h,title,o){
       if(!isRank)ctrl=segBtns([['W','진출'],['L','탈락'],['D','실격']],v,at);
       else{const l=[];for(let i=1;i<=n;i++)l.push([i,(i+off-1)+'위','R']);l.push(['D','실격']);ctrl=segBtns(l,v,at);}
     }
+    if(o.pts&&!rm&&v!=null)right+=`<span class="rtag P">${ptsOf(v)}점</span>`;
     return `<div class="hp ${cls}"><div class="nmline">${tn(t,pid)}${right}</div>${ctrl}</div>`;
   }).join('');
   const allD=n>0&&act(t,h).every(p=>h.res[p]==='D');
@@ -1639,14 +1654,20 @@ function vRound(t,ri,ed){
   const qs=r.size||3,rs=r.repSize||qs,ms=(r.main&&r.main.size)||r.mainSize||t.opt.mainSize||3;
   const fl0=roundFinalists(t,r);
   let h=r.main&&r.main.done?`<div class="rfin"><b>🏆 ${r.no}라운드 결승 진출</b><div class="fin-list">${fl0.length?fl0.map(p=>`<span class="chip gold">${tn(t,p)}</span>`).join(''):'<span class="muted">진출자 없음</span>'}</div></div>`:'';
-  h+=`<div class="sec s-qual"><h4>예선 <small>${qs}인 1조 · 각 조 1위 본선 진출</small><span class="sp"></span>${e&&!r.rep&&!r.main?szSel('qual',qs):''}${e?`<button class="btn sm" data-act="reshuffle" ${rctx(t,ri,'qual')}>↻ 재편성</button>`:''}</h4>
-    <div class="heat-grid">${r.qual.heats.map((hh,i)=>heatCard(t,hh,`${i+1}조`,{kind:'adv',ed:e,ctx:rctx(t,ri,'qual')})).join('')}</div></div>`;
+  h+=`<div class="sec s-qual"><h4>예선 <small>${qs}인 1조 · ${r.pts?'승점제: 1위 3점 · 2위 2점 · 3위 1점 · 실격 0점':'각 조 1위 본선 진출'}</small><span class="sp"></span>${e&&!r.rep&&!r.main?szSel('qual',qs):''}${e?`<button class="btn sm" data-act="reshuffle" ${rctx(t,ri,'qual')}>↻ 재편성</button>`:''}</h4>
+    <div class="heat-grid">${r.qual.heats.map((hh,i)=>heatCard(t,hh,`${i+1}조`,{kind:r.pts?'rank':'adv',pts:!!r.pts,ed:e,ctx:rctx(t,ri,'qual')})).join('')}</div></div>`;
   const qd=stageDone(t,r.qual);
+  if(r.pts){const sd=ptsStandings(t,r);const cut=sd[2];const tie=cut&&sd[3]&&sd[3].pts===cut.pts&&sd[3].first===cut.first;
+    h+=`<div class="sec s-pts"><h4>승점 순위 <small>상위 3명 라운드 결승전 진출 · 동점이면 1위 횟수 → 조 순서</small></h4>
+      <div class="pts-tb">${sd.map((x,i)=>`<div class="pts-r${i<3?' top':''}${tie&&x.pts===cut.pts&&x.first===cut.first?' tie':''}"><span class="pts-n">${i+1}</span><span class="pts-nm">${tn(t,x.p)}</span><span class="pts-h">${x.hi+1}조 ${x.v==='D'?'실격':typeof x.v==='number'?x.v+'위':'-'}</span><b class="pts-v">${x.pts}점</b></div>`).join('')}</div>
+      ${tie&&qd?'<div class="small" style="color:#a3231a;margin-top:6px">⚠ 3위 경계에 동점자가 있습니다(노란 테두리). 기본은 조 순서로 3명을 정하고, [동점자 포함]을 누르면 동점자 모두 결승전에 나갑니다.</div>':''}</div>`;}
   if(r.rep){
     h+=`<div class="sec s-rep"><h4>패자부활전 <small>예선 탈락·실격자 · ${rs}인 1조</small><span class="sp"></span>${e&&!r.main?szSel('rep',rs):''}${e&&!r.main?`<button class="btn sm" data-act="reshuffle" ${rctx(t,ri,'rep')}>↻ 재편성</button><button class="btn sm red" data-act="cancelRep" ${rctx(t,ri,'rep')}>패자부활전 취소</button>`:''}</h4>
       <div class="heat-grid">${r.rep.heats.map((hh,i)=>heatCard(t,hh,`부활 ${i+1}조`,{kind:'adv',ed:e,ctx:rctx(t,ri,'rep')})).join('')}</div></div>`;
   }
-  if(e&&qd&&!r.main){
+  if(e&&qd&&!r.main&&r.pts){const pool=ptsPool(t,r),tp=ptsPool(t,r,true);
+    h+=`<div class="flow"><div class="msg">승점 상위 ${pool.length}명 라운드 결승전: <span class="fin-list" style="display:inline-flex;margin-left:4px">${pool.map(p=>`<span class="chip gold">${tn(t,p)}</span>`).join('')}</span></div>${tp.length>pool.length?`<button class="btn" data-act="startMain" data-v="tie" ${rctx(t,ri)} title="동점자 모두 결승전에 참가 (3명 초과 시 조별로 먼저 진행)">동점자 포함 ${tp.length}명으로 시작</button>`:''}<button class="btn pri" data-act="startMain" ${rctx(t,ri)}>라운드 결승전 시작</button></div>`;}
+  else if(e&&qd&&!r.main){
     const repOk=!r.rep||stageDone(t,r.rep);
     const pool=qualWinners(t,r).concat(r.rep?r.rep.heats.flatMap(x=>winners(t,x)):[]);
     h+=`<div class="flow"><div class="msg">${r.rep&&!repOk?'패자부활전 결과를 입력하세요.':`본선 진출자 ${pool.length}명`}</div>
@@ -1655,7 +1676,7 @@ function vRound(t,ri,ed){
   }
   if(r.main){
     const m=r.main;
-    h+=`<div class="sec s-main"><h4>본선 <small>${ms}인 1조 · 결승라운드 진출 ${m.N||2}명</small><span class="sp"></span>${e&&!m.done&&m.stages.length&&m.stages[m.stages.length-1].kind==='adv'?szSel('main',ms):''}${e&&!m.done?`<span class="opt">${[1,2].map(n=>`<button class="${(m.N||2)===n?'on':''}" style="padding:5px 10px;font-size:13px" data-act="setQC" ${rctx(t,ri)} data-v="${n}">${n}명</button>`).join('')}</span>`:''}</h4>`;
+    h+=`<div class="sec s-main"><h4>${r.pts?'라운드 결승전':'본선'} <small>${r.pts?'승점 상위 3명':ms+'인 1조'} · 결승라운드 진출 ${m.N||2}명</small><span class="sp"></span>${e&&!m.done&&m.stages.length&&m.stages[m.stages.length-1].kind==='adv'?szSel('main',ms):''}${e&&!m.done?`<span class="opt">${[1,2].map(n=>`<button class="${(m.N||2)===n?'on':''}" style="padding:5px 10px;font-size:13px" data-act="setQC" ${rctx(t,ri)} data-v="${n}">${n}명</button>`).join('')}</span>`:''}</h4>`;
     if(!m.stages.length)h+=`<div class="small muted">본선 인원이 ${m.N||2}명 이하라 경기 없이 결승라운드에 진출합니다.</div>`;
     m.stages.forEach((st,si)=>{
       const lastSt=si===m.stages.length-1;
@@ -2073,7 +2094,7 @@ function T(d){const t=S.tours[d.t];if(!t)throw new Error('대회를 찾을 수 �
 function autoTourName(F){
   const d=(F.date||today()).split('-');const y=d[0],m=+d[1];
   const n=Object.values(S.tours).filter(t=>t.status!=='cancelled'&&(t.date||'').slice(0,7)===y+'-'+d[1]).length+1;
-  return `진주놀방 ${m}월 ${n}차 (${F.type==='points'?'포인트전':'토너먼트'})`;
+  return `진주놀방 ${m}월 ${n}차 (${F.type==='points'?'포인트전':F.type==='r1pts'?'승점포인트제':'토너먼트'})`;
 }
 ACT.nf=d=>{const F=S.newForm;let v=d.v;if(/^\d+$/.test(v))v=+v;F[d.k]=v;render();};
 ACT.selAll=()=>{const vis=[...document.querySelectorAll('#nf-pick label')].filter(l=>l.style.display!=='none').map(l=>l.querySelector('input').dataset.pid);vis.forEach(p=>{if(!S.newForm.sel.includes(p))S.newForm.sel.push(p);});render();};
@@ -2141,8 +2162,8 @@ ACT.createTour=()=>{
   const people={};sel.forEach(id=>{const p=S.players.find(x=>x.id===id);people[id]={name:p.name,nick:p.nick||'',team:p.team||''};});
   const rawD=(($('#nf-date')||{}).value||'').trim();const nd=rawD?normDate(rawD):(F.date||today());if(!nd){toast('일자를 확인하세요 (예: 2026-11-22)');return;}F.date=nd;
   const planned=!!F.planned;
-  const t={id:uid(),name:F.name.trim(),date:nd,type:F.type,status:planned?'planned':'active',createdAt:Date.now(),people,active:sel.slice(),removed:[],result:null};
-  if(F.type==='tournament'){const sz=F.size||3;t.opt={rounds:F.rounds,qualCount:F.qualCount,qualSize:sz,mainSize:sz,finalSize:sz};t.rounds=[];t.finals=null;if(!planned)startRound(t);}
+  const t={id:uid(),name:F.name.trim(),date:nd,type:F.type==='r1pts'?'tournament':F.type,status:planned?'planned':'active',createdAt:Date.now(),people,active:sel.slice(),removed:[],result:null};
+  if(F.type==='tournament'||F.type==='r1pts'){const sz=F.size||3;t.opt={rounds:F.rounds,qualCount:F.qualCount,qualSize:sz,mainSize:sz,finalSize:sz};if(F.type==='r1pts')t.opt.r1pts=true;t.rounds=[];t.finals=null;if(!planned)startRound(t);}
   else{t.pts={res:{},tie:[],seeds:null,heats:[],final:null};}
   if(planned)t.wasPlanned=true;
   S.newForm=null;saveTour(t);go('t-'+t.id);toast(planned?'예정 대회로 등록했습니다':'대회가 생성되었습니다');
@@ -2155,7 +2176,7 @@ function locate(t,d){
   if(k==='qual'||k==='rep'||k==='main'){
     const r=t.rounds[+d.r];
     if(k==='main'){const st=r.main.stages[+d.s];return {round:r,ri:+d.r,stage:st,si:+d.s,chain:r.main,kind:st.kind};}
-    return {round:r,ri:+d.r,stage:r[k],kind:'adv'};
+    return {round:r,ri:+d.r,stage:r[k],kind:k==='qual'&&r.pts?'rank':'adv'};
   }
   const f=t.finals;
   if(k==='f1')return {stage:f.stage1,kind:'adv'};
@@ -2223,7 +2244,7 @@ ACT.startRep=d=>{const t=T(d);const r=t.rounds[+d.r];applyPending(t);const pool=
 ACT.cancelRep=async d=>{const t=T(d);const r=t.rounds[+d.r];if(r.rep.heats.some(hasRes)&&!(await ask('패자부활전을 취소할까요? 입력된 결과가 삭제됩니다.','취소',true)))return;const inQ=new Set(r.qual.heats.flatMap(h=>h.players));const ex=r.rep.heats.flatMap(h=>act(t,h)).filter(p=>!inQ.has(p));r.rep=null;ex.forEach(p=>{const hs=r.qual.heats;const last=hs[hs.length-1];if(last&&act(t,last).length<(r.size||3))last.players.push(p);else hs.push(newHeat([p]));});saveTour(t);};
 ACT.startMain=d=>{
   const t=T(d);const r=t.rounds[+d.r];applyPending(t);
-  const pool=qualWinners(t,r).concat(r.rep?r.rep.heats.flatMap(x=>winners(t,x)):[]);
+  const pool=r.pts?ptsPool(t,r,d.v==='tie'):qualWinners(t,r).concat(r.rep?r.rep.heats.flatMap(x=>winners(t,x)):[]);
   if(!pool.length){toast('본선 진출자가 없습니다. (이 라운드는 결승 진출자 없음)');}
   r.main=chainStart(t,pool,r.mainSize||t.opt.mainSize||3,r.qualCount||2);saveTour(t);
 };
