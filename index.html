@@ -394,6 +394,12 @@ td.tot{font-weight:900;background:#fffaf0}
 .heat.ok,.heat.blue,.heat.blue.ok,.heat.final,.bkt.dk .heat.ok,.bkt.dk .heat.blue.ok,.bkt.dk .heat.final{box-shadow:none!important}
 .sec.s-qual,.sec.s-rep,.sec.s-main,.sec.s-f1,.sec.s-fin,.sec.s-pts{border-left:0!important}
 .sec.s-main .sec.s-main{padding-left:0!important}
+/* 라운드 결승 진출자: 탭 옆 한 줄 */
+.tt-row{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-bottom:5px}.tstick .tt-row .ttabs{margin-bottom:0}
+.rf-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;min-width:0}
+.rf-c{display:inline-flex;align-items:center;gap:5px;background:#fff8dc;border:1px solid #f0d27a;border-radius:7px;padding:2px 8px;font-weight:700;color:#3d3315;white-space:nowrap}
+.rf-c b{background:#e0ab00;color:#fff;border-radius:4px;padding:0 5px;font-size:11px}.rf-c i{font-style:normal;color:#9a8b5c;font-weight:500}
+@media(max-width:520px){.rf-strip{font-size:11.5px}.rf-c{padding:1px 6px}}
 /* 승점포인트제 */
 .rtag.P{background:#1f3a6e;color:#fff;margin-left:4px}
 .pts-tb{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 10px}
@@ -1633,7 +1639,9 @@ function vTour(id){
   let body=t.type==='points'?vPoints(t,ed):vTournament(t,ed);let tabsH='';
   const mm=body.match(/^<div class="ttabs">[\s\S]*?<\/div>/);if(mm){tabsH=mm[0];body=body.slice(tabsH.length);}
   if(tabsH)h=h.replace('<!--TT-->',tabsH.replace('<div class="ttabs">','<div class="ttabs tt-in">'));
-  return `<div class="tstick">${h}${tabsH?tabsH.replace('<div class="ttabs">','<div class="ttabs tt-out">'):''}</div>`+body;
+  const rfs=(t.type==='tournament'?(t.rounds||[]):[]).filter(r=>r.main&&r.main.done).map(r=>{const f=roundFinalists(t,r);return `<span class="rf-c"><b>${r.no}R</b>${f.length?f.map(p=>esc((t.people[p]||{}).name||'')).join(' · '):'<i>없음</i>'}</span>`;}).join('');
+  const tRow=tabsH||rfs?`<div class="tt-row">${tabsH?tabsH.replace('<div class="ttabs">','<div class="ttabs tt-out">'):''}${rfs?`<div class="rf-strip" title="라운드별 결승라운드 진출자">🏆${rfs}</div>`:''}</div>`:'';
+  return `<div class="tstick">${h}${tRow}</div>`+body;
 }
 function segBtns(list,cur,attrs){return `<div class="seg">${list.map(o=>`<button class="${o[2]||o[0]} ${cur===o[0]?'on':''}" data-v="${o[0]}" ${attrs}>${o[1]}</button>`).join('')}</div>`;}
 function heatCard(t,h,title,o){
@@ -1684,7 +1692,7 @@ function vRound(t,ri,ed){
   const szSel=(k,cur)=>`<span class="opt">${[3,2].map(n=>`<button class="${cur===n?'on':''}" style="padding:5px 10px;font-size:13px" data-act="setSize" ${rctx(t,ri,k)} data-v="${n}">${n}인 1조</button>`).join('')}</span>`;
   const qs=r.size||3,rs=r.repSize||qs,ms=(r.main&&r.main.size)||r.mainSize||t.opt.mainSize||3;
   const fl0=roundFinalists(t,r);
-  let h=r.main&&r.main.done?`<div class="rfin"><b>🏆 ${r.no}라운드 결승 진출</b><div class="fin-list">${fl0.length?fl0.map(p=>`<span class="chip gold">${tn(t,p)}</span>`).join(''):'<span class="muted">진출자 없음</span>'}</div></div>`:'';
+  let h='';
   h+=`<div class="sec s-qual"><h4>예선 <small>${qs}인 1조 · ${r.pts?'승점제: 1위 3점 · 2위 2점 · 3위 1점 · 실격 0점':'각 조 1위 본선 진출'}</small><span class="sp"></span>${e&&!r.rep&&!r.main?szSel('qual',qs):''}${e?`<button class="btn sm" data-act="reshuffle" ${rctx(t,ri,'qual')}>↻ 재편성</button>`:''}</h4>
     <div class="heat-grid">${r.qual.heats.map((hh,i)=>heatCard(t,hh,`${i+1}조`,{kind:r.pts?'rank':'adv',pts:!!r.pts,ed:e,ctx:rctx(t,ri,'qual')})).join('')}</div></div>`;
   const qd=stageDone(t,r.qual);
