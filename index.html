@@ -479,6 +479,9 @@ td.tot{font-weight:900;background:#fffaf0}
 .bk-link{width:36px;flex:none;position:relative;color:var(--bkl)}
 .bk-br{display:flex;flex-direction:column;gap:26px;flex:none}
 .bk-col:has(+.bk-link+.bk-br) .bk-cards{justify-content:flex-start}
+.bk-br{flex-direction:row;gap:22px;align-items:flex-start}
+.bk-h b .bk-inl{font-size:11.5px;font-weight:500;color:var(--gray);filter:none;margin-left:4px}
+@media(max-width:520px){.bk-br{flex-direction:column;gap:16px}}
 .bk-brow{display:flex;flex-direction:column}
 .bk-rl{font-weight:900;font-size:13px;margin:0 0 8px;padding-left:2px}.bk-rl small{color:var(--gray);font-weight:500;margin-left:6px}
 .bk-row{display:flex;align-items:stretch}
@@ -1349,13 +1352,13 @@ function renderShell(){
 }
 function bkCenterFinal(){/* 최종 결승을 앞 단계 조들의 가운데에, 순위결정전은 그 아래 */
   document.querySelectorAll('.bk-link').forEach(L=>{
-    const br=L.nextElementSibling;if(!br||!br.classList.contains('bk-br'))return;const fb=br.querySelector(':scope>.bk-brow');if(!fb)return;fb.style.marginTop='';
+    const br=L.nextElementSibling;if(!br||!br.classList.contains('bk-br'))return;const fb=br.querySelector(':scope>.bk-brow');if(!fb)return;br.querySelectorAll(':scope>.bk-brow').forEach(b=>b.style.marginTop='');
     const z=+(((L.closest('.bk-main')||{}).dataset||{}).z)||1;
     const A=[...document.querySelectorAll('.bk-col[data-col="'+L.dataset.from+'"] .heat')];if(A.length<2)return;
     const fh=fb.querySelector('.heat');if(!fh)return;
     const mid=el=>{const r=el.getBoundingClientRect();return (r.top+r.height/2)/z;};
     const ys=A.map(mid);const want=(Math.min(...ys)+Math.max(...ys))/2;const d=want-mid(fh);
-    if(d>1)fb.style.marginTop=Math.round(d)+'px';
+    if(d>1&&getComputedStyle(br).flexDirection==='row')br.querySelectorAll(':scope>.bk-brow').forEach(b=>b.style.marginTop=Math.round(d)+'px');else if(d>1)fb.style.marginTop=Math.round(d)+'px';
   });
 }
 function drawBracketLinks(){
@@ -1773,8 +1776,8 @@ function vFinals(t,ed){
     const ids=[];let parts='';
     ch.stages.forEach((st,si)=>{
       const id=nid();ids.push(id);const isRank=st.kind==='rank';
-      const title=(hp.pre||'')+(isRank?label:`${label} 예선 ${si+1}단계`);
-      const sub=isRank?(hp.sub||''):`${ch.size}인 1조 · 각 조 1위 진출`;
+      const title=(hp.pre||'')+(isRank?label:`${label} 예선 ${si+1}단계`)+(isRank&&hp.post?hp.post:'');
+      const sub=isRank?'':`${ch.size}인 1조 · 각 조 1위 진출`;
       const ctl=(!isRank&&e&&si===ch.stages.length-1&&!ch.done)?fszSel(t,part,si,ch.size):'';
       const cards=isRank?heatCard(t,st.heats[0],label,{kind:'rank',ed:e,offset,ctx:fctx(t,part,si),cls}):st.heats.map((hh,i)=>heatCard(t,hh,`${i+1}조`,{kind:'adv',ed:e,ctx:fctx(t,part,si)})).join('');
       if(si)parts+=linkHTML(ids[si-1],id);
@@ -1788,14 +1791,14 @@ function vFinals(t,ed){
     col1=colHTML(id1,'c-f1','결승라운드 1차',`${f.size}인 1조 · 1위 최종결승 / 나머지 순위결정전`,`${e&&!f.upper?fszSel(t,'f1',null,f.size):''}${e&&!f.upper?`<button class="btn sm" data-act="reshuffle" ${fctx(t,'f1')}>↻ 재편성</button>`:''}`,f.stage1.heats.map((hh,i)=>heatCard(t,hh,`${i+1}조`,{kind:'adv',ed:e,ctx:fctx(t,'f1')})).join(''));
   }
   const ur=f.upper?rowHTML(f.upper,'up','최종 결승',1,'blue','c-fin',{pre:'🏆 '}):null;
-  const lr=f.lower?rowHTML(f.lower,'low',lowLabel,off||1,'blue','c-low',{sub:'먼저 진행'}):null;
+  const lr=f.lower?rowHTML(f.lower,'low',lowLabel,off||1,'blue','c-low',{post:' <span class="bk-inl">먼저 진행</span>'}):null;
   const brs=[];
   if(ur)brs.push(`<div class="bk-brow">${ur.html}</div>`);
   if(lr)brs.push(`<div class="bk-brow">${lr.html}</div>`);
   let main='';
   if(f.stage1){
     main=col1;
-    if(brs.length)main+=linkHTML(id1,[ur&&ur.first,lr&&lr.first].filter(Boolean).join(','))+`<div class="bk-br">${brs.join('')}</div>`;
+    if(brs.length)main+=linkHTML(id1,(ur?ur.first:lr.first))+`<div class="bk-br">${brs.join('')}</div>`;
     else main+=`<div class="bk-wait">1차 조 결과를 모두 입력하면<br>최종 결승·순위결정전이 편성됩니다</div>`;
   }else main=`<div class="bk-br">${brs.join('')||'<div class="bk-wait">대상자 없음</div>'}</div>`;
   h+=`<div class="bkt ${(S.settings&&S.settings.bkTheme)==='dark'?'dk':''}">${e?`<div class="bk-tools"><span class="bk-ttl">🏆 결승라운드 대진</span>${bkFitBtn()}<button class="btn sm red" data-act="resetFinals" data-t="${t.id}">결승 대진 초기화</button></div>`:`<div class="bk-tools"><span class="bk-ttl">🏆 결승라운드 대진</span>${bkFitBtn()}</div>`}<div class="bk-scroll"><div class="bk-main">${main}</div></div></div>`;
