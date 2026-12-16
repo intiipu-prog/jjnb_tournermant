@@ -735,6 +735,28 @@ h2.pg{font-size:20px;font-weight:800}
 .hc.h1{background:#fdf0c9;color:#7a5500}
 .hz{color:#c3c9d3}
 .htot{color:#1f3a6e;font-size:15px}
+/* 메뉴 탭을 헤더 안으로 (넓은 화면) */
+nav.tabs.in-hd{background:transparent;border:0;box-shadow:none;position:static;flex:0 1 auto;min-width:0;margin-left:14px}
+nav.tabs.in-hd .wrap{padding:0!important;margin:0;max-width:none;width:auto;gap:6px}
+nav.tabs.in-hd .navs{background:rgba(255,255,255,.1)}
+nav.tabs.in-hd .navs a{color:#c9cdd4}nav.tabs.in-hd .navs a:hover{color:#fff}
+nav.tabs.in-hd .navs a.on{background:#fff;color:#14161b}
+nav.tabs.in-hd a.qrbtn,nav.tabs.in-hd a.albtn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+nav.tabs.in-hd a.qrbtn:hover,nav.tabs.in-hd a.albtn:hover{background:rgba(255,255,255,.1)}
+nav.tabs.in-hd a.albtn.on{background:#ffc400;color:#14161b;border-color:#ffc400}
+nav.tabs.in-hd a.newbtn,nav.tabs.in-hd a.newbtn.on{margin-left:4px;background:#2d5aa8}nav.tabs.in-hd a.newbtn:hover{background:#3a6bc0}
+nav.tabs.in-hd .navs{flex:none;overflow:visible}nav.tabs.in-hd .navs a{padding:6px 12px}
+nav.tabs.in-hd a.qrbtn span{display:none}nav.tabs.in-hd a.qrbtn{padding:7px 9px}
+header.top .banner:has(nav.in-hd) h1{white-space:nowrap;font-size:22px}
+header.top .banner:has(nav.in-hd){gap:10px}
+header.top .banner:has(nav.in-hd) .hcomm{gap:6px}header.top .banner:has(nav.in-hd) .hcomm .hq img,header.top .banner:has(nav.in-hd) .hcomm .hq canvas{width:38px!important;height:38px!important}
+header.top .banner:has(nav.in-hd) .hstats div{min-width:48px;padding:4px 7px}
+/* 일정&경기: 하위 메뉴를 제목 줄로 */
+.cfg-hd.hd-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:12px}
+.cfg-side.cfg-top{flex-direction:row;position:static;padding:3px;gap:2px;border-radius:9px;background:#e6ebf2;border:0}
+.cfg-side.cfg-top button{padding:6px 14px;font-size:14px;gap:6px}.cfg-side.cfg-top button:hover{background:rgba(255,255,255,.6)}
+.cfg-side.cfg-top button.on{background:#1f3a6e;color:#fff}
+@media(max-width:640px){.cfg-hd.hd-top{gap:8px}.cfg-side.cfg-top{width:100%}.cfg-side.cfg-top button{flex:1;justify-content:center;padding:7px 6px;font-size:13px}}
 .hoft2 .medal{width:16px;height:16px;font-size:10px}
 .hoft2 td{font-size:13.5px}
 @media(max-width:760px){.hof-top{grid-template-columns:1fr}.hof-q{width:160px}}
@@ -1283,7 +1305,7 @@ function infoLast(){const v=S.tab&&S.tab.info;return infoSubs().some(n=>n[0]===v
 function infoBar(r){return `<div class="infobar"><div class="ttabs">${infoSubs().map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}">${n[1]}</a>`).join('')}</div></div>`;}
 const SIC={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',ven:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',cls:'<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/>',track:'<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',tours:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M16 6h3v1a3 3 0 0 1-3 3M8 6H5v1a3 3 0 0 0 3 3M12 13v4M8 21h8M9 17h6"/>',parts:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',players:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.8.2 5 2.5 5 5.8"/>',hof:'<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8L12 3z"/>'};
 function sideIc(k){return `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${SIC[k]||''}</svg>`;}
-function sideWrap(title,nav,body){return `<div class="cfg-hd"><h2>${title}</h2></div><div class="cfg-wrap">${nav}<div class="cfg-main">${body}</div></div>`;}
+function sideWrap(title,nav,body,top){if(top)return `<div class="cfg-hd hd-top"><h2>${title}</h2>${nav.replace('class="cfg-side"','class="cfg-side cfg-top"')}</div><div class="cfg-main">${body}</div>`;return `<div class="cfg-hd"><h2>${title}</h2></div><div class="cfg-wrap">${nav}<div class="cfg-main">${body}</div></div>`;}
 function infoWrap(r,html){return sideWrap('정보 (Info)',`<nav class="cfg-side">${infoSubs().map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}">${sideIc(n[0])}<span>${n[1]}</span></a>`).join('')}</nav>`,html);}
 function renderShell(){
   const bu=S.settings.band||BAND_URL,ku=S.settings.kakao||KAKAO_URL,pu=S.settings.park||PARK_URL;
@@ -1905,7 +1927,7 @@ function vSched(){const st=S.tab.st||'cal';const sc=getSched();const ed=canEdit(
   if(st==='ven')h+=`<div class="card sch-pane"><div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">경기장 <small class="muted" style="font-weight:500">${sc.venues.length}곳</small></h3><span class="sp"></span>${ed?'<button class="btn sm pri" data-act="schVenEdit" data-id="">+ 경기장 추가</button>':''}</div>${schVenListHTML(sc)}</div>`;
   else if(st==='cls')h+=`<div class="card sch-pane"><div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">종목 <small class="muted" style="font-weight:500">${sc.classes.length}개</small></h3><span class="sp"></span>${ed?'<button class="btn sm pri" data-act="schClsEdit" data-id="">+ 종목 추가</button>':''}</div>${ed?'<div class="small muted" style="margin-bottom:12px">종목을 누르면 이름과 색을 바꿀 수 있습니다.</div>':''}<div class="clist">${sc.classes.map(c=>`<${ed?'button':'span'} class="sch-chip clc${ed?'':' ro'}" style="background:${esc(c.color)};color:${inkOn(c.color)}" ${ed?`data-act="schClsEdit" data-id="${esc(c.id)}"`:''}>${esc(c.name)}</${ed?'button':'span'}>`).join('')||'<span class="muted small">등록된 종목이 없습니다.</span>'}</div></div>`;
   else h+=vSchedCal();
-  return sideWrap('일정&amp;경기 (Schedule)',nav,h);}
+  return sideWrap('일정&amp;경기 (Schedule)',nav,h,true);}
 function vSchedCal(){
   const sc=getSched();const ed=canEdit();const ym=schYM();const Y=+ym.slice(0,4),M=+ym.slice(5,7);
   const dim=new Date(Y,M,0).getDate();const lead=new Date(Y,M-1,1).getDay();const weeks=Math.ceil((lead+dim)/7);
@@ -3602,6 +3624,9 @@ ACT.rmLogo=()=>{const s=Object.assign({},S.settings);delete s.logo;saveSettings(
 renderShell();
 initStore();
 
+try{const nv=document.querySelector('nav.tabs'),bn=document.querySelector('header.top .banner'),st=document.querySelector('#topbar .stripe');
+  const place=()=>{if(!nv||!bn||!st)return;const wide=window.innerWidth>=1180;if(wide&&nv.parentNode!==bn){bn.insertBefore(nv,document.getElementById('hcomm'));nv.classList.add('in-hd');}else if(!wide&&nv.parentNode===bn){st.after(nv);nv.classList.remove('in-hd');}};
+  place();window.addEventListener('resize',place);}catch(e){}
 try{const tb=document.getElementById('topbar');const setH=()=>document.documentElement.style.setProperty('--navh',tb.offsetHeight+'px');if(window.ResizeObserver)new ResizeObserver(setH).observe(tb);window.addEventListener('resize',setH);setH();}catch(e){}
 </script>
 </body>
