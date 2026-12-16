@@ -478,6 +478,7 @@ td.tot{font-weight:900;background:#fffaf0}
 .bk-cards{display:flex;flex-direction:column;justify-content:space-around;gap:14px;flex:1}
 .bk-link{width:36px;flex:none;position:relative;color:var(--bkl)}
 .bk-br{display:flex;flex-direction:column;gap:26px;flex:none}
+.bk-col:has(+.bk-link+.bk-br) .bk-cards{justify-content:flex-start}
 .bk-brow{display:flex;flex-direction:column}
 .bk-rl{font-weight:900;font-size:13px;margin:0 0 8px;padding-left:2px}.bk-rl small{color:var(--gray);font-weight:500;margin-left:6px}
 .bk-row{display:flex;align-items:stretch}
@@ -1346,7 +1347,19 @@ function renderShell(){
     mb+=`<div class="modebar al">🔔 알림 대상 : <b>${nm||'-'}</b> · <a href="#" data-act="watch">변경</a> · <a href="#" data-act="watchOff">끄기</a>${typeof Notification!=='undefined'&&Notification.permission!=='granted'?' · <a href="#" data-act="notiPerm">기기 알림 허용</a>':''}</div>`;}
   $('#modebar').innerHTML=mb;
 }
+function bkCenterFinal(){/* 최종 결승을 앞 단계 조들의 가운데에, 순위결정전은 그 아래 */
+  document.querySelectorAll('.bk-link').forEach(L=>{
+    const br=L.nextElementSibling;if(!br||!br.classList.contains('bk-br'))return;const fb=br.querySelector(':scope>.bk-brow');if(!fb)return;fb.style.marginTop='';
+    const z=+(((L.closest('.bk-main')||{}).dataset||{}).z)||1;
+    const A=[...document.querySelectorAll('.bk-col[data-col="'+L.dataset.from+'"] .heat')];if(A.length<2)return;
+    const fh=fb.querySelector('.heat');if(!fh)return;
+    const mid=el=>{const r=el.getBoundingClientRect();return (r.top+r.height/2)/z;};
+    const ys=A.map(mid);const want=(Math.min(...ys)+Math.max(...ys))/2;const d=want-mid(fh);
+    if(d>1)fb.style.marginTop=Math.round(d)+'px';
+  });
+}
 function drawBracketLinks(){
+  bkCenterFinal();
   document.querySelectorAll('.bk-link').forEach(L=>{
     const z=+(((L.closest('.bk-main')||{}).dataset||{}).z)||1;const lr0=L.getBoundingClientRect();if(!lr0.height)return;const lr={top:lr0.top,width:lr0.width/z,height:lr0.height/z};
     const q=id=>[...document.querySelectorAll('.bk-col[data-col="'+id+'"] .heat')];
