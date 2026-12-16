@@ -1768,13 +1768,13 @@ function vFinals(t,ed){
   const linkHTML=(from,to)=>`<div class="bk-link" data-from="${from}" data-to="${to}"></div>`;
   const uh=finalsUpperHeat(f);const off=uh?act(t,uh).length+1:null;
   const lowLabel=off?`${off}위 결정전`:'순위 결정전';
-  const rowHTML=(ch,part,label,offset,cls,ccls)=>{
+  const rowHTML=(ch,part,label,offset,cls,ccls,hp)=>{hp=hp||{};
     if(!ch||!ch.stages.length)return null;
     const ids=[];let parts='';
     ch.stages.forEach((st,si)=>{
       const id=nid();ids.push(id);const isRank=st.kind==='rank';
-      const title=isRank?label:`${label} 예선 ${si+1}단계`;
-      const sub=isRank?'':`${ch.size}인 1조 · 각 조 1위 진출`;
+      const title=(hp.pre||'')+(isRank?label:`${label} 예선 ${si+1}단계`);
+      const sub=isRank?(hp.sub||''):`${ch.size}인 1조 · 각 조 1위 진출`;
       const ctl=(!isRank&&e&&si===ch.stages.length-1&&!ch.done)?fszSel(t,part,si,ch.size):'';
       const cards=isRank?heatCard(t,st.heats[0],label,{kind:'rank',ed:e,offset,ctx:fctx(t,part,si),cls}):st.heats.map((hh,i)=>heatCard(t,hh,`${i+1}조`,{kind:'adv',ed:e,ctx:fctx(t,part,si)})).join('');
       if(si)parts+=linkHTML(ids[si-1],id);
@@ -1787,11 +1787,11 @@ function vFinals(t,ed){
     id1=nid();
     col1=colHTML(id1,'c-f1','결승라운드 1차',`${f.size}인 1조 · 1위 최종결승 / 나머지 순위결정전`,`${e&&!f.upper?fszSel(t,'f1',null,f.size):''}${e&&!f.upper?`<button class="btn sm" data-act="reshuffle" ${fctx(t,'f1')}>↻ 재편성</button>`:''}`,f.stage1.heats.map((hh,i)=>heatCard(t,hh,`${i+1}조`,{kind:'adv',ed:e,ctx:fctx(t,'f1')})).join(''));
   }
-  const ur=f.upper?rowHTML(f.upper,'up','최종 결승',1,'blue','c-fin'):null;
-  const lr=f.lower?rowHTML(f.lower,'low',lowLabel,off||1,'blue','c-low'):null;
+  const ur=f.upper?rowHTML(f.upper,'up','최종 결승',1,'blue','c-fin',{pre:'🏆 '}):null;
+  const lr=f.lower?rowHTML(f.lower,'low',lowLabel,off||1,'blue','c-low',{sub:'먼저 진행'}):null;
   const brs=[];
-  if(ur)brs.push(`<div class="bk-brow"><div class="bk-rl">🏆 최종 결승${lr?' <small>순위결정전을 먼저 진행합니다</small>':''}</div>${ur.html}</div>`);
-  if(lr)brs.push(`<div class="bk-brow"><div class="bk-rl">① ${lowLabel} <small>먼저 진행</small></div>${lr.html}</div>`);
+  if(ur)brs.push(`<div class="bk-brow">${ur.html}</div>`);
+  if(lr)brs.push(`<div class="bk-brow">${lr.html}</div>`);
   let main='';
   if(f.stage1){
     main=col1;
