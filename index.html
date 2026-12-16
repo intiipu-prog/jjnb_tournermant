@@ -455,7 +455,7 @@ td.tot{font-weight:900;background:#fffaf0}
 .bk-tools{display:flex;align-items:center;gap:8px;margin-bottom:12px}.bk-ttl{font-weight:900;font-size:16px;margin-right:auto}
 .bk-scroll{overflow-x:auto;padding-bottom:8px}
 .bk-main{display:flex;align-items:stretch;width:max-content;min-width:100%}
-.bk-col{display:flex;flex-direction:column;width:236px;flex:none}
+.bk-col{display:flex;flex-direction:column;width:var(--bkw,236px);flex:none}
 .bk-h{padding:0 2px 8px;margin-bottom:12px;border-bottom:3px solid var(--cc,#888)}
 .bk-h b{display:block;font-size:15px;color:var(--cc);filter:brightness(.82)}
 .bk-h small{display:block;color:var(--gray);font-size:11.5px;margin-top:2px}
@@ -1348,16 +1348,17 @@ function drawBracketLinks(){
 function bkFitOn(){try{return localStorage.getItem('jjnb:bkfit')!=='0';}catch(e){return true;}}
 function fitBracket(){
   document.querySelectorAll('.bk-main').forEach(m=>{
-    m.style.zoom='';m.dataset.z='1';
-    if(window.innerWidth<900||!bkFitOn())return;
-    const sc=m.parentElement;const aw=sc.clientWidth;const nw=m.scrollWidth,nh=m.scrollHeight;if(!nw||!nh)return;
-    const tb=document.getElementById('topbar');const ts=document.querySelector('.tstick');
-    const ah=window.innerHeight-(tb?tb.offsetHeight:0)-(ts?ts.offsetHeight:0)-70;
-    const z=Math.max(0.45,Math.min(1,aw/nw,ah/nh));
-    if(z<0.999){m.style.zoom=z;m.dataset.z=String(z);}
+    m.style.zoom='';m.dataset.z='1';m.style.removeProperty('--bkw');
+    const sc=m.parentElement;const aw=sc.clientWidth;if(!aw)return;
+    if(window.innerWidth>=1100){/* PC: 라운드 조 카드와 같은 폭 */
+      const n=Math.max(1,Math.floor((aw+7)/(225+7)));const w=Math.floor((aw-7*(n-1))/n);m.style.setProperty('--bkw',Math.max(225,Math.min(300,w))+'px');return;}
+    if(window.innerWidth<=520||!bkFitOn())return;
+    m.style.minWidth='0';const nw=m.scrollWidth;m.style.minWidth='';if(!nw)return;
+    const z=Math.max(0.45,Math.min(1.3,aw/nw));
+    if(Math.abs(z-1)>0.01){m.style.zoom=z;m.dataset.z=String(z);}
   });
 }
-function bkFitBtn(){return window.innerWidth<900?'':`<button class="btn sm" data-act="bkFit" title="대진표를 한 화면에 맞춥니다">${bkFitOn()?'⤢ 원래 크기':'⤢ 화면 맞춤'}</button>`;}
+function bkFitBtn(){return window.innerWidth<900||window.innerWidth>=1100?'':`<button class="btn sm" data-act="bkFit" title="대진표를 화면 폭에 맞춥니다">${bkFitOn()?'⤢ 원래 크기':'⤢ 화면 맞춤'}</button>`;}
 function calFz(){let v='';try{v=localStorage.getItem('jjnb:calfz')||'';}catch(e){}return v||(window.innerWidth<1300?'s':'m');}
 function fitCal(){const el=document.querySelector('.scal');if(!el)return;el.classList.remove('fit');el.style.height='';el.style.gridTemplateRows='';
   if(window.innerWidth<700||window.innerHeight<560)return;
