@@ -751,6 +751,7 @@ header.top .banner:has(nav.in-hd) h1{white-space:nowrap;font-size:22px}
 header.top .banner:has(nav.in-hd){gap:10px}
 header.top .banner:has(nav.in-hd) .hcomm{gap:6px}header.top .banner:has(nav.in-hd) .hcomm .hq img,header.top .banner:has(nav.in-hd) .hcomm .hq canvas{width:38px!important;height:38px!important}
 header.top .banner:has(nav.in-hd) .hstats div{min-width:48px;padding:4px 7px}
+@media(max-width:1099px){header.top .banner:has(nav.in-hd) .hstats{display:none}header.top .banner:has(nav.in-hd) .logo{height:38px}header.top .banner:has(nav.in-hd) h1{font-size:20px}}
 /* 일정&경기: 하위 메뉴를 제목 줄로 */
 .cfg-hd.hd-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:12px}
 .cfg-side.cfg-top{flex-direction:row;position:static;padding:3px;gap:2px;border-radius:9px;background:#e6ebf2;border:0}
@@ -3625,7 +3626,7 @@ renderShell();
 initStore();
 
 try{const nv=document.querySelector('nav.tabs'),bn=document.querySelector('header.top .banner'),st=document.querySelector('#topbar .stripe');
-  const place=()=>{if(!nv||!bn||!st)return;const wide=window.innerWidth>=1180;if(wide&&nv.parentNode!==bn){bn.insertBefore(nv,document.getElementById('hcomm'));nv.classList.add('in-hd');}else if(!wide&&nv.parentNode===bn){st.after(nv);nv.classList.remove('in-hd');}};
+  const place=()=>{if(!nv||!bn||!st)return;const wide=window.innerWidth>=900;if(wide&&nv.parentNode!==bn){bn.insertBefore(nv,document.getElementById('hcomm'));nv.classList.add('in-hd');}else if(!wide&&nv.parentNode===bn){st.after(nv);nv.classList.remove('in-hd');}};
   place();window.addEventListener('resize',place);}catch(e){}
 try{const tb=document.getElementById('topbar');const setH=()=>document.documentElement.style.setProperty('--navh',tb.offsetHeight+'px');if(window.ResizeObserver)new ResizeObserver(setH).observe(tb);window.addEventListener('resize',setH);setH();}catch(e){}
 </script>
