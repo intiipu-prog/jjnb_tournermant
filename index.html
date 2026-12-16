@@ -663,6 +663,7 @@ tr.dgo{cursor:pointer}tr.dgo:hover td{background:#f6f8fc}
 .dh-main{position:relative}
 .dh-main .dh-l{padding-right:170px}
 .dh-main .dh-act{position:absolute;top:14px;right:16px;margin:0}
+.dh-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.dh-row .dh-cap{margin:0 0 8px!important;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-width:720px){.dh-main .dh-l{padding-right:0}.dh-main .dh-act{position:static;margin-top:12px}}
 /* 상단 헤더 높이 약 80% */
 .banner{padding:10px 14px 12px!important;gap:12px}
@@ -1536,8 +1537,8 @@ function vDash(){
   const yr=all.filter(t=>t.status!=='cancelled').length;
   let h='';
   if(hero){const pc=dashPct(hero);const live=hero.status==='active';
-    h+=`<div class="card dhero"><div class="dh-main"><div class="dh-l">${live?'현재 진행 중인 대회':hero.status==='planned'?'다음 예정 대회':'최근 대회'} · ${tName(hero)}</div><div class="dh-big">${pc}<small>%</small></div><div class="dh-meter"><i style="width:${pc}%"></i></div><div class="dh-cap">${esc(progressText(hero))}</div><div class="dh-act"><button class="btn sm pri" data-act="nav" data-h="t-${hero.id}">${hero.type==='record'||isPlanned(hero)?'열기':'대진표 보기'}</button>${live&&tourUrl(hero.id)?`<button class="btn sm" data-act="qr" data-t="${hero.id}">QR</button>`:''}</div></div>
-    <dl class="dh-side"><dt>참가자</dt><dd>${activeList(hero).length}명</dd><dt>방식</dt><dd>${esc(kindLabel(tKind(hero))||'-')}</dd><dt>일자</dt><dd>${esc(hero.date||'-')}</dd><dt>전체 대회</dt><dd>${yr}회</dd></dl></div>`;}
+    h+=`<div class="card dhero"><div class="dh-main"><div class="dh-l">${live?'현재 진행 중인 대회':hero.status==='planned'?'다음 예정 대회':'최근 대회'} · ${tName(hero)}</div><div class="dh-row"><div class="dh-big">${pc}<small>%</small></div><div class="dh-cap">${esc(progressText(hero))}</div></div><div class="dh-meter"><i style="width:${pc}%"></i></div><div class="dh-act"><button class="btn sm pri" data-act="nav" data-h="t-${hero.id}">${hero.type==='record'||isPlanned(hero)?'열기':'대진표 보기'}</button>${live&&tourUrl(hero.id)?`<button class="btn sm" data-act="qr" data-t="${hero.id}">QR</button>`:''}</div></div>
+    <dl class="dh-side"><dt>참가자</dt><dd>${activeList(hero).length}명</dd><dt>방식</dt><dd>${esc(kindLabel(tKind(hero))||'-')}</dd><dt>일자</dt><dd>${esc(hero.date||'-')}</dd><dt>전체 경기</dt><dd>${(g=>g?`${g.done} / ${g.total}경기`:'-')(tProgress(hero))}</dd></dl></div>`;}
   const chip=(k,l,cls)=>`<button class="dcnt${f===k?' on':''}" data-act="dashFilter" data-v="${k}"><span class="dpill ${cls}">${l}</span><b>${cnt(k)}</b></button>`;
   h+=`<div class="dcnts">${chip('all','전체','all')}${chip('active','진행 중','run')}${chip('planned','예정','idle')}${chip('done','완료','ok')}${chip('cancelled','취소','late')}</div>`;
   const rows=all.filter(t=>f==='all'||t.status===f).slice(0,S.tab.dashN||5);
