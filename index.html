@@ -1334,14 +1334,14 @@ function sideWrap(title,nav,body,top){if(top)return `<div class="cfg-hd hd-top">
 function infoWrap(r,html){return sideWrap('정보 (Info)',`<nav class="cfg-side">${infoSubs().map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}">${sideIc(n[0])}<span>${n[1]}</span></a>`).join('')}</nav>`,html);}
 function renderShell(){
   const bu=S.settings.band||BAND_URL,ku=S.settings.kakao||KAKAO_URL,pu=S.settings.park||PARK_URL;
-  const hc=$('#hcomm');if(hc&&hc.dataset.k!==bu+'|'+ku+'|'+pu){hc.dataset.k=bu+'|'+ku+'|'+pu;hc.innerHTML=`<a href="#" class="hpark" data-act="park" title="주차 정산"><span class="hq" data-qr="${esc(pu)}" data-sz="44"></span><span>주차정산</span></a><a href="${esc(bu)}" target="_blank" rel="noopener" title="밴드"><span class="hq" data-qr="${esc(bu)}" data-sz="44"></span><span>밴드</span></a><a href="${esc(ku)}" target="_blank" rel="noopener" title="카카오톡 오픈채팅"><span class="hq" data-qr="${esc(ku)}" data-sz="44"></span><span>오픈채팅</span></a>`;drawQRs(hc);}
+  const hc=$('#hcomm');if(hc&&hc.dataset.k!==bu+'|'+ku+'|'+pu){hc.dataset.k=bu+'|'+ku+'|'+pu;hc.innerHTML=`<a href="${esc(bu)}" target="_blank" rel="noopener" title="밴드"><span class="hq" data-qr="${esc(bu)}" data-sz="44"></span><span>밴드</span></a><a href="${esc(ku)}" target="_blank" rel="noopener" title="카카오톡 오픈채팅"><span class="hq" data-qr="${esc(ku)}" data-sz="44"></span><span>오픈채팅</span></a>`;drawQRs(hc);}
   $('#logo').innerHTML=S.settings.logo?`<img src="${esc(S.settings.logo)}" alt="JJNB 로고">`:DEFAULT_LOGO;
   const r=route();const base=r.indexOf('t-')===0||isInfo(r)?'info':r;
   const wl=watchList();
   const alBtn=`<a href="#" class="qrbtn albtn ${wl.length?'on':''}" data-act="watch" title="선수 차례 알림">🔔<span>${wl.length?`알림 ${wl.length}명`:'알림 신청'}</span></a>`;
   const qrBtn=watchUrl()?`<a href="#" class="qrbtn" data-act="qrWatch" title="대진표 QR (관람모드)"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm11-2h2v2h-2v-2zm-3 0h2v2h-2v-2zm3 3h2v2h-2v-2zm3-3h2v2h-2v-2zm0 3h2v5h-5v-2h3v-3zm-6 2h2v3h-2v-3z"/></svg><span>QR</span></a>`:'';
   const usrBtn=S.mode!=='fb'?'':S.fbUser?`<a href="#" class="qrbtn usrbtn on" data-act="userMenu" title="진행자 로그인: ${esc(S.fbUser.email||'')}">👤<span>${S.viewOnly?'관람':'진행자'}</span></a>`:`<a href="#" class="qrbtn usrbtn" data-act="login" title="진행자 로그인">🔑<span>로그인</span></a>`;
-  $('#nav').innerHTML=`<div class="navs">${NAV.filter(n=>canEdit()||n[0]!=='config').map(n=>`<a href="#${n[0]==='info'?infoLast():n[0]}" class="${base===n[0]?'on':''}">${n[1]}</a>`).join('')}</div>`+alBtn+qrBtn+usrBtn+(canEdit()?`<a href="#new" class="newbtn ${base==='new'?'on':''}">+ <span class="lg2">대회 </span>개최</a>`:'');
+  $('#nav').innerHTML=`<div class="navs">${NAV.filter(n=>canEdit()||n[0]!=='config').map(n=>`<a href="#${n[0]==='info'?infoLast():n[0]}" class="${base===n[0]?'on':''}">${n[1]}</a>`).join('')}</div>`+alBtn+qrBtn+`<a href="#" class="qrbtn pkbtn" data-act="park" title="주차 정산">🅿️<span>주차정산</span></a>`+usrBtn+(canEdit()?`<a href="#new" class="newbtn ${base==='new'?'on':''}">+ <span class="lg2">대회 </span>개최</a>`:'');
   let mb='';
   if(S.mode==='fb'){
     /* 로그인 상태는 상단 👤/🔑 버튼으로 대체 */
