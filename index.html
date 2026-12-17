@@ -404,6 +404,8 @@ td.tot{font-weight:900;background:#fffaf0}
 .rf-c{display:inline-flex;align-items:center;gap:5px;background:#fff8dc;border:1px solid #f0d27a;border-radius:7px;padding:2px 8px;font-weight:700;color:#3d3315;white-space:nowrap}
 .rf-c b{background:#e0ab00;color:#fff;border-radius:4px;padding:0 5px;font-size:11px}.rf-c i{font-style:normal;color:#9a8b5c;font-weight:500}
 @media(max-width:520px){.rf-strip{font-size:11.5px}.rf-c{padding:1px 6px}}
+/* Firebase 백업 목록 */
+.fbk-list{display:flex;flex-direction:column;gap:4px;max-height:320px;overflow:auto}.fbk-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 10px;border:1px solid #e6ebf2;border-radius:8px}.fbk-r b{font-size:13px}
 /* 승점포인트제 */
 .rtag.P{background:#1f3a6e;color:#fff;margin-left:4px}
 .pts-tb{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 10px}
@@ -1106,7 +1108,7 @@ function subscribeAll(){
     DB.collection('tournaments').onSnapshot(qs=>{
       clearTimeout(slow);
       const m={};qs.docs.forEach(d=>{const t=parseJ((d.data()||{}).json,null);if(t&&t.id)m[d.id]=t;});
-      S.tours=m;S.loaded.tours=true;render(true);
+      S.tours=m;S.loaded.tours=true;render(true);try{fbkAuto();}catch(e){}
     },onSnapErr);
 }
 async function initFirebase(){
@@ -1350,6 +1352,7 @@ function renderShell(){
   if(wl.length){const nm=wl.map(id=>{const p=S.players.find(x=>x.id===id);return p?esc(nameTxt(p)):'';}).filter(Boolean).join(', ');
     mb+=`<div class="modebar al">🔔 알림 대상 : <b>${nm||'-'}</b> · <a href="#" data-act="watch">변경</a> · <a href="#" data-act="watchOff">끄기</a>${typeof Notification!=='undefined'&&Notification.permission!=='granted'?' · <a href="#" data-act="notiPerm">기기 알림 허용</a>':''}</div>`;}
   $('#modebar').innerHTML=mb;
+  try{fbkAuto();}catch(e){}
 }
 function bkCenterFinal(){/* 최종 결승을 앞 단계 조들의 가운데에, 순위결정전은 그 아래 */
   document.querySelectorAll('.bk-link').forEach(L=>{
@@ -2077,9 +2080,9 @@ function vConfig(){
     <div class="fld"><label>주차 정산 사이트</label><input id="cf-park" value="${esc(st.park||PARK_URL)}"></div>
     <button class="btn pri" data-act="saveCfg">저장</button></div>`;
   else if(tab==='color')body=colorTabHTML();
-  else if(tab==='data')body=`${ghCardHTML()}
+  else if(tab==='data')body=`${fbkCardHTML()}
   <div class="card"><h3>저장소</h3><div class="small">${S.mode==='fb'?'✅ Firebase(Firestore)에 저장 · 모든 기기에서 실시간 동기화':S.mode==='db'?'✅ 서버(백엔드 DB)에 저장 · 모든 기기에서 실시간 동기화':'⚠️ 로컬 모드: 이 브라우저에만 저장됩니다'}</div>
-    ${(S.mode==='fb'||S.mode==='db')&&canEdit()?`<div class="row" style="margin-top:10px"><button class="btn sm" data-act="ghPlayers">GitHub 백업에서 선수 명단 불러오기</button><button class="btn sm" data-act="ghResults">GitHub 백업에서 대회 결과 불러오기</button></div><div class="small muted" style="margin-top:6px">저장소 data/ 폴더의 백업 파일을 불러옵니다. 조별 대진까지 옮기려면 기존 페이지에서 [결과 내보내기] 엑셀을 받아 [대회 결과 → 결과 가져오기]를 쓰세요.</div>`:''}</div>`;
+    </div>`;
   else if(tab==='sim')body=`<div class="card empty" style="padding:60px 20px">시뮬레이션 — 준비 중입니다.</div>`;
   else body=tplTabHTML();
   return `<div class="cfg-hd"><h2>설정 (Setting)</h2></div><div class="cfg-wrap">${bar}<div class="cfg-main">${body}</div></div>`;
@@ -3579,7 +3582,7 @@ function resultsCSV(){
   return '\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')+'\n';
 }
 let ghTimer=null,ghBusy=false;
-function ghSchedule(){
+function ghSchedule(){return;/* GitHub 자동 백업 중지 → Firebase 백업으로 대체 */
   const c=ghCfg();if(!ghAvail()||!c.token||!c.auto||!S.canWrite)return;
   clearTimeout(ghTimer);ghTimer=setTimeout(()=>ghBackup(false),30000);
 }
@@ -3599,6 +3602,50 @@ async function ghBackup(manual){
   }catch(e){ghSet({lastErr:e.message});toast('GitHub 백업 실패: '+e.message);}
   finally{ghBusy=false;if(route()==='config')render();}
 }
+/* ================= Firebase 백업 (backups 컬렉션) ================= */
+const FBK_KEEP=20,FBK_CH=700000;
+function fbkFs(){return S.mode==='fb'&&window.firebase&&firebase.firestore?firebase.firestore():null;}
+async function fbkCollect(){const fs=fbkFs();const o={v:1,at:Date.now(),players:S.players,tours:Object.values(S.tours),schedule:S.sched,settings:S.settings,parts:{},ptx:{}};
+  try{(await fs.collection('parts').get()).docs.forEach(d=>{const x=parseJ((d.data()||{}).json,null);if(x&&x.id)o.parts[x.id]=x;});}catch(e){}
+  try{(await fs.collection('ptx').get()).docs.forEach(d=>{o.ptx[d.id]=parseJ((d.data()||{}).json,[]);});}catch(e){}
+  return o;}
+async function fbkList(){const fs=fbkFs();if(!fs)return [];const qs=await fs.collection('backups').where('kind','==','meta').get();return qs.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.at-a.at);}
+async function fbkSave(manual){const fs=fbkFs();if(!fs||!S.canWrite)return;
+  const o=await fbkCollect();const js=JSON.stringify(o);const id='b'+o.at;const n=Math.ceil(js.length/FBK_CH);
+  for(let i=0;i<n;i++)await fs.doc('backups/'+id+'-c'+i).set({kind:'chunk',of:id,i,json:js.slice(i*FBK_CH,(i+1)*FBK_CH)});
+  await fs.doc('backups/'+id).set({kind:'meta',at:o.at,by:(S.fbUser||{}).email||'',chunks:n,size:js.length,cnt:{players:(o.players||[]).length,tours:o.tours.length,parts:Object.keys(o.parts).length,ptx:Object.values(o.ptx).reduce((a,l)=>a+(l||[]).length,0),events:((o.schedule||{}).events||[]).length},manual:!!manual});
+  try{const all=await fbkList();for(const m of all.slice(FBK_KEEP))await fbkDel(m);}catch(e){}
+  try{localStorage.setItem('jjnb:fbk-last',String(o.at));}catch(e){}
+  return o;}
+async function fbkDel(m){const fs=fbkFs();for(let i=0;i<(m.chunks||1);i++)await fs.doc('backups/'+m.id+'-c'+i).delete();await fs.doc('backups/'+m.id).delete();}
+async function fbkLoad(m){const fs=fbkFs();let js='';for(let i=0;i<m.chunks;i++){const d=await fs.doc('backups/'+m.id+'-c'+i).get();js+=(d.data()||{}).json||'';}return JSON.parse(js);}
+function fbkAuto(){/* 진행자가 앱을 열면 하루 한 번 자동 백업 */
+  if(S._fbkAuto||S.mode!=='fb'||!S.canWrite||!S.loaded.tours||!S.loaded.players)return;S._fbkAuto=1;
+  let last=0;try{last=+localStorage.getItem('jjnb:fbk-last')||0;}catch(e){}
+  if(Date.now()-last<20*3600e3)return;
+  setTimeout(async()=>{try{const all=await fbkList();if(all[0]&&Date.now()-all[0].at<20*3600e3){try{localStorage.setItem('jjnb:fbk-last',String(all[0].at));}catch(e){}return;}await fbkSave(false);if(route()==='config')render();}catch(e){console.warn('auto backup',e);}},8000);}
+function fbkCardHTML(){
+  if(!canEdit())return '';
+  if(S.mode!=='fb')return `<div class="card"><h3>💾 Firebase 백업</h3><div class="small muted">Firebase에 연결된 화면(게시된 페이지)에서 사용할 수 있습니다.</div></div>`;
+  if(!S._fbkList&&!S._fbkLoading){S._fbkLoading=1;fbkList().then(l=>{S._fbkList=l;S._fbkErr='';}).catch(e=>{S._fbkList=[];S._fbkErr=e.code==='permission-denied'?'Firestore 보안 규칙에서 backups 컬렉션 권한이 없습니다':e.message;}).finally(()=>{S._fbkLoading=0;if(route()==='config')render();});}
+  const l=S._fbkList||[];const f=m=>{const c=m.cnt||{};return `선수 ${c.players||0} · 대회 ${c.tours||0} · 일정 ${c.events||0} · 부품 ${c.parts||0}`;};
+  return `<div class="card"><h3>💾 Firebase 백업 <small>${l.length}개 보관 · 최근 ${FBK_KEEP}개 유지</small></h3>
+   <div class="small muted" style="margin-bottom:10px">선수 명단(차량번호 포함)·대회·일정·경기장·설정·부품 재고를 Firebase 안에 통째로 저장합니다. 진행자가 앱을 열면 하루 한 번 자동으로 백업합니다.</div>
+   <div class="row" style="margin-bottom:10px"><button class="btn pri sm" data-act="fbkNow">💾 지금 백업</button>${S._fbkErr?`<span class="small" style="color:var(--red)">⚠ ${esc(S._fbkErr)}</span>`:''}</div>
+   ${S._fbkLoading&&!S._fbkList?'<div class="small muted">불러오는 중…</div>':l.length?`<div class="fbk-list">${l.map(m=>`<div class="fbk-r"><b>${new Date(m.at).toLocaleString('ko-KR')}</b><span class="small muted">${f(m)}${m.manual?' · 수동':' · 자동'}</span><span class="sp"></span><button class="btn sm" data-act="fbkRestore" data-id="${m.id}">↺ 복원</button><button class="btn sm red" data-act="fbkDelete" data-id="${m.id}">삭제</button></div>`).join('')}</div>`:'<div class="small muted">아직 백업이 없습니다.</div>'}</div>`;
+}
+ACT.fbkNow=async()=>{if(!S.canWrite){toast('진행자 로그인이 필요합니다');return;}toast('백업 중…');try{const o=await fbkSave(true);S._fbkList=null;render();toast(`백업 완료: 선수 ${o.players.length}명 · 대회 ${o.tours.length}건`);}catch(e){toast('백업 실패: '+(e.code==='permission-denied'?'Firestore 보안 규칙에서 backups 권한을 허용하세요':e.message));}};
+ACT.fbkDelete=async d=>{const m=(S._fbkList||[]).find(x=>x.id===d.id);if(!m)return;if(!(await ask(`${new Date(m.at).toLocaleString('ko-KR')} 백업을 삭제할까요?`,'삭제',true)))return;try{await fbkDel(m);S._fbkList=null;render();toast('삭제했습니다');}catch(e){toast('삭제 실패: '+e.message);}};
+ACT.fbkRestore=async d=>{const m=(S._fbkList||[]).find(x=>x.id===d.id);if(!m)return;const c=m.cnt||{};
+  if(!(await ask(`${new Date(m.at).toLocaleString('ko-KR')} 백업으로 되돌릴까요?\n선수 ${c.players||0}명 · 대회 ${c.tours||0}건 · 일정 ${c.events||0}건 · 부품 ${c.parts||0}개\n(현재 데이터 중 같은 항목은 덮어씁니다. 먼저 [지금 백업]을 해 두면 안전합니다)`,'복원',true)))return;
+  try{toast('복원 중…');const o=await fbkLoad(m);
+    if(Array.isArray(o.players))savePlayers(o.players);
+    if(o.settings)queueWrite('app/settings',{json:JSON.stringify(o.settings),updatedAt:Date.now()});
+    if(o.schedule)queueWrite('app/schedule',{json:JSON.stringify(o.schedule),updatedAt:Date.now()});
+    for(const t of o.tours||[]){S.tours[t.id]=t;queueWrite('tournaments/'+t.id,{json:JSON.stringify(t),updatedAt:Date.now()});}
+    for(const p of Object.values(o.parts||{}))queueWrite('parts/'+p.id,{json:JSON.stringify(p),updatedAt:Date.now()});
+    for(const [ym,l] of Object.entries(o.ptx||{}))queueWrite('ptx/'+ym,{json:JSON.stringify(l),updatedAt:Date.now()});
+    render();toast('복원했습니다');}catch(e){toast('복원 실패: '+e.message);}};
 function ghCardHTML(){
   if(!ghAvail()||!canEdit())return '';
   const c=ghCfg();
