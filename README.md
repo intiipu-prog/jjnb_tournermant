@@ -11,17 +11,17 @@
 
 ## 파일
 - `index.html` — 앱 전체 (단일 파일)
-- `data/players.json` — 선수 명단 백업 (55명, 2026-11-23)
-- `data/tournament_results.csv` — 대회 결과 백업 (종료·취소 32건, 2026-11-23)
-  - 앱의 [대회 결과 → ⬆ 결과 가져오기]로 그대로 불러올 수 있습니다 (입상 기록으로 복원).
-  - 진행 예정 대회(11월 2차 M3·M2B)는 결과가 없어 제외했습니다.
-  - 조별 대진 상세까지 백업하려면 앱의 [⬇ 결과 내보내기] 엑셀 파일을 `data/`에 올려 주세요.
+- `firebase.json`, `.firebaserc` — Firebase Hosting 설정 (프로젝트 `jjnb-tournament`)
+- `.github/workflows/firebase-hosting.yml` — `index.html`이 바뀌면 Firebase Hosting에도 자동 배포
+  (저장소 Secrets에 `FIREBASE_SERVICE_ACCOUNT`가 있어야 동작, 없으면 건너뜀)
+- 데이터는 모두 Firebase(Firestore)에 저장되며, 백업은 앱의 [설정 → 데이터 → Firebase 백업]에서 합니다.
 
 ## 운영 주소
+- Firebase Hosting (준비됨): https://jjnb-tournament.web.app
 - GitHub Pages (Firebase 저장): https://intiipu-prog.github.io/jjnb_tournermant/
   - 누구나 로그인 없이 관람, 결과 입력은 [진행자 로그인] 후 가능 (Firebase Authentication 계정)
 - 기존 claude.ai 페이지: https://claude.ai/artifact/LGx4SbSjHoPNYNhAGWWMUJ
 
 ## 저장소 동작
-- `*.github.io` 에서 열면 Firebase(Firestore)에 저장, claude.ai에서 열면 claude 서버 DB에 저장합니다 (같은 index.html).
+- `*.github.io`, `*.web.app` 에서 열면 Firebase(Firestore)에 저장, claude.ai에서 열면 claude 서버 DB에 저장합니다 (같은 index.html).
 - Firestore 규칙: 읽기 모두 허용, 쓰기는 로그인한 진행자만.

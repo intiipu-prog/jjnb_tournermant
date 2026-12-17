@@ -1054,7 +1054,7 @@ const FIREBASE_CONFIG = {
   appId: "1:218279847486:web:00fe7d8a6a77208d2bd36f"
 };
 const FB_VER = "10.12.2";
-function useFirebase(){return /github\.io$/i.test(location.hostname)||/[?&]fb=1\b/.test(location.search);}
+function useFirebase(){return /(github\.io|\.web\.app|\.firebaseapp\.com)$/i.test(location.hostname)||/[?&]fb=1\b/.test(location.search);}
 const BAND_URL = "https://band.us/@sip";
 const KAKAO_URL = "https://open.kakao.com/o/gQQFAi1g";
 const PARK_URL = "http://a15309.parkingweb.kr/login/";
