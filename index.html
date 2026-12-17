@@ -404,6 +404,26 @@ td.tot{font-weight:900;background:#fffaf0}
 .rf-c{display:inline-flex;align-items:center;gap:5px;background:#fff8dc;border:1px solid #f0d27a;border-radius:7px;padding:2px 8px;font-weight:700;color:#3d3315;white-space:nowrap}
 .rf-c b{background:#e0ab00;color:#fff;border-radius:4px;padding:0 5px;font-size:11px}.rf-c i{font-style:normal;color:#9a8b5c;font-weight:500}
 @media(max-width:520px){.rf-strip{font-size:11.5px}.rf-c{padding:1px 6px}}
+/* 설정 컴팩트 */
+.cfg-cpt{grid-template-columns:200px minmax(0,1fr);gap:20px}
+.cfg-cpt .cfg-side{padding:8px;gap:1px;border-color:#e3e8ef;border-radius:12px}
+.cfg-cpt .cfg-side button{padding:8px 12px;font-size:13.5px;font-weight:600;color:#2b3442;gap:10px;border-radius:7px}
+.cfg-cpt .cfg-side button svg{width:16px;height:16px;color:#6b7686}
+.cfg-cpt .cfg-side button em{margin-left:auto;font-style:normal;font-size:11.5px;color:#8a94a3;font-weight:500;font-variant-numeric:tabular-nums}
+.cfg-cpt .cfg-side button.on{background:#2b3a4d;color:#fff}.cfg-cpt .cfg-side button.on svg,.cfg-cpt .cfg-side button.on em{color:#fff}
+.cfg-cpt .cfg-main{padding:22px 24px;border-color:#e3e8ef}
+.cfg-ttl{margin-bottom:16px}.cfg-ttl h3{margin:0;font-size:17px;font-weight:800;color:#14161b;letter-spacing:-.01em}.cfg-ttl p{margin:4px 0 0;font-size:12.5px;color:#6b7686}
+.cfg-cpt .cfg-main>.card{max-width:none;border:1px solid #e3e8ef;box-shadow:none;border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.cfg-cpt .cfg-main>.card h3{font-size:14.5px;font-weight:800;margin-bottom:8px}
+.cfg-cpt .cfg-main .fld{margin-bottom:10px}
+.cf-tbl{display:grid;grid-template-columns:120px minmax(0,1fr);border:1px solid #e3e8ef;border-radius:10px;overflow:hidden}
+.cf-tbl .th{background:#2b3a4d;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:10px 8px;border-bottom:1px solid #3a4a5e;text-align:center}
+.cf-tbl .td{border-bottom:1px solid #e3e8ef;display:flex;align-items:center;min-width:0}
+.cf-tbl .th:nth-last-child(2),.cf-tbl .td:last-child{border-bottom:0}
+.cf-tbl .td input{border:0;background:transparent;width:100%;padding:11px 14px;font-size:13.5px;outline:none;border-radius:0}
+.cf-tbl .td input:focus{background:#f5f8fc}
+@media(max-width:1100px){.cfg-cpt{grid-template-columns:1fr;gap:12px}.cfg-cpt .cfg-side button em{display:none}}
+@media(max-width:760px){.cfg-cpt .cfg-main{padding:14px}.cf-tbl{grid-template-columns:92px minmax(0,1fr)}}
 /* Firebase 백업 목록 */
 .fbk-list{display:flex;flex-direction:column;gap:4px;max-height:320px;overflow:auto}.fbk-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 10px;border:1px solid #e6ebf2;border-radius:8px}.fbk-r b{font-size:13px}
 /* 승점포인트제 */
@@ -2068,24 +2088,25 @@ function vConfig(){
   const st=S.settings;const tab=S.tab.cfg||'logo';
   const IC={logo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',color:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.3-1.1-1.6-1.1-2.7 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/>',data:'<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',view:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',sim:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>'};
   const tabs=[['logo','로고'],['link','링크'],['color','색상'],['data','데이터'],['view','화면'],['sim','시뮬레이션']];
-  const bar=`<nav class="cfg-side">${tabs.map(x=>`<button class="${tab===x[0]?'on':''}" data-act="cfgTab" data-v="${x[0]}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[x[0]]||''}</svg><span>${x[1]}</span></button>`).join('')}</nav>`;
+  const bar=`<nav class="cfg-side">${tabs.map(x=>`<button class="${tab===x[0]?'on':''}" data-act="cfgTab" data-v="${x[0]}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[x[0]]||''}</svg><span>${x[1]}</span>${x[0]==='data'&&S._fbkList?`<em>${S._fbkList.length}</em>`:''}</button>`).join('')}</nav>`;
   let body='';
   if(tab==='logo')body=`<div class="card"><h3>배너 로고</h3><div class="row" style="align-items:center;gap:12px"><div style="background:var(--dark);padding:10px;border-radius:10px;max-width:100%">${st.logo?`<img src="${esc(st.logo)}" style="max-height:64px;max-width:160px;display:block">`:DEFAULT_LOGO}</div>
     <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch"><label class="btn sm dark" style="justify-content:center">로고 이미지 업로드<input type="file" id="logo-in" accept="image/*" style="display:none"></label>${st.logo?'<button class="btn sm red" style="justify-content:center" data-act="rmLogo">기본 로고로</button>':''}</div></div>
     <div class="small muted" style="margin-top:6px">PNG(투명 배경)를 권장합니다. 자동으로 축소되어 저장됩니다.</div></div>`;
-  else if(tab==='link')body=`<div class="card"><h3>QR 링크</h3>
-    <div class="fld"><label>대진표 페이지 주소 (참가자 QR에 사용)</label><input id="cf-url" value="${esc(st.appUrl||appUrl())}" placeholder="https://claude.ai/..."></div>
-    <div class="fld"><label>밴드 주소</label><input id="cf-band" value="${esc(st.band||BAND_URL)}"></div>
-    <div class="fld"><label>카카오톡 오픈채팅</label><input id="cf-kakao" value="${esc(st.kakao||KAKAO_URL)}"></div>
-    <div class="fld"><label>주차 정산 사이트</label><input id="cf-park" value="${esc(st.park||PARK_URL)}"></div>
-    <button class="btn pri" data-act="saveCfg">저장</button></div>`;
+  else if(tab==='link')body=`<div class="cf-tbl">
+    <div class="th">대진표 주소</div><div class="td"><input id="cf-url" value="${esc(st.appUrl||appUrl())}" placeholder="https://claude.ai/..."></div>
+    <div class="th">밴드</div><div class="td"><input id="cf-band" value="${esc(st.band||BAND_URL)}"></div>
+    <div class="th">오픈채팅</div><div class="td"><input id="cf-kakao" value="${esc(st.kakao||KAKAO_URL)}"></div>
+    <div class="th">주차 정산</div><div class="td"><input id="cf-park" value="${esc(st.park||PARK_URL)}"></div>
+  </div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri sm" data-act="saveCfg">저장</button></div>`;
   else if(tab==='color')body=colorTabHTML();
   else if(tab==='data')body=`${fbkCardHTML()}
   <div class="card"><h3>저장소</h3><div class="small">${S.mode==='fb'?'✅ Firebase(Firestore)에 저장 · 모든 기기에서 실시간 동기화':S.mode==='db'?'✅ 서버(백엔드 DB)에 저장 · 모든 기기에서 실시간 동기화':'⚠️ 로컬 모드: 이 브라우저에만 저장됩니다'}</div>
     </div>`;
   else if(tab==='sim')body=`<div class="card empty" style="padding:60px 20px">시뮬레이션 — 준비 중입니다.</div>`;
   else body=tplTabHTML();
-  return `<div class="cfg-hd"><h2>설정 (Setting)</h2></div><div class="cfg-wrap">${bar}<div class="cfg-main">${body}</div></div>`;
+  const TT={logo:['로고 (배너 로고 설정)','상단 배너에 표시되는 로고입니다. 투명 배경 PNG를 권장합니다.'],link:['링크 (QR · 외부 주소 설정)','입력한 주소는 상단 QR, 대진표 QR, 주차 정산 버튼에 즉시 반영됩니다.'],color:['색상 (단계별 구분 색상)','예선·패자부활전·본선·결승 라운드의 배경색과 제목색을 정합니다.'],data:['데이터 (저장소 · 백업)','Firebase에 저장된 전체 데이터를 백업하고 복원합니다.'],view:['화면 (템플릿)','단계별 색상과 결승 대진표 모양을 한 번에 바꿉니다.'],sim:['시뮬레이션','대진·진행 시뮬레이션 (준비 중)']}[tab]||['',''];
+  return `<div class="cfg-hd"><h2>설정 (Setting)</h2></div><div class="cfg-wrap cfg-cpt">${bar}<div class="cfg-main"><div class="cfg-ttl"><h3>${TT[0]}</h3><p>${TT[1]}</p></div>${body}</div></div>`;
 }
 function uploadLogo(file,key){
   key=key||'logo';
