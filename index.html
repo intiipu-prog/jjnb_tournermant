@@ -441,6 +441,60 @@ td.tot{font-weight:900;background:#fffaf0}
 .cf-tbl .td input:focus{background:#f5f8fc}
 @media(max-width:1100px){.cfg-cpt{grid-template-columns:1fr;gap:12px}.cfg-cpt .cfg-side button em{display:none}}
 @media(max-width:760px){.cfg-cpt .cfg-main{padding:14px}.cf-tbl{grid-template-columns:92px minmax(0,1fr)}}
+/* 설정 v2 (참고 디자인 반영) */
+.cfg-cpt~*{}
+.cfg-hd h2{font-size:21px}
+.cfg-cpt{grid-template-columns:220px minmax(0,1fr);gap:20px}
+.cfg-cpt .cfg-side{padding:10px 8px;gap:2px;border-color:#e3e8ef;border-radius:12px}
+.cfg-dh{display:flex;align-items:center;gap:8px;font-size:11px;color:#9aa3af;padding:2px 10px 8px}
+.cfg-cpt .cfg-side .grip{color:#c3c9d2;flex:none;width:8px;height:13px}
+.cfg-cpt .cfg-side button{padding:9px 10px;font-size:13.5px;font-weight:600;color:#2b3442;gap:9px;border-radius:7px;cursor:pointer}
+.cfg-cpt .cfg-side button[draggable]{cursor:grab}
+.cfg-cpt .cfg-side button svg:not(.grip){width:16px;height:16px;color:#4b5563;flex:none}
+.cfg-cpt .cfg-side button span{flex:1}
+.cfg-cpt .cfg-side button em{font-style:normal;font-size:11.5px;color:#8a94a3;font-weight:500;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace}
+.cfg-cpt .cfg-side button.on{background:#2b3a4d;color:#fff}.cfg-cpt .cfg-side button.on svg,.cfg-cpt .cfg-side button.on em,.cfg-cpt .cfg-side button.on .grip{color:#fff}
+.cfg-cpt .cfg-side button.on .grip{opacity:.5}
+.cfg-cpt .cfg-side button.drg{opacity:.4}.cfg-cpt .cfg-side button.dov{box-shadow:inset 0 2px 0 #2b3a4d}
+.cfg-sub{display:flex;flex-direction:column;margin:2px 0 6px 38px;border-left:1px solid #dfe4ec;padding-left:4px}
+.cfg-cpt .cfg-side .cfg-sub a{display:block;font-size:12.5px;font-weight:500;color:#4b5563;padding:5px 10px;text-decoration:none;border-radius:6px;background:none}.cfg-cpt .cfg-side .cfg-sub a:hover{background:#f1f4f8;color:#14161b}
+.cfg-cpt .cfg-main{padding:24px 26px;border-color:#e3e8ef;border-radius:12px}
+.cfg-ttl{margin-bottom:18px}.cfg-ttl h3{font-size:16.5px}.cfg-ttl p{font-size:12.5px}
+.cf-sec{margin-bottom:22px;scroll-margin-top:90px;border-radius:10px;transition:box-shadow .4s}.cf-sec:last-child{margin-bottom:0}
+.cf-sec.flash{box-shadow:0 0 0 3px #f5c51866}
+.cf-sh{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:#14161b;margin:0 0 8px}
+.cf-sh .cf-si{font-size:14px}.cf-sh em{font-style:normal;font-size:11.5px;font-weight:600;color:#6b7686;background:#f1f4f8;border-radius:20px;padding:1px 8px;font-family:ui-monospace,Consolas,monospace}
+.cf-tbl{font-size:13.5px}
+.cf-tbl.c4{grid-template-columns:110px minmax(0,1fr) 110px minmax(0,1fr)}
+.cf-tbl .td.s3{grid-column:span 3}
+.cf-tbl .th{font-size:12px;min-height:42px;letter-spacing:.02em}
+.cf-tbl .td{min-height:42px;padding:0}
+.cf-tbl .td.cf-btns{gap:6px;padding:6px 10px;flex-wrap:wrap}
+.cf-tbl .td.cf-btns input{flex:1;min-width:140px;border:1px solid #e3e8ef;border-radius:7px;padding:7px 10px;font-size:13px;background:#fff}
+.cf-tbl .td .cf-val{padding:10px 14px;font-size:13px;line-height:1.5}
+.cf-tbl .td>.clrin,.cf-tbl .td>.cf-prev{margin-left:12px}
+.c4 .th:nth-last-child(2),.c4 .td:last-child{border-bottom:0}
+.c4 .td{border-bottom:1px solid #e3e8ef}.c4 .td:nth-child(4n+2):not(.s3){border-right:1px solid #e3e8ef}
+.cf-prev{margin:8px 12px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;overflow:hidden}
+.cf-prev.dark{background:#14161b;padding:8px 10px}.cf-prev img,.cf-prev svg{max-height:48px;max-width:150px;display:block}
+.cf-prev.wide{width:200px;height:84px;background:#14161b;color:#8a94a3;font-size:12px}
+.cf-note{font-size:12px;color:#8a94a3}
+.cf-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}.cf-foot.top{margin:0 0 8px}
+.cf-err{font-size:12.5px;color:#c62828;background:#fdecec;border-radius:8px;padding:8px 12px;margin-bottom:8px}
+.cf-clr .td{gap:10px;flex-wrap:wrap;padding:7px 12px 7px 0}.cf-tbl.cf-clr .td input.clrin{flex:none;width:34px;height:26px;padding:0 2px;margin-left:12px;border:1px solid #dfe4ec;border-radius:6px;background:#fff;cursor:pointer}.cf-clr .clrpal{gap:4px}.cf-clr .clrprev{margin-left:auto}.cf-clr .clrpal .sw{width:20px;height:20px}.cf-clr .clrprev{padding:4px 12px;font-size:12.5px;min-width:110px}
+.cf-dtw{border:1px solid #e3e8ef;border-radius:10px;overflow:auto;max-height:360px}
+.cf-dt{width:100%;border-collapse:collapse;font-size:13px}
+.cf-dt th{background:#2b3a4d;color:#fff;font-size:12px;font-weight:700;padding:9px 10px;text-align:center;position:sticky;top:0;white-space:nowrap}
+.cf-dt td{border-top:1px solid #e3e8ef;padding:6px 10px;text-align:center;white-space:nowrap}
+.cf-dt td.dt{text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:#4b5563}.cf-dt td.dt b{color:#14161b}
+.cf-dt td.n{font-family:ui-monospace,Consolas,monospace;text-align:right;color:#2b3442}
+.cf-dt td.act{text-align:right}.cf-dt td.act .btn{margin-left:4px;padding:4px 9px}
+.cf-dt tbody tr:hover{background:#f7f9fc}
+.cfg-cpt .tplgrid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.cfg-cpt .tplc{border-width:1px;border-radius:10px;padding:10px 12px}.cfg-cpt .tplc.on{border:2px solid #2b3a4d;padding:9px 11px}
+.cfg-cpt .tplc h4{font-size:13.5px}.cfg-cpt .tplc small{font-size:11.5px}.cfg-cpt .tpld i{width:16px;height:16px}
+@media(max-width:1100px){.cfg-dh,.cfg-sub{display:none}.cfg-cpt .cfg-side .grip{display:none}}
+@media(max-width:760px){.cf-tbl.c4{grid-template-columns:92px minmax(0,1fr)}.cf-tbl .td.s3{grid-column:auto}.c4 .td:nth-child(4n+2):not(.s3){border-right:0}.cf-dt td.dt b{display:block}}
 /* Firebase 백업 목록 */
 .fbk-list{display:flex;flex-direction:column;gap:4px;max-height:320px;overflow:auto}.fbk-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 10px;border:1px solid #e6ebf2;border-radius:8px}.fbk-r b{font-size:13px}
 /* 승점포인트제 */
@@ -1978,14 +2032,15 @@ function applyTpl(t){saveSettings(Object.assign({},S.settings,{stageColors:Objec
 function tplTabHTML(){
   const cur=S.settings.template||(((S.settings.stageColors&&Object.keys(S.settings.stageColors).length)||S.settings.bkTheme)?'':'basic');
   const card=t=>`<div class="tplc ${cur===t.id?'on':''}"><h4>${esc(t.name)}${cur===t.id?'<span class="badge done">적용중</span>':''}</h4><div class="tpld">${STAGE_DEF.map(x=>`<i style="background:${t.c[x[0]]}" title="${x[1]}"></i>`).join('')}</div><small>${esc(t.d||'')}${t.bk==='dark'?' · 어두운 결승 대진표':''}</small><div class="row" style="margin-top:8px;gap:6px"><button class="btn sm ${cur===t.id?'':'dark'}" data-act="tplApply" data-id="${t.id}">${cur===t.id?'다시 적용':'적용'}</button>${t.u?`<button class="btn sm" data-act="tplDel" data-id="${t.id}">삭제</button>`:''}</div></div>`;
-  return `<div class="card"><h3>화면 템플릿</h3><div class="small muted" style="margin-bottom:10px">단계별 색상과 결승 대진표 모양을 한 번에 바꿉니다. 모든 기기에 같이 적용됩니다.</div><div class="tplgrid">${TPLS.map(card).join('')}</div></div>
-  <div class="card"><h3>내 템플릿</h3>${userTpls().length?`<div class="tplgrid" style="margin-bottom:12px">${userTpls().map(card).join('')}</div>`:'<div class="small muted" style="margin-bottom:10px">저장된 내 템플릿이 없습니다.</div>'}
-  <div class="row" style="gap:6px"><input id="tpl-name" placeholder="템플릿 이름" maxlength="14" style="flex:1;min-width:120px;border:1px solid #d5d9df;border-radius:10px;padding:8px 12px"><button class="btn pri" data-act="tplSave">현재 색상·모양 저장</button></div><div class="small muted" style="margin-top:6px">[색상] 탭에서 고른 색과 지금 적용된 결승 대진표 모양을 내 템플릿으로 저장합니다.</div></div>`;
+  return `${cfSec('vw-tpl','🎨','기본 템플릿',`${TPLS.length}종`)}<div class="tplgrid">${TPLS.map(card).join('')}</div></div>
+  ${cfSec('vw-my','⭐','내 템플릿',`${userTpls().length}개`)}${userTpls().length?`<div class="tplgrid" style="margin-bottom:10px">${userTpls().map(card).join('')}</div>`:''}
+  <div class="cf-tbl"><div class="th">새 템플릿</div><div class="td cf-btns"><input id="tpl-name" placeholder="템플릿 이름 (최대 14자)" maxlength="14"><button class="btn pri sm" data-act="tplSave">💾 현재 색상·모양 저장</button></div></div>
+  <div class="cf-note">[색상] 탭에서 고른 색과 지금 적용된 결승 대진표 모양을 내 템플릿으로 저장합니다.</div></div>`;
 }
 function colorTabHTML(){
-  return `<div class="card"><h3>단계별 구분 색상</h3><div class="small muted" style="margin-bottom:10px">예선·패자부활전·본선·결승라운드의 배경색과 제목색을 고릅니다. 모든 기기에 같이 적용됩니다.</div>
-   ${STAGE_DEF.map(x=>{const k=x[0],l=x[1],c=stageColor(k);return `<div class="clrrow"><div class="clrname">${l}</div><input type="color" class="clrin" data-sc="${k}" value="${c}"><div class="clrpal">${STAGE_PAL.map(p=>`<button class="sw ${p.toLowerCase()===c.toLowerCase()?'on':''}" style="background:${p}" data-act="scSet" data-k="${k}" data-v="${p}" title="${p}"></button>`).join('')}</div><div class="clrprev" style="--sc:${c}"><span>${l}</span></div></div>`;}).join('')}
-   <div class="row" style="margin-top:12px"><button class="btn sm" data-act="scReset">기본 색상으로</button></div></div>`;
+  return `${cfSec('cl-stage','🎨','단계별 색상',`${STAGE_DEF.length}단계`)}<div class="cf-tbl cf-clr">
+   ${STAGE_DEF.map(x=>{const k=x[0],l=x[1],c=stageColor(k);return `<div class="th">${l}</div><div class="td"><input type="color" class="clrin" data-sc="${k}" value="${c}"><div class="clrpal">${STAGE_PAL.map(p=>`<button class="sw ${p.toLowerCase()===c.toLowerCase()?'on':''}" style="background:${p}" data-act="scSet" data-k="${k}" data-v="${p}" title="${p}"></button>`).join('')}</div><div class="clrprev" style="--sc:${c}"><span>${l}</span></div></div>`;}).join('')}
+   </div><div class="cf-foot"><span class="cf-note">모든 기기에 같이 적용됩니다.</span><button class="btn sm" data-act="scReset">↺ 기본 색상으로</button></div></div>`;
 }
 var SCH_CLS=[['OPEN','#d32f2f'],['M3','#ef7c00'],['M2B','#f4d03f'],['M2','#2e9a3a'],['M1','#1565c0'],['스피드','#7e57c2'],['5레인 OPEN','#14161b'],['더블포인트','#0e8a8a'],['기본킷','#6d5444'],['튜닝기본킷','#c2338a'],['슈퍼기본킷','#8a3a14']];
 var SCH_VEN=[['챔서','SMC몰 챔피언서킷','부산 남구 수영로 38','','#4a63c8'],['센텀','타미야 센텀시티점','부산 해운대구 센텀남대로 59 6층','','#8a7a00'],['연산','연산경기장','부산 동래구 온천천로 285번길 19 세븐일레븐 지하','','#b53a3a'],['대구','마인회 경기장','대구 달서구 성서공단로 334 2층','','#7a5a48'],['삼정','타미야 서면삼정타워점','부산 부산진구 중앙대로 672 7층','','#b85c00'],['김해','김해미니카경기장','경남 김해시 금관대로 1297번길 5 2층','010-382-5465','#1f8f4a'],['기장','휴플레이','부산 기장군 기장읍 차성서로 105','','#1c9a9a'],['현대','커넥트현대','부산 범일로 125','','#7a5a48'],['광복','타미야 광복점 (부산)','부산 중구 광복로39번길 6 와이즈파크 지하 1층','','#c05050'],['영도','영도LPG경기장','부산 영도구 하나길 811 1층 (왔다식당 건물)','','#5b4bc4'],['진주','진주 놀방','경남 진주시 에나로 128번길 17, 센트럴타워 403호','','#a55ac0'],['마산','마산경기장 (MSB)','경남 창원시 마산합포구 수산2길 210 용산빌딩 5층 (간판없음)','','#0b6e99']];
@@ -2102,37 +2157,50 @@ document.addEventListener('input',e=>{const t=e.target;const r=t.closest&&t.clos
   if(t.classList.contains('m-color')){r.querySelector('.cr-sw').style.background=t.value;pv.style.background=t.value;pv.style.color=inkOn(t.value);}
   if(t.classList.contains('m-name'))pv.textContent=t.value||'미리보기';});
 document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('m-color')){const r=t.closest('.vr');if(r)r.style.borderLeftColor=t.value;}});
+function cfSec(id,ico,t,cnt){return `<div class="cf-sec" id="${id}"><div class="cf-sh"><span class="cf-si">${ico}</span>${t}${cnt!=null&&cnt!==''?`<em>${cnt}</em>`:''}</div>`;}
+const CFG_TABS=[['logo','로고'],['link','링크'],['color','색상'],['data','데이터'],['view','화면'],['api','API'],['sim','시뮬레이션']];
+function cfgOrder(){let o=[];try{o=JSON.parse(localStorage.getItem('jjnb:cfgord')||'[]');}catch(e){}const m=Object.fromEntries(CFG_TABS.map(x=>[x[0],x]));const r=o.filter(k=>m[k]).map(k=>m[k]);CFG_TABS.forEach(x=>{if(!r.includes(x))r.push(x);});return r;}
 function vConfig(){
   const st=S.settings;const tab=S.tab.cfg||'logo';
-  const IC={logo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',color:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.3-1.1-1.6-1.1-2.7 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/>',data:'<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',view:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',sim:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',api:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>'};
-  const tabs=[['logo','로고'],['link','링크'],['color','색상'],['data','데이터'],['view','화면'],['api','API'],['sim','시뮬레이션']];
-  const bar=`<nav class="cfg-side">${tabs.map(x=>`<button class="${tab===x[0]?'on':''}" data-act="cfgTab" data-v="${x[0]}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[x[0]]||''}</svg><span>${x[1]}</span>${x[0]==='data'&&S._fbkList?`<em>${S._fbkList.length}</em>`:''}</button>`).join('')}</nav>`;
+  const IC={logo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',color:'<circle cx="12" cy="12" r="9"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16.5" cy="10.5" r="1.2"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2a3 3 0 0 0 3-3"/>',data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',view:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',api:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',sim:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>'};
+  const CNT={logo:[st.logo,st.loginImg].filter(Boolean).length||'',color:STAGE_DEF.length,data:S._fbkList?S._fbkList.length:'',view:TPLS.length+userTpls().length,api:6};
+  const SUB={logo:[['lg-banner','배너 로고'],['lg-login','로그인 화면']],color:[['cl-stage','단계별 색상']],data:[['dt-bk','Firebase 백업'],['dt-store','저장소']],view:[['vw-tpl','기본 템플릿'],['vw-my','내 템플릿']],api:[['api-url','API 주소'],['api-how','사용 방법']]};
+  const grip='<svg class="grip" viewBox="0 0 10 16" width="8" height="13"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.3"/><circle cx="7.5" cy="3" r="1.3"/><circle cx="2.5" cy="8" r="1.3"/><circle cx="7.5" cy="8" r="1.3"/><circle cx="2.5" cy="13" r="1.3"/><circle cx="7.5" cy="13" r="1.3"/></g></svg>';
+  const bar=`<nav class="cfg-side" id="cfgSide"><div class="cfg-dh">${grip}드래그하여 순서 변경</div>${cfgOrder().map(x=>`<button class="${tab===x[0]?'on':''}" draggable="true" data-k="${x[0]}" data-act="cfgTab" data-v="${x[0]}">${grip}<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[x[0]]}</svg><span>${x[1]}</span>${CNT[x[0]]!==''&&CNT[x[0]]!=null?`<em>${CNT[x[0]]}</em>`:''}</button>${tab===x[0]&&SUB[x[0]]&&SUB[x[0]].length>1?`<div class="cfg-sub">${SUB[x[0]].map(s=>`<a href="#" data-act="cfgJump" data-id="${s[0]}">${s[1]}</a>`).join('')}</div>`:''}`).join('')}</nav>`;
   let body='';
-  if(tab==='logo')body=`<div class="card"><h3>배너 로고</h3><div class="row" style="align-items:center;gap:12px"><div style="background:var(--dark);padding:10px;border-radius:10px;max-width:100%">${st.logo?`<img src="${esc(st.logo)}" style="max-height:64px;max-width:160px;display:block">`:DEFAULT_LOGO}</div>
-    <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch"><label class="btn sm dark" style="justify-content:center">로고 이미지 업로드<input type="file" id="logo-in" accept="image/*" style="display:none"></label>${st.logo?'<button class="btn sm red" style="justify-content:center" data-act="rmLogo">기본 로고로</button>':''}</div></div>
-    <div class="small muted" style="margin-top:6px">PNG(투명 배경)를 권장합니다. 자동으로 축소되어 저장됩니다.</div></div>
-  <div class="card"><h3>🔑 로그인 화면 이미지</h3><div class="row" style="align-items:center;gap:12px">
-    <div style="width:200px;height:90px;border-radius:10px;overflow:hidden;background:#14161b ${st.loginImg?`url('${esc(st.loginImg)}') center/cover`:''};display:flex;align-items:center;justify-content:center;color:#8a94a3;font-size:12px">${st.loginImg?'':'기본 (체커기·스트라이프)'}</div>
-    <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch"><label class="btn sm dark" style="justify-content:center">🖼️ 이미지 업로드<input type="file" id="lgimg-in" accept="image/*" style="display:none"></label>${st.loginImg?'<button class="btn sm red" style="justify-content:center" data-act="rmLoginImg">기본 화면으로</button>':''}<button class="btn sm" style="justify-content:center" data-act="login">👁 미리보기</button></div></div>
-    <div class="small muted" style="margin-top:6px">로그인 창 위쪽에 깔리는 사진입니다. 트랙·대회 사진 같은 가로 사진을 권장합니다.</div></div>`;
-  else if(tab==='link')body=`<div class="cf-tbl">
-    <div class="th">대진표 주소</div><div class="td"><input id="cf-url" value="${esc(st.appUrl||appUrl())}" placeholder="https://claude.ai/..."></div>
+  const prevBtns=(inId,has,rmAct,rmLbl,extra)=>`<label class="btn sm dark">🖼️ 업로드<input type="file" id="${inId}" accept="image/*" style="display:none"></label>${has?`<button class="btn sm red" data-act="${rmAct}">${rmLbl}</button>`:''}${extra||''}`;
+  if(tab==='logo')body=`${cfSec('lg-banner','🏷️','배너 로고',st.logo?'사용자':'기본')}<div class="cf-tbl">
+    <div class="th">미리보기</div><div class="td"><div class="cf-prev dark">${st.logo?`<img src="${esc(st.logo)}">`:DEFAULT_LOGO}</div></div>
+    <div class="th">이미지</div><div class="td cf-btns">${prevBtns('logo-in',st.logo,'rmLogo','↺ 기본 로고')}<span class="cf-note">PNG(투명 배경) 권장 · 자동 축소 저장</span></div></div></div>
+  ${cfSec('lg-login','🔑','로그인 화면 이미지',st.loginImg?'사용자':'기본')}<div class="cf-tbl">
+    <div class="th">미리보기</div><div class="td"><div class="cf-prev wide" style="${st.loginImg?`background:#14161b url('${esc(st.loginImg)}') center/cover`:''}">${st.loginImg?'':'<span>기본 (체커기 · 스트라이프)</span>'}</div></div>
+    <div class="th">이미지</div><div class="td cf-btns">${prevBtns('lgimg-in',st.loginImg,'rmLoginImg','↺ 기본 화면','<button class="btn sm" data-act="login">👁 미리보기</button>')}<span class="cf-note">트랙·대회 가로 사진 권장</span></div></div></div>`;
+  else if(tab==='link')body=`${cfSec('ln-url','🔗','QR · 외부 주소','4')}<div class="cf-tbl c4">
+    <div class="th">대진표 주소</div><div class="td s3"><input id="cf-url" value="${esc(st.appUrl||appUrl())}" placeholder="https://jjnb-tournament.web.app"></div>
     <div class="th">밴드</div><div class="td"><input id="cf-band" value="${esc(st.band||BAND_URL)}"></div>
     <div class="th">오픈채팅</div><div class="td"><input id="cf-kakao" value="${esc(st.kakao||KAKAO_URL)}"></div>
-    <div class="th">주차 정산</div><div class="td"><input id="cf-park" value="${esc(st.park||PARK_URL)}"></div>
-  </div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri sm" data-act="saveCfg">저장</button></div>`;
+    <div class="th">주차 정산</div><div class="td s3"><input id="cf-park" value="${esc(st.park||PARK_URL)}"></div>
+  </div><div class="cf-foot"><span class="cf-note">상단 QR · 대진표 QR · 🅿️ 주차정산 버튼에 바로 반영됩니다.</span><button class="btn pri sm" data-act="saveCfg">💾 저장</button></div></div>`;
   else if(tab==='color')body=colorTabHTML();
   else if(tab==='data')body=`${fbkCardHTML()}
-  <div class="card"><h3>저장소</h3><div class="small">${S.mode==='fb'?'✅ Firebase(Firestore)에 저장 · 모든 기기에서 실시간 동기화':S.mode==='db'?'✅ 서버(백엔드 DB)에 저장 · 모든 기기에서 실시간 동기화':'⚠️ 로컬 모드: 이 브라우저에만 저장됩니다'}</div>
-    </div>`;
+  ${cfSec('dt-store','🗄️','저장소')}<div class="cf-tbl"><div class="th">저장 위치</div><div class="td"><span class="cf-val">${S.mode==='fb'?'✅ Firebase (Firestore) · 모든 기기 실시간 동기화':S.mode==='db'?'✅ 서버 DB · 모든 기기 실시간 동기화':'⚠️ 로컬 · 이 기기 브라우저에만 저장'}</span></div></div></div>`;
   else if(tab==='api'){const B='https://jjnb-tournament.web.app/api/';const L=[['🧭','안내',B+'index.json'],['🏁','대회 목록',B+'tournaments.json'],['🏆','대회 상세',B+'tournaments/{대회ID}.json'],['👥','선수 명단',B+'players.json'],['📊','선수 랭킹',B+'ranking.json'],['📅','경기 일정',B+'schedule.json']];
-    body=`<div class="cf-tbl api-tbl">${L.map(x=>`<div class="th">${x[0]} ${x[1]}</div><div class="td"><a href="${x[2].includes('{')?B+'tournaments.json':x[2]}" target="_blank" rel="noopener">${esc(x[2].replace('https://',''))}</a><button class="btn sm" data-act="copyUrl" data-u="${esc(x[2])}" title="복사">📋</button></div>`).join('')}</div>
-    <div class="card" style="margin-top:12px"><h3>ℹ️ 사용 방법</h3><div class="small" style="line-height:1.7">· 누구나 읽을 수 있는 <b>읽기 전용 JSON</b>입니다. 다른 프로그램, 엑셀(웹에서 가져오기), AI(Claude 등)에 주소를 그대로 주면 됩니다.<br>· <b>30분마다</b> 자동 갱신되며, 앱이 GitHub에 업데이트될 때도 함께 갱신됩니다.<br>· 선수 <b>차량번호·메모·부품 재고·백업</b>은 포함하지 않습니다.<br>· 대회 ID는 대회 목록의 <code>id</code> 값입니다.</div></div>`;}
+    body=`${cfSec('api-url','📡','API 주소',L.length)}<div class="cf-tbl api-tbl">${L.map(x=>`<div class="th">${x[0]} ${x[1]}</div><div class="td"><a href="${x[2].includes('{')?B+'tournaments.json':x[2]}" target="_blank" rel="noopener">${esc(x[2].replace('https://',''))}</a><button class="btn sm" data-act="copyUrl" data-u="${esc(x[2])}" title="복사">📋</button></div>`).join('')}</div></div>
+    ${cfSec('api-how','ℹ️','사용 방법')}<div class="cf-tbl"><div class="th">형식</div><div class="td"><span class="cf-val">누구나 읽을 수 있는 <b>읽기 전용 JSON</b> · 프로그램, 엑셀(웹에서 가져오기), AI에 주소를 그대로 사용</span></div>
+      <div class="th">갱신</div><div class="td"><span class="cf-val"><b>30분마다</b> 자동 · 앱이 GitHub에 업데이트될 때도 함께</span></div>
+      <div class="th">제외</div><div class="td"><span class="cf-val">차량번호 · 메모 · 부품 재고 · 백업</span></div>
+      <div class="th">대회 ID</div><div class="td"><span class="cf-val">대회 목록의 <code>id</code> 값</span></div></div></div>`;}
   else if(tab==='sim')body=`<div class="card empty" style="padding:60px 20px">시뮬레이션 — 준비 중입니다.</div>`;
   else body=tplTabHTML();
-  const TT={logo:['로고 (배너 로고 설정)','상단 배너에 표시되는 로고입니다. 투명 배경 PNG를 권장합니다.'],link:['링크 (QR · 외부 주소 설정)','입력한 주소는 상단 QR, 대진표 QR, 주차 정산 버튼에 즉시 반영됩니다.'],color:['색상 (단계별 구분 색상)','예선·패자부활전·본선·결승 라운드의 배경색과 제목색을 정합니다.'],data:['데이터 (저장소 · 백업)','Firebase에 저장된 전체 데이터를 백업하고 복원합니다.'],api:['API (외부 연결)','다른 프로그램·AI가 진주 놀방 대회·선수·일정 데이터를 읽어 갈 수 있는 공개 주소입니다.'],view:['화면 (템플릿)','단계별 색상과 결승 대진표 모양을 한 번에 바꿉니다.'],sim:['시뮬레이션','대진·진행 시뮬레이션 (준비 중)']}[tab]||['',''];
+  const TT={logo:['로고 (배너 · 로그인 이미지 설정)','상단 배너 로고와 로그인 창 이미지를 정합니다. 모든 기기에 즉시 반영됩니다.'],link:['링크 (QR · 외부 주소 설정)','입력한 주소는 상단 QR, 대진표 QR, 주차 정산 버튼에 즉시 반영됩니다.'],color:['색상 (단계별 구분 색상)','예선 · 패자부활전 · 본선 · 결승 라운드의 배경색과 제목색을 정합니다.'],data:['데이터 (저장소 · 백업)','Firebase에 저장된 전체 데이터를 백업하고 복원합니다.'],api:['API (외부 연결)','다른 프로그램·AI가 진주 놀방 대회·선수·일정 데이터를 읽어 갈 수 있는 공개 주소입니다.'],view:['화면 (템플릿)','단계별 색상과 결승 대진표 모양을 한 번에 바꿉니다.'],sim:['시뮬레이션','대진·진행 시뮬레이션 (준비 중)']}[tab]||['',''];
   return `<div class="cfg-hd"><h2>설정 (Setting)</h2></div><div class="cfg-wrap cfg-cpt">${bar}<div class="cfg-main"><div class="cfg-ttl"><h3>${TT[0]}</h3><p>${TT[1]}</p></div>${body}</div></div>`;
 }
+(function(){let dk=null;
+  document.addEventListener('dragstart',e=>{const b=e.target.closest&&e.target.closest('#cfgSide button[draggable]');if(!b)return;dk=b.dataset.k;b.classList.add('drg');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dk);}catch(_){}});
+  document.addEventListener('dragover',e=>{if(!dk)return;const b=e.target.closest&&e.target.closest('#cfgSide button[draggable]');if(!b)return;e.preventDefault();document.querySelectorAll('#cfgSide .dov').forEach(x=>x.classList.remove('dov'));if(b.dataset.k!==dk)b.classList.add('dov');});
+  document.addEventListener('drop',e=>{if(!dk)return;const b=e.target.closest&&e.target.closest('#cfgSide button[draggable]');if(!b)return;e.preventDefault();const o=cfgOrder().map(x=>x[0]);const from=o.indexOf(dk),to=o.indexOf(b.dataset.k);if(from<0||to<0||from===to)return;o.splice(from,1);o.splice(to,0,dk);try{localStorage.setItem('jjnb:cfgord',JSON.stringify(o));}catch(_){}dk=null;render();});
+  document.addEventListener('dragend',()=>{dk=null;document.querySelectorAll('#cfgSide .drg,#cfgSide .dov').forEach(x=>x.classList.remove('drg','dov'));});
+})();
 function uploadLogo(file,key){
   key=key||'logo';
   const img=new Image();const url=URL.createObjectURL(file);
@@ -3672,14 +3740,15 @@ function fbkAuto(){/* 진행자가 앱을 열면 하루 한 번 자동 백업 */
   setTimeout(async()=>{try{const all=await fbkList();if(all[0]&&Date.now()-all[0].at<20*3600e3){try{localStorage.setItem('jjnb:fbk-last',String(all[0].at));}catch(e){}return;}await fbkSave(false);if(route()==='config')render();}catch(e){console.warn('auto backup',e);}},8000);}
 function fbkCardHTML(){
   if(!canEdit())return '';
-  if(S.mode!=='fb')return `<div class="card"><h3>💾 Firebase 백업</h3><div class="small muted">Firebase에 연결된 화면(게시된 페이지)에서 사용할 수 있습니다.</div></div>`;
+  if(S.mode!=='fb')return `${cfSec('dt-bk','💾','Firebase 백업')}<div class="cf-tbl"><div class="th">상태</div><div class="td"><span class="cf-val">Firebase에 연결된 화면(게시된 페이지)에서 사용할 수 있습니다.</span></div></div></div>`;
   if(!S._fbkList&&!S._fbkLoading){S._fbkLoading=1;fbkList().then(l=>{S._fbkList=l;S._fbkErr='';}).catch(e=>{S._fbkList=[];S._fbkErr=e.code==='permission-denied'?'Firestore 보안 규칙에서 backups 컬렉션 권한이 없습니다':e.message;}).finally(()=>{S._fbkLoading=0;if(route()==='config')render();});}
-  const l=S._fbkList||[];const f=m=>{const c=m.cnt||{};return `선수 ${c.players||0} · 대회 ${c.tours||0} · 일정 ${c.events||0} · 부품 ${c.parts||0}`;};
-  return `<div class="card"><h3>💾 Firebase 백업 <small>${l.length}개 보관 · 최근 ${FBK_KEEP}개 유지</small></h3>
-   <div class="small muted" style="margin-bottom:10px">선수 명단(차량번호 포함)·대회·일정·경기장·설정·부품 재고를 Firebase 안에 통째로 저장합니다. 진행자가 앱을 열면 하루 한 번 자동으로 백업합니다.</div>
-   <div class="row" style="margin-bottom:10px"><button class="btn pri sm" data-act="fbkNow">💾 지금 백업</button>${S._fbkErr?`<span class="small" style="color:var(--red)">⚠ ${esc(S._fbkErr)}</span>`:''}</div>
-   ${S._fbkLoading&&!S._fbkList?'<div class="small muted">불러오는 중…</div>':l.length?`<div class="fbk-list">${l.map(m=>`<div class="fbk-r"><b>${new Date(m.at).toLocaleString('ko-KR')}</b><span class="small muted">${f(m)}${m.manual?' · 수동':' · 자동'}</span><span class="sp"></span><button class="btn sm" data-act="fbkRestore" data-id="${m.id}">↺ 복원</button><button class="btn sm red" data-act="fbkDelete" data-id="${m.id}">삭제</button></div>`).join('')}</div>`:'<div class="small muted">아직 백업이 없습니다.</div>'}</div>`;
+  const l=S._fbkList||[];const n=v=>`<td class="n">${v||0}</td>`;
+  return `${cfSec('dt-bk','💾','Firebase 백업',`${l.length} / ${FBK_KEEP}`)}
+   <div class="cf-foot top"><span class="cf-note">선수(차량번호 포함) · 대회 · 일정 · 경기장 · 설정 · 부품 재고를 통째로 저장 · 진행자 접속 시 하루 1회 자동 백업</span><button class="btn pri sm" data-act="fbkNow">💾 지금 백업</button></div>
+   ${S._fbkErr?`<div class="cf-err">⚠ ${esc(S._fbkErr)}</div>`:''}
+   ${S._fbkLoading&&!S._fbkList?'<div class="cf-note">불러오는 중…</div>':l.length?`<div class="cf-dtw"><table class="cf-dt"><thead><tr><th>백업 일시</th><th>선수</th><th>대회</th><th>일정</th><th>부품</th><th>구분</th><th></th></tr></thead><tbody>${l.map(m=>{const c=m.cnt||{};const d=new Date(m.at);return `<tr><td class="dt">${d.getFullYear()}.${p2(d.getMonth()+1)}.${p2(d.getDate())} <b>${p2(d.getHours())}:${p2(d.getMinutes())}</b></td>${n(c.players)}${n(c.tours)}${n(c.events)}${n(c.parts)}<td><span class="badge ${m.manual?'':'done'}">${m.manual?'수동':'자동'}</span></td><td class="act"><button class="btn sm" data-act="fbkRestore" data-id="${m.id}">↺ 복원</button><button class="btn sm red" data-act="fbkDelete" data-id="${m.id}">🗑</button></td></tr>`;}).join('')}</tbody></table></div>`:'<div class="cf-note">아직 백업이 없습니다.</div>'}</div>`;
 }
+ACT.cfgJump=d=>{const e=document.getElementById(d.id);if(e){const y=e.getBoundingClientRect().top+scrollY-((parseInt(getComputedStyle(document.documentElement).getPropertyValue('--navh'))||0)+16);scrollTo({top:y,behavior:'smooth'});e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash');}};
 ACT.fbkNow=async()=>{if(!S.canWrite){toast('진행자 로그인이 필요합니다');return;}toast('백업 중…');try{const o=await fbkSave(true);S._fbkList=null;render();toast(`백업 완료: 선수 ${o.players.length}명 · 대회 ${o.tours.length}건`);}catch(e){toast('백업 실패: '+(e.code==='permission-denied'?'Firestore 보안 규칙에서 backups 권한을 허용하세요':e.message));}};
 ACT.fbkDelete=async d=>{const m=(S._fbkList||[]).find(x=>x.id===d.id);if(!m)return;if(!(await ask(`${new Date(m.at).toLocaleString('ko-KR')} 백업을 삭제할까요?`,'삭제',true)))return;try{await fbkDel(m);S._fbkList=null;render();toast('삭제했습니다');}catch(e){toast('삭제 실패: '+e.message);}};
 ACT.fbkRestore=async d=>{const m=(S._fbkList||[]).find(x=>x.id===d.id);if(!m)return;const c=m.cnt||{};
