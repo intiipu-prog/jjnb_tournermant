@@ -404,6 +404,21 @@ td.tot{font-weight:900;background:#fffaf0}
 .rf-c{display:inline-flex;align-items:center;gap:5px;background:#fff8dc;border:1px solid #f0d27a;border-radius:7px;padding:2px 8px;font-weight:700;color:#3d3315;white-space:nowrap}
 .rf-c b{background:#e0ab00;color:#fff;border-radius:4px;padding:0 5px;font-size:11px}.rf-c i{font-style:normal;color:#9a8b5c;font-weight:500}
 @media(max-width:520px){.rf-strip{font-size:11.5px}.rf-c{padding:1px 6px}}
+/* 로그인 창 */
+.mbox.lg-box{max-width:380px!important;padding:0!important;overflow:hidden}
+.lg-hero{position:relative;background:#14161b;padding:30px 22px 20px;text-align:center;color:#fff;overflow:hidden;background-size:cover;background-position:center}
+.lg-hero.img{padding-top:70px}
+.lg-chk{position:absolute;right:-30px;top:-30px;width:150px;height:150px;opacity:.13;transform:rotate(18deg);background:conic-gradient(#fff 25%,transparent 0 50%,#fff 0 75%,transparent 0) 0 0/30px 30px}
+.lg-str{position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#e11d2a 0 70%,#f5c518 70%)}
+.lg-logo{position:relative;display:inline-flex;margin-bottom:10px}.lg-logo img,.lg-logo svg{max-height:56px;max-width:170px;display:block;border-radius:8px}
+.lg-ttl{position:relative;font-size:21px;font-weight:900;letter-spacing:-.02em}.lg-sub{position:relative;font-size:12px;color:#c5ccd6;margin-top:3px}
+.lg-x{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.12);border:0;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px}
+.lg-body{padding:18px 20px 16px;display:flex;flex-direction:column;gap:9px}
+.lg-in{display:flex;align-items:center;gap:8px;border:1px solid #dfe4ec;border-radius:10px;padding:0 12px;background:#f8fafc}
+.lg-in:focus-within{border-color:#2b3a4d;background:#fff}
+.lg-in span{font-size:15px;opacity:.75}.lg-in input{border:0;background:transparent;flex:1;padding:11px 0;font-size:14.5px;outline:none;min-width:0}
+.lg-go{justify-content:center;padding:11px;font-size:15px;margin-top:3px}
+.lg-note{font-size:11.5px;color:#8a94a3;text-align:center}
 /* 설정 컴팩트 */
 .cfg-cpt{grid-template-columns:200px minmax(0,1fr);gap:20px}
 .cfg-cpt .cfg-side{padding:8px;gap:1px;border-color:#e3e8ef;border-radius:12px}
@@ -1649,6 +1664,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='nf-plan'&&S.newForm){S.newForm.planned=e.target.checked;render();}
   if(e.target.id==='pl-sort'){const so=S.tab.plSort||{k:'name',dir:1};S.tab.plSort={k:e.target.value,dir:so.dir};render();}
   if(e.target.id==='logo-in'&&e.target.files[0]){uploadLogo(e.target.files[0]);e.target.value='';}
+  if(e.target.id==='lgimg-in'&&e.target.files[0]){uploadLogo(e.target.files[0],'loginImg');e.target.value='';}
   if(e.target.id==='trk-in'&&e.target.files[0]){uploadLogo(e.target.files[0],'trackImg');e.target.value='';}
   if(e.target.id==='empty-in'&&e.target.files[0]){uploadLogo(e.target.files[0],'emptyImg');e.target.value='';}
 });
@@ -2092,7 +2108,11 @@ function vConfig(){
   let body='';
   if(tab==='logo')body=`<div class="card"><h3>배너 로고</h3><div class="row" style="align-items:center;gap:12px"><div style="background:var(--dark);padding:10px;border-radius:10px;max-width:100%">${st.logo?`<img src="${esc(st.logo)}" style="max-height:64px;max-width:160px;display:block">`:DEFAULT_LOGO}</div>
     <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch"><label class="btn sm dark" style="justify-content:center">로고 이미지 업로드<input type="file" id="logo-in" accept="image/*" style="display:none"></label>${st.logo?'<button class="btn sm red" style="justify-content:center" data-act="rmLogo">기본 로고로</button>':''}</div></div>
-    <div class="small muted" style="margin-top:6px">PNG(투명 배경)를 권장합니다. 자동으로 축소되어 저장됩니다.</div></div>`;
+    <div class="small muted" style="margin-top:6px">PNG(투명 배경)를 권장합니다. 자동으로 축소되어 저장됩니다.</div></div>
+  <div class="card"><h3>🔑 로그인 화면 이미지</h3><div class="row" style="align-items:center;gap:12px">
+    <div style="width:200px;height:90px;border-radius:10px;overflow:hidden;background:#14161b ${st.loginImg?`url('${esc(st.loginImg)}') center/cover`:''};display:flex;align-items:center;justify-content:center;color:#8a94a3;font-size:12px">${st.loginImg?'':'기본 (체커기·스트라이프)'}</div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch"><label class="btn sm dark" style="justify-content:center">🖼️ 이미지 업로드<input type="file" id="lgimg-in" accept="image/*" style="display:none"></label>${st.loginImg?'<button class="btn sm red" style="justify-content:center" data-act="rmLoginImg">기본 화면으로</button>':''}<button class="btn sm" style="justify-content:center" data-act="login">👁 미리보기</button></div></div>
+    <div class="small muted" style="margin-top:6px">로그인 창 위쪽에 깔리는 사진입니다. 트랙·대회 사진 같은 가로 사진을 권장합니다.</div></div>`;
   else if(tab==='link')body=`<div class="cf-tbl">
     <div class="th">대진표 주소</div><div class="td"><input id="cf-url" value="${esc(st.appUrl||appUrl())}" placeholder="https://claude.ai/..."></div>
     <div class="th">밴드</div><div class="td"><input id="cf-band" value="${esc(st.band||BAND_URL)}"></div>
@@ -2112,7 +2132,7 @@ function uploadLogo(file,key){
   key=key||'logo';
   const img=new Image();const url=URL.createObjectURL(file);
   img.onload=()=>{
-    const big=key==='trackImg';const maxW=big?1100:640,maxH=big?900:200;let w=img.width,h=img.height;const sc=Math.min(1,maxW/w,maxH/h);w=Math.round(w*sc);h=Math.round(h*sc);
+    const big=key==='trackImg'||key==='loginImg';const maxW=key==='loginImg'?820:big?1100:640,maxH=key==='loginImg'?420:big?900:200;let w=img.width,h=img.height;const sc=Math.min(1,maxW/w,maxH/h);w=Math.round(w*sc);h=Math.round(h*sc);
     const rest=Object.assign({},S.settings);delete rest[key];const budget=Math.min(180000,235000-JSON.stringify(rest).length);
     if(budget<20000){URL.revokeObjectURL(url);toast('저장 공간이 부족합니다. 다른 이미지를 먼저 삭제해 주세요');return;}
     const enc=(sc2,q)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*sc2));c.height=Math.max(1,Math.round(h*sc2));const g=c.getContext('2d');if(q<1){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);}g.drawImage(img,0,0,c.width,c.height);return q<1?c.toDataURL('image/jpeg',q):c.toDataURL('image/png');};
@@ -3710,11 +3730,21 @@ ACT.userMenu=()=>{const u=S.fbUser||{};openModal(`<div class="row" style="align-
 ACT.userVO=()=>{closeModal();ACT.viewOnly();};ACT.userOut=()=>{closeModal();ACT.logout();};
 /* 진행자 로그인 (Firebase) */
 ACT.login=()=>{
-  openModal(`<h3>진행자 로그인</h3>
-    <div class="fld"><label>이메일</label><input id="lg-email" type="email" autocomplete="username"></div>
-    <div class="fld"><label>비밀번호</label><input id="lg-pw" type="password" autocomplete="current-password"></div>
-    <div class="mact"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="doLogin">로그인</button></div>`);
-  setTimeout(()=>{const i=$('#lg-email');i&&i.focus();},50);
+  const st=S.settings||{};
+  openModal(`<div class="lg-hero${st.loginImg?' img':''}"${st.loginImg?` style="background-image:linear-gradient(180deg,rgba(10,12,16,.15),rgba(10,12,16,.82)),url('${esc(st.loginImg)}')"`:''}>
+      ${st.loginImg?'':'<div class="lg-chk"></div><div class="lg-str"></div>'}
+      <div class="lg-logo">${st.logo?`<img src="${esc(st.logo)}" alt="JJNB">`:DEFAULT_LOGO}</div>
+      <div class="lg-ttl">진주 놀방</div><div class="lg-sub">JJNB MINI 4WD · 진행자 로그인</div>
+      <button class="lg-x" data-act="close" title="닫기">✕</button></div>
+    <div class="lg-body">
+      <label class="lg-in"><span>✉️</span><input id="lg-email" type="email" autocomplete="username" placeholder="이메일"></label>
+      <label class="lg-in"><span>🔒</span><input id="lg-pw" type="password" autocomplete="current-password" placeholder="비밀번호"></label>
+      <button class="btn pri lg-go" data-act="doLogin">🔑 로그인</button>
+      <div class="lg-note">로그인하지 않아도 대진표와 결과는 볼 수 있습니다</div></div>`);
+  const mb=$('#modal .mbox');if(mb)mb.classList.add('lg-box');
+  const pw=$('#lg-pw'),em=$('#lg-email');
+  [em,pw].forEach(i=>i&&i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(i===em&&!pw.value)pw.focus();else ACT.doLogin();}}));
+  setTimeout(()=>{em&&em.focus();},50);
 };
 ACT.doLogin=async()=>{
   const em=$('#lg-email').value.trim(),pw=$('#lg-pw').value;
@@ -3728,6 +3758,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 /* 설정 */
 ACT.saveCfg=()=>{saveSettings(Object.assign({},S.settings,{appUrl:$('#cf-url').value.trim(),band:$('#cf-band').value.trim()||BAND_URL,kakao:$('#cf-kakao').value.trim()||KAKAO_URL,park:$('#cf-park').value.trim()||PARK_URL}));render();toast('저장했습니다');};
 ACT.rmEmpty=()=>{const s=Object.assign({},S.settings);delete s.emptyImg;saveSettings(s);render();};
+ACT.rmLoginImg=()=>{const s=Object.assign({},S.settings);delete s.loginImg;saveSettings(s);render();};
 ACT.rmLogo=()=>{const s=Object.assign({},S.settings);delete s.logo;saveSettings(s);render();};
 
 /* 시작 */
