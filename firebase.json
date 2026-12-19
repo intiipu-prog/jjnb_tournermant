@@ -5,6 +5,7 @@
       "firebase.json",
       ".firebaserc",
       "README.md",
+      "scripts/**",
       "**/.*",
       "**/node_modules/**"
     ],
@@ -12,6 +13,14 @@
       {
         "source": "/index.html",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "/api/**",
+        "headers": [
+          { "key": "Access-Control-Allow-Origin", "value": "*" },
+          { "key": "Cache-Control", "value": "public, max-age=300" },
+          { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+        ]
       }
     ]
   }

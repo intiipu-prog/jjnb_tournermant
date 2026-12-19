@@ -404,6 +404,8 @@ td.tot{font-weight:900;background:#fffaf0}
 .rf-c{display:inline-flex;align-items:center;gap:5px;background:#fff8dc;border:1px solid #f0d27a;border-radius:7px;padding:2px 8px;font-weight:700;color:#3d3315;white-space:nowrap}
 .rf-c b{background:#e0ab00;color:#fff;border-radius:4px;padding:0 5px;font-size:11px}.rf-c i{font-style:normal;color:#9a8b5c;font-weight:500}
 @media(max-width:520px){.rf-strip{font-size:11.5px}.rf-c{padding:1px 6px}}
+/* API 탭 */
+.api-tbl .td{gap:8px;padding:6px 8px 6px 14px}.api-tbl .td a{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1d4ed8;font-family:ui-monospace,Consolas,monospace}.api-tbl .td .btn{padding:4px 8px}
 /* 로그인 창 */
 .mbox.lg-box{max-width:380px!important;padding:0!important;overflow:hidden}
 .lg-hero{position:relative;background:#14161b;padding:30px 22px 20px;text-align:center;color:#fff;overflow:hidden;background-size:cover;background-position:center}
@@ -2102,8 +2104,8 @@ document.addEventListener('input',e=>{const t=e.target;const r=t.closest&&t.clos
 document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('m-color')){const r=t.closest('.vr');if(r)r.style.borderLeftColor=t.value;}});
 function vConfig(){
   const st=S.settings;const tab=S.tab.cfg||'logo';
-  const IC={logo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',color:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.3-1.1-1.6-1.1-2.7 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/>',data:'<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',view:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',sim:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>'};
-  const tabs=[['logo','로고'],['link','링크'],['color','색상'],['data','데이터'],['view','화면'],['sim','시뮬레이션']];
+  const IC={logo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',color:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.3-1.1-1.6-1.1-2.7 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/>',data:'<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',view:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',sim:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',api:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>'};
+  const tabs=[['logo','로고'],['link','링크'],['color','색상'],['data','데이터'],['view','화면'],['api','API'],['sim','시뮬레이션']];
   const bar=`<nav class="cfg-side">${tabs.map(x=>`<button class="${tab===x[0]?'on':''}" data-act="cfgTab" data-v="${x[0]}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[x[0]]||''}</svg><span>${x[1]}</span>${x[0]==='data'&&S._fbkList?`<em>${S._fbkList.length}</em>`:''}</button>`).join('')}</nav>`;
   let body='';
   if(tab==='logo')body=`<div class="card"><h3>배너 로고</h3><div class="row" style="align-items:center;gap:12px"><div style="background:var(--dark);padding:10px;border-radius:10px;max-width:100%">${st.logo?`<img src="${esc(st.logo)}" style="max-height:64px;max-width:160px;display:block">`:DEFAULT_LOGO}</div>
@@ -2123,9 +2125,12 @@ function vConfig(){
   else if(tab==='data')body=`${fbkCardHTML()}
   <div class="card"><h3>저장소</h3><div class="small">${S.mode==='fb'?'✅ Firebase(Firestore)에 저장 · 모든 기기에서 실시간 동기화':S.mode==='db'?'✅ 서버(백엔드 DB)에 저장 · 모든 기기에서 실시간 동기화':'⚠️ 로컬 모드: 이 브라우저에만 저장됩니다'}</div>
     </div>`;
+  else if(tab==='api'){const B='https://jjnb-tournament.web.app/api/';const L=[['🧭','안내',B+'index.json'],['🏁','대회 목록',B+'tournaments.json'],['🏆','대회 상세',B+'tournaments/{대회ID}.json'],['👥','선수 명단',B+'players.json'],['📊','선수 랭킹',B+'ranking.json'],['📅','경기 일정',B+'schedule.json']];
+    body=`<div class="cf-tbl api-tbl">${L.map(x=>`<div class="th">${x[0]} ${x[1]}</div><div class="td"><a href="${x[2].includes('{')?B+'tournaments.json':x[2]}" target="_blank" rel="noopener">${esc(x[2].replace('https://',''))}</a><button class="btn sm" data-act="copyUrl" data-u="${esc(x[2])}" title="복사">📋</button></div>`).join('')}</div>
+    <div class="card" style="margin-top:12px"><h3>ℹ️ 사용 방법</h3><div class="small" style="line-height:1.7">· 누구나 읽을 수 있는 <b>읽기 전용 JSON</b>입니다. 다른 프로그램, 엑셀(웹에서 가져오기), AI(Claude 등)에 주소를 그대로 주면 됩니다.<br>· <b>30분마다</b> 자동 갱신되며, 앱이 GitHub에 업데이트될 때도 함께 갱신됩니다.<br>· 선수 <b>차량번호·메모·부품 재고·백업</b>은 포함하지 않습니다.<br>· 대회 ID는 대회 목록의 <code>id</code> 값입니다.</div></div>`;}
   else if(tab==='sim')body=`<div class="card empty" style="padding:60px 20px">시뮬레이션 — 준비 중입니다.</div>`;
   else body=tplTabHTML();
-  const TT={logo:['로고 (배너 로고 설정)','상단 배너에 표시되는 로고입니다. 투명 배경 PNG를 권장합니다.'],link:['링크 (QR · 외부 주소 설정)','입력한 주소는 상단 QR, 대진표 QR, 주차 정산 버튼에 즉시 반영됩니다.'],color:['색상 (단계별 구분 색상)','예선·패자부활전·본선·결승 라운드의 배경색과 제목색을 정합니다.'],data:['데이터 (저장소 · 백업)','Firebase에 저장된 전체 데이터를 백업하고 복원합니다.'],view:['화면 (템플릿)','단계별 색상과 결승 대진표 모양을 한 번에 바꿉니다.'],sim:['시뮬레이션','대진·진행 시뮬레이션 (준비 중)']}[tab]||['',''];
+  const TT={logo:['로고 (배너 로고 설정)','상단 배너에 표시되는 로고입니다. 투명 배경 PNG를 권장합니다.'],link:['링크 (QR · 외부 주소 설정)','입력한 주소는 상단 QR, 대진표 QR, 주차 정산 버튼에 즉시 반영됩니다.'],color:['색상 (단계별 구분 색상)','예선·패자부활전·본선·결승 라운드의 배경색과 제목색을 정합니다.'],data:['데이터 (저장소 · 백업)','Firebase에 저장된 전체 데이터를 백업하고 복원합니다.'],api:['API (외부 연결)','다른 프로그램·AI가 진주 놀방 대회·선수·일정 데이터를 읽어 갈 수 있는 공개 주소입니다.'],view:['화면 (템플릿)','단계별 색상과 결승 대진표 모양을 한 번에 바꿉니다.'],sim:['시뮬레이션','대진·진행 시뮬레이션 (준비 중)']}[tab]||['',''];
   return `<div class="cfg-hd"><h2>설정 (Setting)</h2></div><div class="cfg-wrap cfg-cpt">${bar}<div class="cfg-main"><div class="cfg-ttl"><h3>${TT[0]}</h3><p>${TT[1]}</p></div>${body}</div></div>`;
 }
 function uploadLogo(file,key){

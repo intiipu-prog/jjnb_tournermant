@@ -14,6 +14,7 @@
 - `firebase.json`, `.firebaserc` — Firebase Hosting 설정 (프로젝트 `jjnb-tournament`)
 - `.github/workflows/firebase-hosting.yml` — `index.html`이 바뀌면 Firebase Hosting에도 자동 배포
   (저장소 Secrets에 `FIREBASE_SERVICE_ACCOUNT`가 있어야 동작, 없으면 건너뜀)
+- `scripts/build-api.mjs` — Firestore 공개 데이터를 읽어 `api/*.json`(공개 읽기 API)을 만드는 스크립트 (배포 때만 생성, 저장소에는 커밋하지 않음)
 - 데이터는 모두 Firebase(Firestore)에 저장되며, 백업은 앱의 [설정 → 데이터 → Firebase 백업]에서 합니다.
 
 ## 운영 주소
@@ -25,3 +26,9 @@
 ## 저장소 동작
 - `*.github.io`, `*.web.app` 에서 열면 Firebase(Firestore)에 저장, claude.ai에서 열면 claude 서버 DB에 저장합니다 (같은 index.html).
 - Firestore 규칙: 읽기 모두 허용, 쓰기는 로그인한 진행자만.
+
+## 공개 API (읽기 전용, 30분마다 갱신)
+- https://jjnb-tournament.web.app/api/index.json — 안내
+- `/api/tournaments.json` 대회 목록 · `/api/tournaments/{id}.json` 대회 상세
+- `/api/players.json` 선수 명단 · `/api/ranking.json` 선수 랭킹 · `/api/schedule.json` 경기 일정
+- 차량번호·메모·부품 재고·백업은 포함하지 않습니다.

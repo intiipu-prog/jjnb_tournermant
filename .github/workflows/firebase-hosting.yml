@@ -1,12 +1,19 @@
-# GitHub의 index.html이 바뀌면 Firebase Hosting(jjnb-tournament.web.app)에도 자동으로 올립니다.
-# 저장소 Secrets에 FIREBASE_SERVICE_ACCOUNT 가 등록되기 전에는 아무것도 하지 않고 넘어갑니다.
+# index.html이 바뀌거나 30분마다, Firestore 데이터를 읽어 공개 API(api/*.json)를 만들고
+# Firebase Hosting(jjnb-tournament.web.app)에 함께 올립니다.
+# api/ 파일은 저장소에 커밋하지 않고 배포할 때만 만듭니다.
 name: Firebase Hosting 배포
 
 on:
   push:
     branches: [main]
-    paths: ["index.html", "firebase.json"]
+    paths: ["index.html", "firebase.json", "scripts/**", ".github/workflows/firebase-hosting.yml"]
+  schedule:
+    - cron: "7,37 * * * *"
   workflow_dispatch:
+
+concurrency:
+  group: hosting
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -25,6 +32,13 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.chk.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.chk.outputs.ok == 'true'
+        with:
+          node-version: 20
+      - name: 공개 API 만들기 (api/*.json)
+        if: steps.chk.outputs.ok == 'true'
+        run: node scripts/build-api.mjs
       - uses: FirebaseExtended/action-hosting-deploy@v0
         if: steps.chk.outputs.ok == 'true'
         with:
