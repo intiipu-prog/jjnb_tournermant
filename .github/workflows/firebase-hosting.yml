@@ -35,7 +35,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.chk.outputs.ok == 'true'
         with:
-          node-version: 20
+          node-version: 22
       - name: 공개 API 만들기 (api/*.json)
         if: steps.chk.outputs.ok == 'true'
         run: node scripts/build-api.mjs
