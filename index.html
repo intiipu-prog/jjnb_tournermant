@@ -1092,6 +1092,48 @@ header.top .banner:has(nav.in-hd) .hstats div{min-width:48px;padding:4px 7px}
 .scal.fit .se-n .sch-chip{order:-1;flex:none}.scal.fit .se-n>span:not(.sch-chip){overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-width:760px){.vm3{flex-wrap:wrap}.vm3 .vm-mini{display:none}.vm3 .vm-big{flex:1 1 100%}}
 .trc .podium{font-size:14px;gap:3px 8px;margin-top:6px}.trc .podium .medal{width:17px;height:17px;font-size:11px}
+/* ===== 모바일 컴팩트 (아이콘) ===== */
+nav.tabs .navs a .nvi,nav.tabs .navs a .ns{display:none}
+nav.tabs a.newbtn .nbp{font-style:normal}
+@media(max-width:640px){
+ .banner{padding:7px 10px 9px!important;gap:8px!important}
+ .banner .logo{height:28px!important}.banner .logo img,.banner .logo svg{max-height:28px!important}
+ .banner h1{font-size:16.5px!important}
+ .hstats{gap:3px!important}.hstats div{padding:2px 5px!important;min-width:36px!important;border-radius:6px!important}.hstats b{font-size:13px!important;line-height:1.15!important}.hstats span{font-size:9px!important}
+ nav.tabs .wrap{display:flex!important;align-items:stretch;gap:4px!important;padding:5px 6px!important}
+ nav.tabs .navs{display:flex!important;flex:1 1 auto;min-width:0;gap:2px!important;background:#e6ebf2;padding:2px;border-radius:9px;overflow:visible}
+ nav.tabs .navs a{flex:1 1 0;min-width:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 1px 3px!important;font-size:10.5px!important;font-weight:600!important;line-height:1.1;background:transparent!important;color:#5b6778!important;box-shadow:none!important;border-radius:7px!important}
+ nav.tabs .navs a .nvi{display:block;width:18px;height:18px}
+ nav.tabs .navs a .nl{display:none}nav.tabs .navs a .ns{display:block}
+ nav.tabs .navs a.on{background:#fff!important;color:#1f3a6e!important;box-shadow:0 1px 2px rgba(20,30,50,.15)!important;font-weight:800!important}
+ nav.tabs a.qrbtn,nav.tabs a.albtn,nav.tabs a.newbtn{flex:0 0 34px;width:34px;height:auto;min-height:40px;padding:0!important;margin:0!important;display:flex!important;align-items:center;justify-content:center;font-size:16px!important;border-radius:8px!important}
+ nav.tabs a.qrbtn span,nav.tabs a.albtn span,nav.tabs a.newbtn .nbt{display:none!important}
+ nav.tabs a.newbtn .nbp{font-size:22px;font-weight:500;line-height:1}
+ nav.tabs a.albtn.on{position:relative}
+ .dh-main{padding:12px 14px!important}
+ .dh-l{font-size:12.5px!important;line-height:1.35}
+ .dh-big{font-size:30px!important}.dh-big small{font-size:14px!important}
+ .dh-row .dh-cap{font-size:11.5px!important;margin-bottom:4px!important}
+ .dh-meter{height:7px!important;margin-top:6px!important}
+ .dh-main .dh-act{margin-top:10px!important}.dh-main .dh-act .btn{padding:5px 12px;font-size:12.5px}
+ .dh-side{grid-template-columns:auto 1fr auto 1fr!important;gap:4px 10px!important;padding:9px 14px!important;font-size:12.5px!important}
+ .dcnts{flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto;scrollbar-width:none;margin-bottom:10px!important}.dcnts::-webkit-scrollbar{display:none}
+ .dcnt{flex:1 0 auto;gap:5px!important;padding:5px 7px!important;font-size:12px!important;justify-content:center}.dcnt .dpill{font-size:10.5px!important;padding:1px 6px!important}.dcnt b{font-size:13.5px}
+ .sect h2{font-size:15px}
+ .cfg-hd{padding-bottom:6px!important;margin-bottom:8px!important}.cfg-hd h2{font-size:17px!important}
+ .cfg-wrap{gap:8px!important}
+ .cfg-side:not(.cfg-top),.cfg-cpt .cfg-side{flex-direction:row!important;overflow-x:auto;scrollbar-width:none;padding:3px!important;gap:2px!important;border-radius:10px!important;background:#e6ebf2!important;border:0!important}
+ .cfg-side::-webkit-scrollbar{display:none}
+ .cfg-side a,.cfg-side button,.cfg-side.cfg-top button,.cfg-cpt .cfg-side button{flex:1 0 auto;min-width:52px;flex-direction:column!important;align-items:center;justify-content:center;gap:2px!important;padding:5px 4px!important;font-size:10.5px!important;font-weight:600!important;line-height:1.15;border-radius:8px!important;background:transparent;color:#5b6778}
+ .cfg-side a svg,.cfg-side button svg:not(.grip){width:18px!important;height:18px!important}
+ .cfg-side a.on,.cfg-side button.on,.cfg-side.cfg-top button.on,.cfg-cpt .cfg-side button.on{background:#fff!important;color:#1f3a6e!important;box-shadow:0 1px 2px rgba(20,30,50,.15)}
+ .cfg-side a.on svg,.cfg-side button.on svg,.cfg-cpt .cfg-side button.on svg:not(.grip){color:#1f3a6e!important}
+ .cfg-side button em,.cfg-side .grip,.cfg-dh,.cfg-sub{display:none!important}
+ .cfg-main,.cfg-cpt .cfg-main{padding:12px!important;border-radius:10px!important}
+ .cfg-main>.card{padding:12px!important}
+ .cfg-ttl{margin-bottom:12px!important}.cfg-ttl h3{font-size:15px!important}.cfg-ttl p{font-size:11.5px!important}
+}
+@media(max-width:360px){nav.tabs a.qrbtn,nav.tabs a.albtn,nav.tabs a.newbtn{flex-basis:30px;width:30px}.hstats span{display:none}}
 </style>
 </head>
 <body>
@@ -1432,7 +1474,9 @@ function renderShell(){
   const alBtn=`<a href="#" class="qrbtn albtn ${wl.length?'on':''}" data-act="watch" title="선수 차례 알림">🔔<span>${wl.length?`알림 ${wl.length}명`:'알림 신청'}</span></a>`;
   const qrBtn=watchUrl()?`<a href="#" class="qrbtn" data-act="qrWatch" title="대진표 QR (관람모드)"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm11-2h2v2h-2v-2zm-3 0h2v2h-2v-2zm3 3h2v2h-2v-2zm3-3h2v2h-2v-2zm0 3h2v5h-5v-2h3v-3zm-6 2h2v3h-2v-3z"/></svg><span>QR</span></a>`:'';
   const usrBtn=S.mode!=='fb'?'':S.fbUser?`<a href="#" class="qrbtn usrbtn on" data-act="userMenu" title="진행자 로그인: ${esc(S.fbUser.email||'')}">👤<span>${S.viewOnly?'관람':'진행자'}</span></a>`:`<a href="#" class="qrbtn usrbtn" data-act="login" title="진행자 로그인">🔑<span>로그인</span></a>`;
-  $('#nav').innerHTML=`<div class="navs">${NAV.filter(n=>canEdit()||n[0]!=='config').map(n=>`<a href="#${n[0]==='info'?infoLast():n[0]}" class="${base===n[0]?'on':''}">${n[1]}</a>`).join('')}</div>`+alBtn+qrBtn+`<a href="#" class="qrbtn pkbtn" data-act="park" title="주차 정산">🅿️<span>주차정산</span></a>`+usrBtn+(canEdit()?`<a href="#new" class="newbtn ${base==='new'?'on':''}">+ <span class="lg2">대회 </span>개최</a>`:'');
+  const NVI={dash:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',sched:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/>',info:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',config:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+  const NVS={sched:'일정'};
+  $('#nav').innerHTML=`<div class="navs">${NAV.filter(n=>canEdit()||n[0]!=='config').map(n=>`<a href="#${n[0]==='info'?infoLast():n[0]}" class="${base===n[0]?'on':''}"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NVI[n[0]]}</svg><span class="nl">${n[1]}</span><span class="ns">${NVS[n[0]]||n[1]}</span></a>`).join('')}</div>`+alBtn+qrBtn+`<a href="#" class="qrbtn pkbtn" data-act="park" title="주차 정산">🅿️<span>주차정산</span></a>`+usrBtn+(canEdit()?`<a href="#new" class="newbtn ${base==='new'?'on':''}" title="대회 개최"><i class="nbp">+</i><span class="nbt"> <span class="lg2">대회 </span>개최</span></a>`:'');
   let mb='';
   if(S.mode==='fb'){
     /* 로그인 상태는 상단 👤/🔑 버튼으로 대체 */
