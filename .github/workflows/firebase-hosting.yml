@@ -1,4 +1,4 @@
-# index.html이 바뀌거나 30분마다, Firestore 데이터를 읽어 공개 API(api/*.json)를 만들고
+# index.html이 바뀌거나 정해진 시간마다(30분 간격 예약이지만 GitHub 사정상 실제로는 3~6시간 간격), Firestore 데이터를 읽어 공개 API(api/*.json)를 만들고
 # Firebase Hosting(jjnb-tournament.web.app)에 함께 올립니다.
 # api/ 파일은 저장소에 커밋하지 않고 배포할 때만 만듭니다.
 name: Firebase Hosting 배포
@@ -6,7 +6,7 @@ name: Firebase Hosting 배포
 on:
   push:
     branches: [main]
-    paths: ["index.html", "firebase.json", "scripts/**", ".github/workflows/firebase-hosting.yml"]
+    paths: ["index.html", "*.png", "firebase.json", "scripts/**", ".github/workflows/firebase-hosting.yml"]
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
@@ -46,3 +46,13 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: jjnb-tournament
           channelId: live
+      - name: 배포 확인
+        if: steps.chk.outputs.ok == 'true'
+        run: |
+          B=https://jjnb-tournament.web.app
+          sleep 5
+          curl -fsS "$B/?t=$GITHUB_RUN_ID" -o /tmp/live.html
+          cmp /tmp/live.html index.html && echo "live = repo"
+          for f in api/index.json api/tournaments.json api/players.json og.png icon-192.png; do
+            curl -fsS -o /dev/null -w "$f %{http_code} %{content_type}\n" "$B/$f"
+          done

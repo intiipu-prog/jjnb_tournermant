@@ -56,7 +56,7 @@ await W('index.json', {
     ranking: '/api/ranking.json — 선수별 출전·우승·입상 횟수',
     schedule: '/api/schedule.json — 경기 일정'
   },
-  note: '30분마다 갱신되는 읽기 전용 정적 JSON입니다. 차량번호·메모 등은 포함하지 않습니다.'
+  note: '하루 여러 번(보통 3~6시간 간격) 갱신되는 읽기 전용 정적 JSON입니다. 차량번호·메모 등은 포함하지 않습니다.'
 });
 await W('tournaments.json', { updatedAt: now, items: tours.map(summary) });
 await W('players.json', { updatedAt: now, items: players });
@@ -68,3 +68,15 @@ for (const t of tours) {
   await W(`tournaments/${t.id}.json`, { ...summary(t), opt: t.opt, people, active: t.active, removed: t.removed, rounds: t.rounds, finals: t.finals, result: t.result, updatedAt: updatedAt ? new Date(updatedAt).toISOString() : null });
 }
 console.log(`api: players ${players.length}, tournaments ${tours.length}, events ${events.length}`);
+
+// 공개 범위 점검: 로그인 없이 읽히면 안 되는 자료가 열려 있는지 상태 코드만 확인 (내용은 출력하지 않음)
+for (const c of ['backups', 'parts', 'ptx']) {
+  const r = await fetch(`${BASE}/${c}?pageSize=1&mask.fieldPaths=kind`);
+  const n = r.ok ? ((await r.json()).documents || []).length : 0;
+  console.log(`access ${c}: ${r.status} ${r.ok ? (n ? 'OPEN' : 'open-empty') : 'closed'}`);
+  if (r.ok && c === 'backups') console.log('::warning::backups 컬렉션을 로그인 없이 읽을 수 있습니다. Firestore 규칙을 확인하세요.');
+}
+console.log(`car numbers in public players doc: ${(docJson(await get('app/players')) || []).filter(p => p.car).length}`);
+const st = docJson(await get('app/settings')) || {};
+console.log(`settings.appUrl host: ${(() => { try { return new URL(st.appUrl).host; } catch { return '(none)'; } })()}, settings bytes ${JSON.stringify(st).length}`);
+console.log('active: ' + tours.filter(t => t.status === 'active').map(t => t.date + ' ' + t.name).join(' | '));

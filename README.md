@@ -27,7 +27,7 @@
 - `*.github.io`, `*.web.app` 에서 열면 Firebase(Firestore)에 저장, claude.ai에서 열면 claude 서버 DB에 저장합니다 (같은 index.html).
 - Firestore 규칙: 읽기 모두 허용, 쓰기는 로그인한 진행자만.
 
-## 공개 API (읽기 전용, 30분마다 갱신)
+## 공개 API (읽기 전용, 하루 여러 번 갱신)
 - https://jjnb-tournament.web.app/api/index.json — 안내
 - `/api/tournaments.json` 대회 목록 · `/api/tournaments/{id}.json` 대회 상세
 - `/api/players.json` 선수 명단 · `/api/ranking.json` 선수 랭킹 · `/api/schedule.json` 경기 일정

@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>진주 놀방</title>
+<!--site-meta-->
+<meta name="description" content="진주 놀방 JJNB 미니카 대회 일정 · 실시간 대진표 · 결과 · 명예의 전당">
+<meta name="theme-color" content="#14161b">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="진주 놀방">
+<meta property="og:title" content="진주 놀방 · 미니카 대회">
+<meta property="og:description" content="대회 일정, 실시간 대진표, 결과와 명예의 전당">
+<meta property="og:url" content="https://jjnb-tournament.web.app/">
+<meta property="og:image" content="https://jjnb-tournament.web.app/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!--/site-meta-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onload="window.drawQRs&&drawQRs(document.body)"></script>
@@ -1133,6 +1147,8 @@ nav.tabs a.newbtn .nbp{font-style:normal}
  .cfg-main>.card{padding:12px!important}
  .cfg-ttl{margin-bottom:12px!important}.cfg-ttl h3{font-size:15px!important}.cfg-ttl p{font-size:11.5px!important}
 }
+.btn.big{justify-content:center;text-align:center}
+@media(max-width:640px){.dtrow{flex-wrap:wrap}.dtrow>.fld{flex:1 1 100%!important}}
 @media(max-width:360px){nav.tabs a.qrbtn,nav.tabs a.albtn,nav.tabs a.newbtn{flex-basis:30px;width:30px}.hstats span{display:none}}
 </style>
 </head>
@@ -1194,19 +1210,31 @@ function canEdit(){return S.canWrite && !S.viewOnly;}
 function getCap(name){try{if(typeof claude!=='undefined'&&claude&&claude.use)return claude.use(name);}catch(e){}return Promise.resolve(null);}
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]')){res();return;}const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 async function needXLSX(){if(window.XLSX)return window.XLSX;await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');return window.XLSX;}
-function appUrl(){const u=(S.settings.appUrl||(S.mode==='fb'?location.origin+location.pathname:DEFAULT_APP_URL)||'').trim();return u.indexOf('%%')>=0?'':u.split('#')[0];}
+function appUrl(){const cu=S.settings.appUrl||'';const u=((S.mode==='fb'&&/claude\.(ai|site)/i.test(cu)?'':cu)||(S.mode==='fb'?location.origin+location.pathname:DEFAULT_APP_URL)||'').trim();return u.indexOf('%%')>=0?'':u.split('#')[0];}
 function tourUrl(id,host){const b=appUrl();return b?b+(host?'#t-':'#v-')+id:'';}
 function watchUrl(){const b=appUrl();return b?b+'#watch':'';}
 
+try{localStorage.removeItem('jjnb:gh');}catch(e){}/* 더 이상 쓰지 않는 GitHub 토큰을 기기에서 지운다 */
 /* ================= 저장소 (백엔드 DB / 로컬 대체) ================= */
 let DB=null;
-const pend={}, infl={};
+const pend={}, infl={}, inflJob={};
+/* 아직 서버에 확정되지 않은 내 입력 — 다른 기기의 갱신이 와도 화면에서 사라지지 않게 덧씌운다 */
+function myJob(path){return pend[path]||inflJob[path]||null;}
+function myJson(path,json){const j=myJob(path);return j?(j.del?null:j.data.json):json;}
+function unsaved(){return Object.keys(pend).length+Object.keys(inflJob).length;}
+async function resync(path){/* 저장이 거부되면 화면을 서버 값으로 되돌린다 */
+  try{if(!DB)return;const d=await DB.doc(path).get();const j=d&&d.exists?(d.data()||{}).json:null;if(myJob(path))return;
+    if(path==='app/players'){if(j)S.players=parseJ(j,S.players);}else if(path==='app/settings'){if(j)S.settings=parseJ(j,S.settings);}else if(path==='app/schedule')S.sched=parseJ(j,null);
+    else if(path.indexOf('tournaments/')===0){const id=path.slice(12);const t=parseJ(j,null);if(t)S.tours[id]=t;else delete S.tours[id];}
+    renderShell();render();}catch(e){}}
+window.addEventListener('beforeunload',e=>{if(DB&&unsaved()){e.preventDefault();e.returnValue='';}});
+function notReady(k){if(DB&&!S.loaded[k]){toast('데이터를 아직 불러오는 중입니다. 잠시 후 다시 저장하세요');return true;}return false;}
 function queueWrite(path,data){pend[path]={data};if(!infl[path])flush(path);}
 function queueDelete(path){pend[path]={del:true};if(!infl[path])flush(path);}
 async function flush(path){
   infl[path]=true;
   while(pend[path]){
-    const job=pend[path];delete pend[path];
+    const job=pend[path];delete pend[path];inflJob[path]=job;let bad=false;
     try{
       if(DB){
         const ref=DB.doc(path);
@@ -1215,7 +1243,9 @@ async function flush(path){
         const k='jjnb:'+path;
         try{ if(job.del) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(job.data)); }catch(e){}
       }
-    }catch(e){ writeError(e); }
+    }catch(e){ bad=true;writeError(e); }
+    delete inflJob[path];
+    if(bad&&!pend[path])resync(path);
   }
   infl[path]=false;
 }
@@ -1227,21 +1257,26 @@ function writeError(e){
   else if(code==='unavailable'){toast('서버 연결이 불안정합니다. 잠시 후 다시 시도하세요.');}
   else toast('저장 실패: '+((e&&e.message)||code||'알 수 없는 오류'));
 }
-function savePlayers(list){S.players=list;render(true);queueWrite('app/players',{json:JSON.stringify(list),updatedAt:Date.now()});ghSchedule();}
-function saveSched(o){S.sched=o;render(true);queueWrite('app/schedule',{json:JSON.stringify(o),updatedAt:Date.now()});}
-function saveSettings(s){S.settings=s;renderShell();render(true);queueWrite('app/settings',{json:JSON.stringify(s),updatedAt:Date.now()});}
+function savePlayers(list){if(notReady('players'))return;S.players=list;render(true);queueWrite('app/players',{json:JSON.stringify(list),updatedAt:Date.now()});ghSchedule();}
+function saveSched(o){if(notReady('sched'))return;S.sched=o;render(true);queueWrite('app/schedule',{json:JSON.stringify(o),updatedAt:Date.now()});}
+function saveSettings(s){if(notReady('settings'))return;S.settings=s;renderShell();render(true);queueWrite('app/settings',{json:JSON.stringify(s),updatedAt:Date.now()});}
 function saveTour(t){t.updatedAt=Date.now();S.tours[t.id]=t;render(true);queueWrite('tournaments/'+t.id,{json:JSON.stringify(t),updatedAt:t.updatedAt});ghSchedule();}
 function delTour(id){delete S.tours[id];render(true);queueDelete('tournaments/'+id);ghSchedule();}
 
+/* 로그인했더라도 데이터가 모두 도착하기 전에는 편집을 열지 않는다 (빈 목록으로 덮어쓰기 방지) */
+function updWrite(){if(S.mode!=='fb')return;const L=S.loaded,w=!!(S.fbUser&&L.players&&L.settings&&L.tours&&L.sched);if(w!==S.canWrite){S.canWrite=w;renderShell();render();}}
 function subscribeAll(){
     const slow=setTimeout(()=>{if(!S.loaded.tours){toast('서버 응답이 늦습니다. 연결을 확인 중…');}},10000);
-    DB.doc('app/players').onSnapshot(s=>{S.players=s.exists?parseJ(s.data().json,[]):[];S.loaded.players=true;render(true);},onSnapErr);
-    DB.doc('app/schedule').onSnapshot(s=>{S.sched=s.exists?parseJ(s.data().json,null):null;render(true);},()=>{});
-    DB.doc('app/settings').onSnapshot(s=>{S.settings=s.exists?parseJ(s.data().json,{}):{};S.loaded.settings=true;renderShell();render(true);},onSnapErr);
+    /* 오프라인일 때 오는 '빈 캐시'를 실제 빈 데이터로 착각하지 않는다 */
+    const cold=x=>x.metadata&&x.metadata.fromCache&&(x.docs?x.empty:!x.exists);
+    DB.doc('app/players').onSnapshot(s=>{if(cold(s))return;S.players=parseJ(myJson('app/players',s.exists?s.data().json:null),null)||[];S.loaded.players=true;updWrite();render(true);},onSnapErr);
+    DB.doc('app/schedule').onSnapshot(s=>{if(cold(s))return;S.sched=parseJ(myJson('app/schedule',s.exists?s.data().json:null),null);S.loaded.sched=true;updWrite();render(true);},onSnapErr);
+    DB.doc('app/settings').onSnapshot(s=>{if(cold(s))return;S.settings=parseJ(myJson('app/settings',s.exists?s.data().json:null),null)||{};S.loaded.settings=true;updWrite();renderShell();render(true);},onSnapErr);
     DB.collection('tournaments').onSnapshot(qs=>{
-      clearTimeout(slow);
-      const m={};qs.docs.forEach(d=>{const t=parseJ((d.data()||{}).json,null);if(t&&t.id)m[d.id]=t;});
-      S.tours=m;S.loaded.tours=true;render(true);try{fbkAuto();}catch(e){}
+      if(cold(qs))return;clearTimeout(slow);
+      const m={};qs.docs.forEach(d=>{const t=parseJ(myJson('tournaments/'+d.id,(d.data()||{}).json),null);if(t&&t.id)m[d.id]=t;});
+      [pend,inflJob].forEach(q=>Object.keys(q).forEach(k=>{if(k.indexOf('tournaments/')===0&&!q[k].del&&!m[k.slice(12)]){const t=parseJ(myJson(k),null);if(t&&t.id)m[t.id]=t;}}));
+      S.tours=m;S.loaded.tours=true;updWrite();render(true);try{fbkAuto();}catch(e){}
     },onSnapErr);
 }
 async function initFirebase(){
@@ -1253,13 +1288,13 @@ async function initFirebase(){
   const fs=firebase.firestore();
   DB={doc:p=>fs.doc(p),collection:p=>fs.collection(p)};
   S.mode='fb';S.canWrite=false;
-  firebase.auth().onAuthStateChanged(u=>{S.fbUser=u||null;S.canWrite=!!u;renderShell();render(true);});
+  firebase.auth().onAuthStateChanged(u=>{S.fbUser=u||null;updWrite();renderShell();render(true);});
   subscribeAll();
 }
 async function initStore(){
   if(useFirebase()){
     try{await initFirebase();renderShell();render();return;}
-    catch(e){console.error(e);toast('Firebase 연결 실패: '+(e&&e.message||e)+' · 로컬 모드로 실행합니다');}
+    catch(e){console.error(e);S.mode='err';S.canWrite=false;$('#app').innerHTML='<div class="card empty" style="padding:50px 20px"><div style="font-size:34px">📡</div><b>서버에 연결하지 못했습니다</b><div class="small muted" style="margin:6px 0 14px">인터넷 연결을 확인한 뒤 다시 시도해 주세요.</div><button class="btn pri" data-act="reload">↻ 다시 시도</button></div>';renderShell();return;}
   }
   let db=null;
   try{ db=await getCap('db'); }catch(e){ db=null; }
@@ -1479,9 +1514,12 @@ function renderShell(){
   $('#nav').innerHTML=`<div class="navs">${NAV.filter(n=>canEdit()||n[0]!=='config').map(n=>`<a href="#${n[0]==='info'?infoLast():n[0]}" class="${base===n[0]?'on':''}"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NVI[n[0]]}</svg><span class="nl">${n[1]}</span><span class="ns">${NVS[n[0]]||n[1]}</span></a>`).join('')}</div>`+alBtn+qrBtn+`<a href="#" class="qrbtn pkbtn" data-act="park" title="주차 정산">🅿️<span>주차정산</span></a>`+usrBtn+(canEdit()?`<a href="#new" class="newbtn ${base==='new'?'on':''}" title="대회 개최"><i class="nbp">+</i><span class="nbt"> <span class="lg2">대회 </span>개최</span></a>`:'');
   let mb='';
   if(S.mode==='fb'){
-    /* 로그인 상태는 상단 👤/🔑 버튼으로 대체 */
+    if(navigator.onLine===false)mb='<div class="modebar">📡 인터넷 연결 끊김 · 지금 입력한 내용은 연결되면 저장됩니다. 창을 닫지 마세요.</div>';
+    else if(S.fbUser&&!S.canWrite)mb='<div class="modebar ro">데이터를 불러오는 중… 완료되면 편집할 수 있습니다</div>';
   }
+  else if(S.mode==='err')mb='';
   else if(S.mode==='local')mb='<div class="modebar">로컬 모드: 이 기기 브라우저에만 저장됩니다 (게시된 페이지에서 열면 서버에 저장됩니다)</div>';
+  else if(S.mode==='db')mb='<div class="modebar">🧪 미리보기 화면입니다. 여기 입력한 내용은 공식 사이트와 따로 저장됩니다 · <a href="https://jjnb-tournament.web.app" target="_blank" rel="noopener">공식 사이트 열기 ↗</a></div>';
   else if(!S.canWrite)mb='<div class="modebar ro">보기 전용 · 실시간으로 대진 현황이 업데이트됩니다</div>';
   else if(S.viewOnly)mb='<div class="modebar ro">관람 모드 (진행 버튼 숨김) · <a href="#" data-act="viewOnly">진행자 모드로 전환</a></div>';
   if(wl.length){const nm=wl.map(id=>{const p=S.players.find(x=>x.id===id);return p?esc(nameTxt(p)):'';}).filter(Boolean).join(', ');
@@ -1534,12 +1572,13 @@ function fitCal(){const el=document.querySelector('.scal');if(!el)return;el.clas
   const wk=Math.round((el.querySelectorAll('.sc').length)/7);if(!wk)return;
   const top=el.getBoundingClientRect().top+window.scrollY;const h=Math.max(380,window.innerHeight-top-(el.closest('.cfg-main')?36:14));
   el.classList.add('fit');el.style.height=h+'px';el.style.gridTemplateRows='auto repeat('+wk+',minmax(0,1fr))';}
+['online','offline'].forEach(v=>window.addEventListener(v,()=>{if(S.mode==='fb')renderShell();}));
 window.addEventListener('resize',()=>requestAnimationFrame(()=>{fitBracket();drawBracketLinks();fitCal();}));
 function render(fromData){
   applyColors();
   const r=route();
   if(fromData&&(r==='new'||r==='config'))return;
-  if(S.mode==='init')return;
+  if(S.mode==='init'||S.mode==='err')return;
   const app=$('#app');
   let html='';
   try{
@@ -1551,7 +1590,7 @@ function render(fromData){
     else if(r==='sched')html=vSched();
     else if(r==='track')html=vTrack();
     else if(r==='parts')html=vParts();
-    else if(r==='config')html=vConfig();
+    else if(r==='config')html=canEdit()?vConfig():vDash();
     else if(r.indexOf('t-')===0)html=vTour(r.slice(2));
     else html=vDash();
     if(isInfo(r)){S.tab.info=r;html=infoWrap(r,html);}
@@ -1630,6 +1669,7 @@ function tProgress(t){
 function progHTML(t,cls){const g=tProgress(t);if(!g)return '';
   return `<div class="tprog ${cls||''}"><div class="tp-top" title="결승라운드까지 예상 ${g.total}경기 중 ${g.done}경기 완료"><span class="tp-l">진행률</span><b>${g.pct}%</b><span class="tp-n">${g.done}/${g.total}경기<span class="tp-x"> (결승 포함 예상)</span></span></div><div class="tp-bar"><i style="width:${g.pct}%"></i></div></div>`;}
 function progressText(t){
+  if(t.status==='done')return '대회 종료';if(t.status==='cancelled')return '취소된 대회';
   if(t.status==='cancelled')return '취소된 대회';
   if(t.status==='planned')return '예정 대회';
   if(t.type==='record')return '기록';
@@ -1888,7 +1928,7 @@ function vRound(t,ri,ed){
     if(m.done){
       const fl=roundFinalists(t,r);
       h+=`<div class="flow"><div class="msg">🏆 ${r.no}라운드 결승라운드 진출: <div class="fin-list" style="margin-top:6px">${fl.length?fl.map(p=>`<span class="chip gold">${tn(t,p)}</span>`).join(''):'<span class="muted">진출자 없음</span>'}</div></div>
-        ${e?(t.rounds.length<t.opt.rounds?`<button class="btn pri" data-act="nextRound" data-t="${t.id}">${t.rounds.length+1}라운드 시작</button><button class="btn" data-act="toFinals" data-t="${t.id}">결승라운드로 이동</button>`:`<button class="btn pri" data-act="toFinals" data-t="${t.id}">결승라운드 구성</button>`):''}</div>`;
+        ${e?(t.rounds.length<t.opt.rounds&&nextPool(t).length?`<button class="btn pri" data-act="nextRound" data-t="${t.id}">${t.rounds.length+1}라운드 시작</button><button class="btn" data-act="toFinals" data-t="${t.id}">결승라운드로 이동</button>`:`<button class="btn pri" data-act="toFinals" data-t="${t.id}">결승라운드 구성</button>`):''}</div>`;
     }
   }
   return h;
@@ -2231,7 +2271,7 @@ function vConfig(){
   else if(tab==='api'){const B='https://jjnb-tournament.web.app/api/';const L=[['🧭','안내',B+'index.json'],['🏁','대회 목록',B+'tournaments.json'],['🏆','대회 상세',B+'tournaments/{대회ID}.json'],['👥','선수 명단',B+'players.json'],['📊','선수 랭킹',B+'ranking.json'],['📅','경기 일정',B+'schedule.json']];
     body=`${cfSec('api-url','📡','API 주소',L.length)}<div class="cf-tbl api-tbl">${L.map(x=>`<div class="th">${x[0]} ${x[1]}</div><div class="td"><a href="${x[2].includes('{')?B+'tournaments.json':x[2]}" target="_blank" rel="noopener">${esc(x[2].replace('https://',''))}</a><button class="btn sm" data-act="copyUrl" data-u="${esc(x[2])}" title="복사">📋</button></div>`).join('')}</div></div>
     ${cfSec('api-how','ℹ️','사용 방법')}<div class="cf-tbl"><div class="th">형식</div><div class="td"><span class="cf-val">누구나 읽을 수 있는 <b>읽기 전용 JSON</b> · 프로그램, 엑셀(웹에서 가져오기), AI에 주소를 그대로 사용</span></div>
-      <div class="th">갱신</div><div class="td"><span class="cf-val"><b>30분마다</b> 자동 · 앱이 GitHub에 업데이트될 때도 함께</span></div>
+      <div class="th">갱신</div><div class="td"><span class="cf-val"><b>하루 여러 번</b> 자동 (보통 3~6시간 간격) · 앱이 GitHub에 업데이트될 때도 함께</span></div>
       <div class="th">제외</div><div class="td"><span class="cf-val">차량번호 · 메모 · 부품 재고 · 백업</span></div>
       <div class="th">대회 ID</div><div class="td"><span class="cf-val">대회 목록의 <code>id</code> 값</span></div></div></div>`;}
   else if(tab==='sim')body=`<div class="card empty" style="padding:60px 20px">시뮬레이션 — 준비 중입니다.</div>`;
@@ -2301,7 +2341,7 @@ document.addEventListener('click',e=>{
 });
 ACT.__yes=()=>{const r=S._ask;S._ask=null;closeModal();r&&r(true);};
 ACT.__no=()=>{closeModal();};
-ACT.close=()=>closeModal();
+ACT.close=()=>closeModal();ACT.reload=()=>location.reload();
 ACT.tourMenu=()=>{openModal(`<h3>대회 관리</h3><div class="tmenu">${S._tbtns||''}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-act="close">닫기</button></div>`);};
 ACT.nav=d=>go(d.h);
 ACT.viewOnly=()=>{S.viewOnly=!S.viewOnly;renderShell();render();};
@@ -3871,7 +3911,6 @@ ACT.doLogin=async()=>{
   catch(e){toast(e&&/wrong-password|invalid-credential|user-not-found|invalid-login/.test(e.code||'')?'이메일 또는 비밀번호가 맞지 않습니다':'로그인 실패: '+((e&&e.code)||e));}
 };
 ACT.logout=async()=>{try{await firebase.auth().signOut();toast('로그아웃했습니다');}catch(e){}};
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='lg-pw')ACT.doLogin();});
 
 /* 설정 */
 ACT.saveCfg=()=>{saveSettings(Object.assign({},S.settings,{appUrl:$('#cf-url').value.trim(),band:$('#cf-band').value.trim()||BAND_URL,kakao:$('#cf-kakao').value.trim()||KAKAO_URL,park:$('#cf-park').value.trim()||PARK_URL}));render();toast('저장했습니다');};
