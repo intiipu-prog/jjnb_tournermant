@@ -2290,7 +2290,7 @@ function uploadLogo(file,key){
   const img=new Image();const url=URL.createObjectURL(file);
   img.onload=()=>{
     const big=key==='trackImg'||key==='loginImg';const maxW=key==='loginImg'?820:big?1100:640,maxH=key==='loginImg'?420:big?900:200;let w=img.width,h=img.height;const sc=Math.min(1,maxW/w,maxH/h);w=Math.round(w*sc);h=Math.round(h*sc);
-    const rest=Object.assign({},S.settings);delete rest[key];const budget=Math.min(180000,235000-JSON.stringify(rest).length);
+    const rest=Object.assign({},S.settings);delete rest[key];const budget=Math.min(180000,(S.mode==='fb'?700000:235000)-JSON.stringify(rest).length);
     if(budget<20000){URL.revokeObjectURL(url);toast('저장 공간이 부족합니다. 다른 이미지를 먼저 삭제해 주세요');return;}
     const enc=(sc2,q)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*sc2));c.height=Math.max(1,Math.round(h*sc2));const g=c.getContext('2d');if(q<1){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);}g.drawImage(img,0,0,c.width,c.height);return q<1?c.toDataURL('image/jpeg',q):c.toDataURL('image/png');};
     let d=big?enc(1,0.82):enc(1,1);const tries=[[1,0.85],[1,0.7],[1,0.55],[0.8,0.6],[0.65,0.6],[0.5,0.6],[0.4,0.55],[0.3,0.5]];
