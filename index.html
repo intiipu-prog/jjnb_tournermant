@@ -1106,6 +1106,13 @@ header.top .banner:has(nav.in-hd) .hstats div{min-width:48px;padding:4px 7px}
 .scal.fit .se-n .sch-chip{order:-1;flex:none}.scal.fit .se-n>span:not(.sch-chip){overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-width:760px){.vm3{flex-wrap:wrap}.vm3 .vm-mini{display:none}.vm3 .vm-big{flex:1 1 100%}}
 .trc .podium{font-size:14px;gap:3px 8px;margin-top:6px}.trc .podium .medal{width:17px;height:17px;font-size:11px}
+/* 메뉴 5개일 때 헤더 겹침 방지 */
+nav.tabs.in-hd{margin-left:6px}nav.tabs.in-hd .wrap{gap:4px}
+nav.tabs.in-hd .navs a{padding:6px 9px;font-size:14px}
+nav.tabs.in-hd a.newbtn .lg2{display:none}nav.tabs.in-hd a.newbtn{padding-left:11px;padding-right:11px;margin-left:0}
+header.top .banner:has(nav.in-hd) .hstats{gap:4px}header.top .banner:has(nav.in-hd) .hstats div{min-width:42px;padding:4px 5px}
+@media(min-width:900px) and (max-width:999px){header.top .banner:has(nav.in-hd) .hcomm{display:none}}
+@media(min-width:641px) and (max-width:899px){nav.tabs a.qrbtn span{display:none}}
 /* ===== 모바일 컴팩트 (아이콘) ===== */
 nav.tabs .navs a .nvi,nav.tabs .navs a .ns{display:none}
 nav.tabs a.newbtn .nbp{font-style:normal}
@@ -1490,7 +1497,8 @@ function statusBadge(t){return t.status==='planned'?'<span class="badge plan">�
 const DEFAULT_LOGO=`<svg viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" height="64"><rect width="220" height="64" rx="10" fill="#e10600"/><g fill="#fff"><rect x="8" y="8" width="8" height="8"/><rect x="24" y="8" width="8" height="8"/><rect x="16" y="16" width="8" height="8"/><rect x="8" y="24" width="8" height="8"/><rect x="24" y="24" width="8" height="8"/><rect x="16" y="32" width="8" height="8"/><rect x="8" y="40" width="8" height="8"/><rect x="24" y="40" width="8" height="8"/><rect x="16" y="48" width="8" height="8"/></g><text x="44" y="38" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#fff" font-style="italic">JJNB</text><text x="45" y="54" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="#ffc400" letter-spacing="1.5">MINI 4WD</text><path d="M150 44h56l-6-10h-14l-8-8h-16l-12 8z" fill="#fff"/><circle cx="162" cy="46" r="6" fill="#14161b" stroke="#fff" stroke-width="2"/><circle cx="194" cy="46" r="6" fill="#14161b" stroke="#fff" stroke-width="2"/></svg>`;
 
 /* ================= 셸 렌더 ================= */
-const NAV=[['dash','종합'],['sched','일정&amp;경기'],['info','정보'],['config','설정']];
+const NAV=[['dash','종합'],['sched','일정&amp;경기'],['info','정보'],['simul','SIMULATION'],['config','설정']];
+const SIM_URL='https://mini4wd-assembley.web.app/';
 const INFO=[['track','트랙정보'],['tours','대회 결과'],['parts','부품'],['players','선수 명단'],['hof','명예의 전당']];
 function infoSubs(){return INFO.filter(n=>canEdit()||n[0]!=='parts');}
 function isInfo(r){return INFO.some(n=>n[0]===r);}
@@ -1509,9 +1517,9 @@ function renderShell(){
   const alBtn=`<a href="#" class="qrbtn albtn ${wl.length?'on':''}" data-act="watch" title="선수 차례 알림">🔔<span>${wl.length?`알림 ${wl.length}명`:'알림 신청'}</span></a>`;
   const qrBtn=watchUrl()?`<a href="#" class="qrbtn" data-act="qrWatch" title="대진표 QR (관람모드)"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm11-2h2v2h-2v-2zm-3 0h2v2h-2v-2zm3 3h2v2h-2v-2zm3-3h2v2h-2v-2zm0 3h2v5h-5v-2h3v-3zm-6 2h2v3h-2v-3z"/></svg><span>QR</span></a>`:'';
   const usrBtn=S.mode!=='fb'?'':S.fbUser?`<a href="#" class="qrbtn usrbtn on" data-act="userMenu" title="진행자 로그인: ${esc(S.fbUser.email||'')}">👤<span>${S.viewOnly?'관람':'진행자'}</span></a>`:`<a href="#" class="qrbtn usrbtn" data-act="login" title="진행자 로그인">🔑<span>로그인</span></a>`;
-  const NVI={dash:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',sched:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/>',info:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',config:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
-  const NVS={sched:'일정'};
-  $('#nav').innerHTML=`<div class="navs">${NAV.filter(n=>canEdit()||n[0]!=='config').map(n=>`<a href="#${n[0]==='info'?infoLast():n[0]}" class="${base===n[0]?'on':''}"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NVI[n[0]]}</svg><span class="nl">${n[1]}</span><span class="ns">${NVS[n[0]]||n[1]}</span></a>`).join('')}</div>`+alBtn+qrBtn+`<a href="#" class="qrbtn pkbtn" data-act="park" title="주차 정산">🅿️<span>주차정산</span></a>`+usrBtn+(canEdit()?`<a href="#new" class="newbtn ${base==='new'?'on':''}" title="대회 개최"><i class="nbp">+</i><span class="nbt"> <span class="lg2">대회 </span>개최</span></a>`:'');
+  const NVI={simul:'<path d="M2 15v-3l4-1 3-4h6l3 4 4 1v3h-2"/><path d="M9 15h6"/><circle cx="6.5" cy="15.5" r="2.3"/><circle cx="17.5" cy="15.5" r="2.3"/>',dash:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',sched:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/>',info:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',config:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+  const NVS={sched:'일정',simul:'SIM'};
+  $('#nav').innerHTML=`<div class="navs">${NAV.filter(n=>canEdit()||n[0]!=='config').map(n=>`<a ${n[0]==='simul'?`href="${SIM_URL}" target="_blank" rel="noopener" title="미니카 시뮬레이션 (새 창)"`:`href="#${n[0]==='info'?infoLast():n[0]}"`} class="${base===n[0]?'on':''}"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NVI[n[0]]}</svg><span class="nl">${n[1]}</span><span class="ns">${NVS[n[0]]||n[1]}</span></a>`).join('')}</div>`+alBtn+qrBtn+`<a href="#" class="qrbtn pkbtn" data-act="park" title="주차 정산">🅿️<span>주차정산</span></a>`+usrBtn+(canEdit()?`<a href="#new" class="newbtn ${base==='new'?'on':''}" title="대회 개최"><i class="nbp">+</i><span class="nbt"> <span class="lg2">대회 </span>개최</span></a>`:'');
   let mb='';
   if(S.mode==='fb'){
     if(navigator.onLine===false)mb='<div class="modebar">📡 인터넷 연결 끊김 · 지금 입력한 내용은 연결되면 저장됩니다. 창을 닫지 마세요.</div>';
