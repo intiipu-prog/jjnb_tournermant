@@ -7,14 +7,16 @@
 <!--site-meta-->
 <meta name="description" content="진주 놀방 JJNB 미니카 대회 일정 · 실시간 대진표 · 결과 · 명예의 전당">
 <meta name="theme-color" content="#14161b">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261225b">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261225b">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261225b">
+<link rel="manifest" href="site.webmanifest?v=20261225b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="진주 놀방">
 <meta property="og:title" content="진주 놀방 · 미니카 대회">
 <meta property="og:description" content="대회 일정, 실시간 대진표, 결과와 명예의 전당">
 <meta property="og:url" content="https://jjnb-tournament.web.app/">
-<meta property="og:image" content="https://jjnb-tournament.web.app/og.png">
+<meta property="og:image" content="https://jjnb-tournament.web.app/og.png?v=20261225">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!--/site-meta-->
@@ -1496,7 +1498,7 @@ function tName(t){return esc(t.name)+(isPlanned(t)?' <span class="plan-tag">(예
 function statusBadge(t){return t.status==='planned'?'<span class="badge plan">예정</span>':t.status==='done'?'<span class="badge done">종료</span>':t.status==='cancelled'?'<span class="badge cxl">취소</span>':'<span class="badge live">진행중</span>';}
 
 /* ================= 로고 ================= */
-const DEFAULT_LOGO=`<svg viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" height="64"><rect width="220" height="64" rx="10" fill="#e10600"/><g fill="#fff"><rect x="8" y="8" width="8" height="8"/><rect x="24" y="8" width="8" height="8"/><rect x="16" y="16" width="8" height="8"/><rect x="8" y="24" width="8" height="8"/><rect x="24" y="24" width="8" height="8"/><rect x="16" y="32" width="8" height="8"/><rect x="8" y="40" width="8" height="8"/><rect x="24" y="40" width="8" height="8"/><rect x="16" y="48" width="8" height="8"/></g><text x="44" y="38" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#fff" font-style="italic">JJNB</text><text x="45" y="54" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="#ffc400" letter-spacing="1.5">MINI 4WD</text><path d="M150 44h56l-6-10h-14l-8-8h-16l-12 8z" fill="#fff"/><circle cx="162" cy="46" r="6" fill="#14161b" stroke="#fff" stroke-width="2"/><circle cx="194" cy="46" r="6" fill="#14161b" stroke="#fff" stroke-width="2"/></svg>`;
+const DEFAULT_LOGO=`<img src="icon-192.png?v=20261225b" alt="진주 놀방 로고">`;
 
 /* ================= 셸 렌더 ================= */
 const NAV=[['dash','종합'],['sched','일정&amp;경기'],['info','정보'],['simul','SIMULATION'],['config','설정']];
