@@ -7,10 +7,8 @@
 <!--site-meta-->
 <meta name="description" content="진주 놀방 JJNB 미니카 대회 일정 · 실시간 대진표 · 결과 · 명예의 전당">
 <meta name="theme-color" content="#14161b">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261225">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261225">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261225">
-<link rel="manifest" href="site.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="진주 놀방">
 <meta property="og:title" content="진주 놀방 · 미니카 대회">
@@ -1108,6 +1106,8 @@ header.top .banner:has(nav.in-hd) .hstats div{min-width:48px;padding:4px 7px}
 .scal.fit .se-n .sch-chip{order:-1;flex:none}.scal.fit .se-n>span:not(.sch-chip){overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-width:760px){.vm3{flex-wrap:wrap}.vm3 .vm-mini{display:none}.vm3 .vm-big{flex:1 1 100%}}
 .trc .podium{font-size:14px;gap:3px 8px;margin-top:6px}.trc .podium .medal{width:17px;height:17px;font-size:11px}
+/* 모바일: 커뮤니티 QR 2개를 한 줄로 */
+@media(max-width:640px){.comm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.comm .qrbox{min-width:0}.comm .qr{box-sizing:border-box;max-width:100%}.comm .qrbox canvas,.comm .qrbox img,.comm .qrbox svg{display:block;max-width:100%!important;height:auto!important}.comm .qrbox b{font-size:13.5px}.comm .qrbox a{max-width:100%;font-size:11px;letter-spacing:-.02em;overflow-wrap:anywhere;line-height:1.35}.more-wrap+.card,.card:has(>.comm){margin-top:12px}}
 /* 메뉴 5개일 때 헤더 겹침 방지 */
 nav.tabs.in-hd{margin-left:6px}nav.tabs.in-hd .wrap{gap:4px}
 nav.tabs.in-hd .navs a{padding:6px 9px;font-size:14px}
@@ -1739,8 +1739,8 @@ function vDash(){
 }
 function communityCard(){
   return `<div class="card"><h3>JJNB 커뮤니티</h3><div class="comm">
-    <div class="qrbox"><div class="qr" data-qr="${esc(S.settings.band||BAND_URL)}" data-sz="120"></div><b>밴드</b><a class="small" href="${esc(S.settings.band||BAND_URL)}" target="_blank" rel="noopener">${esc(S.settings.band||BAND_URL)}</a></div>
-    <div class="qrbox"><div class="qr" data-qr="${esc(S.settings.kakao||KAKAO_URL)}" data-sz="120"></div><b>카카오톡 오픈채팅</b><a class="small" href="${esc(S.settings.kakao||KAKAO_URL)}" target="_blank" rel="noopener">${esc(S.settings.kakao||KAKAO_URL)}</a></div>
+    <div class="qrbox"><div class="qr" data-qr="${esc(S.settings.band||BAND_URL)}" data-sz="120"></div><b>밴드</b><a class="small" href="${esc(S.settings.band||BAND_URL)}" target="_blank" rel="noopener">${esc((S.settings.band||BAND_URL).replace(/^https?:\/\//,''))}</a></div>
+    <div class="qrbox"><div class="qr" data-qr="${esc(S.settings.kakao||KAKAO_URL)}" data-sz="120"></div><b>카카오톡 오픈채팅</b><a class="small" href="${esc(S.settings.kakao||KAKAO_URL)}" target="_blank" rel="noopener">${esc((S.settings.kakao||KAKAO_URL).replace(/^https?:\/\//,''))}</a></div>
   </div></div>`;
 }
 
