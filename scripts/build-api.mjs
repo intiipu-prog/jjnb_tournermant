@@ -64,8 +64,8 @@ await W('ranking.json', { updatedAt: now, items: ranking });
 await W('schedule.json', { updatedAt: now, items: events });
 for (const t of tours) {
   const people = Object.fromEntries(Object.entries(t.people || {}).map(([k, v]) => [k, strip(v)]));
-  const { createdAt, updatedAt, ...rest } = t;
-  await W(`tournaments/${t.id}.json`, { ...summary(t), opt: t.opt, people, active: t.active, removed: t.removed, rounds: t.rounds, finals: t.finals, result: t.result, updatedAt: updatedAt ? new Date(updatedAt).toISOString() : null });
+  const { updatedAt } = t;
+  await W(`tournaments/${t.id}.json`, { ...summary(t), kind: t.kind ?? null, opt: t.opt, people, active: t.active, removed: t.removed, rounds: t.rounds, finals: t.finals, pts: t.pts ?? null, result: t.result, updatedAt: updatedAt ? new Date(updatedAt).toISOString() : null });
 }
 console.log(`api: players ${players.length}, tournaments ${tours.length}, events ${events.length}`);
 
@@ -74,7 +74,7 @@ for (const c of ['backups', 'parts', 'ptx']) {
   const r = await fetch(`${BASE}/${c}?pageSize=1&mask.fieldPaths=kind`);
   const n = r.ok ? ((await r.json()).documents || []).length : 0;
   console.log(`access ${c}: ${r.status} ${r.ok ? (n ? 'OPEN' : 'open-empty') : 'closed'}`);
-  if (r.ok && c === 'backups') console.log('::warning::backups 컬렉션을 로그인 없이 읽을 수 있습니다. Firestore 규칙을 확인하세요.');
+  if (r.ok) console.log(`::warning::${c} 컬렉션을 로그인 없이 읽을 수 있습니다. README의 Firestore 규칙을 적용하세요.`);
 }
 console.log(`car numbers in public players doc: ${(docJson(await get('app/players')) || []).filter(p => p.car).length}`);
 const st = docJson(await get('app/settings')) || {};

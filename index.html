@@ -98,7 +98,8 @@ h2.pg .sp{flex:1}
 .card h3 .sp{flex:1}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media (max-width:760px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:959px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.grid3{grid-template-columns:repeat(3,1fr)}}
 .muted{color:var(--sub)} .small{font-size:13px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sp{flex:1}
@@ -1110,6 +1111,16 @@ header.top .banner:has(nav.in-hd) .hstats div{min-width:48px;padding:4px 7px}
 .trc .podium{font-size:14px;gap:3px 8px;margin-top:6px}.trc .podium .medal{width:17px;height:17px;font-size:11px}
 /* 모바일: 커뮤니티 QR 2개를 한 줄로 */
 @media(max-width:640px){.comm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.comm .qrbox{min-width:0}.comm .qr{box-sizing:border-box;max-width:100%}.comm .qrbox canvas,.comm .qrbox img,.comm .qrbox svg{display:block;max-width:100%!important;height:auto!important}.comm .qrbox b{font-size:13.5px}.comm .qrbox a{max-width:100%;font-size:11px;letter-spacing:-.02em;overflow-wrap:anywhere;line-height:1.35}.more-wrap+.card,.card:has(>.comm){margin-top:12px}}
+/* 달력: 제목이 보이도록 두 줄 표시, 날짜를 누르면 그날 일정 전체 */
+.sc.has{cursor:pointer}
+.scal .se,.scal.fit .se{flex-wrap:wrap;gap:1px 3px;white-space:normal}
+.scal .se-n,.scal.fit .se-n{display:contents}
+.scal .se-n .sch-chip,.scal.fit .se-n .sch-chip{order:1}
+.scal .se-n>span:not(.sch-chip),.scal.fit .se-n>span:not(.sch-chip){order:2;flex:1 1 100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;word-break:break-all;line-height:1.3;color:#14161b;font-size:calc(11.5px*var(--fz))}
+.scal.fit .sc{overflow:visible!important}
+@media(min-width:641px) and (max-width:1100px){.scal{--fz:1}.scal.cz-s{--fz:.92}}
+.sday .se{margin:0 0 6px}.sday .se-n{font-size:15px}
+.pk-wrap.solo{grid-template-columns:minmax(0,1fr)!important}
 /* 메뉴 5개일 때 헤더 겹침 방지 */
 nav.tabs.in-hd{margin-left:6px}nav.tabs.in-hd .wrap{gap:4px}
 nav.tabs.in-hd .navs a{padding:6px 9px;font-size:14px}
@@ -1159,6 +1170,7 @@ nav.tabs a.newbtn .nbp{font-style:normal}
  .cfg-ttl{margin-bottom:12px!important}.cfg-ttl h3{font-size:15px!important}.cfg-ttl p{font-size:11.5px!important}
 }
 .btn.big{justify-content:center;text-align:center}
+@media(min-width:960px) and (max-width:1180px){.dtrow{flex-wrap:wrap}.dtrow>.fld{flex:1 1 100%!important}}
 @media(max-width:640px){.dtrow{flex-wrap:wrap}.dtrow>.fld{flex:1 1 100%!important}}
 @media(max-width:360px){nav.tabs a.qrbtn,nav.tabs a.albtn,nav.tabs a.newbtn{flex-basis:30px;width:30px}.hstats span{display:none}}
 </style>
@@ -1275,7 +1287,7 @@ function saveTour(t){t.updatedAt=Date.now();S.tours[t.id]=t;render(true);queueWr
 function delTour(id){delete S.tours[id];render(true);queueDelete('tournaments/'+id);ghSchedule();}
 
 /* 로그인했더라도 데이터가 모두 도착하기 전에는 편집을 열지 않는다 (빈 목록으로 덮어쓰기 방지) */
-function updWrite(){if(S.mode!=='fb')return;const L=S.loaded,w=!!(S.fbUser&&L.players&&L.settings&&L.tours&&L.sched);if(w!==S.canWrite){S.canWrite=w;renderShell();render();}}
+function updWrite(){if(S.mode!=='fb')return;const L=S.loaded,w=!!(S.fbUser&&L.players&&L.settings&&L.tours&&L.sched);if(w!==S.canWrite){S.canWrite=w;if(w&&S.ptErr){S.ptErr='';S.ptSub=false;}renderShell();render();}}
 function subscribeAll(){
     const slow=setTimeout(()=>{if(!S.loaded.tours){toast('서버 응답이 늦습니다. 연결을 확인 중…');}},10000);
     /* 오프라인일 때 오는 '빈 캐시'를 실제 빈 데이터로 착각하지 않는다 */
@@ -1583,7 +1595,7 @@ function fitCal(){const el=document.querySelector('.scal');if(!el)return;el.clas
   if(window.innerWidth<700||window.innerHeight<560)return;
   const wk=Math.round((el.querySelectorAll('.sc').length)/7);if(!wk)return;
   const top=el.getBoundingClientRect().top+window.scrollY;const h=Math.max(380,window.innerHeight-top-(el.closest('.cfg-main')?36:14));
-  el.classList.add('fit');el.style.height=h+'px';el.style.gridTemplateRows='auto repeat('+wk+',minmax(0,1fr))';}
+  el.classList.add('fit');/* 화면에 맞추되, 일정이 많은 주는 잘리지 않게 늘어난다 */el.style.gridTemplateRows='auto repeat('+wk+',minmax('+Math.floor((h-32)/wk)+'px,auto))';}
 ['online','offline'].forEach(v=>window.addEventListener(v,()=>{if(S.mode==='fb')renderShell();}));
 window.addEventListener('resize',()=>requestAnimationFrame(()=>{fitBracket();drawBracketLinks();fitCal();}));
 function render(fromData){
@@ -2070,7 +2082,7 @@ function vSurv(t,ed){
 /* ================= 선수 명단 ================= */
 function vPlayers(){
   const ed=canEdit();
-  const so=S.tab.plSort||{k:'name',dir:1};
+  let so=S.tab.plSort||{k:'name',dir:1};if(!ed&&so.k==='car')so={k:'name',dir:1};/* 차량번호는 진행자에게만 */
   const pcnt={};sortedTours().forEach(t=>{if(t.status==='cancelled')return;const seen={};activeList(t).forEach(id=>{const n=((t.people||{})[id]||{}).name;if(n&&!seen[n]){seen[n]=1;pcnt[n]=(pcnt[n]||0)+1;}});});
   const fld={name:p=>p.name||'',nick:p=>p.nick||'',team:p=>p.team||'',car:p=>p.car||'',memo:p=>p.memo||''};
   const list=S.players.map((p,i)=>Object.assign({_i:i},p)).sort((a,b)=>{
@@ -2081,10 +2093,10 @@ function vPlayers(){
     return (x.localeCompare(y,'ko',so.k==='car'?{numeric:true}:undefined)||a.name.localeCompare(b.name,'ko'))*so.dir;
   });
   const sk=(k,l)=>`<button class="${so.k===k?'on':''}" data-act="plSort" data-k="${k}">${l}${so.k===k?(so.dir>0?' ▲':' ▼'):''}</button>`;
-  let h=`<div class="pgrow pl-hd"><h2 class="pg">선수 명단 <span class="badge">${list.length}명</span></h2><div class="ttabs pl-sk">${sk('name','이름')}${sk('nick','닉네임')}${sk('team','소속')}${sk('car','차량번호')}${sk('cnt','참가')}${sk('reg','등록순')}</div><input id="pl-q" class="pl-q" value="${esc(S.tab.plq||'')}" placeholder="🔍 이름·소속·차량번호 검색"><span class="sp"></span>${ed?`<button class="btn sm" data-act="plDataMenu">🗂 명단관리</button><button class="btn pri sm" data-act="editPlayer">+ 선수 등록</button>`:''}</div>`;
+  let h=`<div class="pgrow pl-hd"><h2 class="pg">선수 명단 <span class="badge">${list.length}명</span></h2><div class="ttabs pl-sk">${sk('name','이름')}${sk('nick','닉네임')}${sk('team','소속')}${ed?sk('car','차량번호'):''}${sk('cnt','참가')}${sk('reg','등록순')}</div><input id="pl-q" class="pl-q" value="${esc(S.tab.plq||'')}" placeholder="🔍 ${ed?'이름·소속·차량번호':'이름·소속'} 검색"><span class="sp"></span>${ed?`<button class="btn sm" data-act="plDataMenu">🗂 명단관리</button><button class="btn pri sm" data-act="editPlayer">+ 선수 등록</button>`:''}</div>`;
   const TC=['#1f3a6e','#0f766e','#c0392b','#6d28d9','#d97706','#15803d','#475569','#be185d'];const tcol=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return TC[h%TC.length];};
   h+=`<div class="pl3" id="pl-tb">${list.length?list.map(p=>{const nk=p.nick&&p.nick!==p.name?p.nick:'';const n=pcnt[p.name]||0;const sub=[nk,p.team].filter(Boolean).join(' · ');
-    return `<div class="plc pc${ed?' ed':''}" ${ed?`data-act="editPlayer" data-p="${p.id}" title="눌러서 수정"`:''} data-s="${esc((p.name+' '+p.nick+' '+p.team+' '+(p.car||'')+' '+(p.memo||'')).toLowerCase())}"><div class="pc-b"><div class="pc-r1">${p.team?`<span class="pc-bd" style="background:${tcol(p.team)}" title="${esc(p.team)}">${esc(([...p.team][0]||'').toUpperCase())}</span>`:''}<b>${esc(p.name)}</b><span class="pc-pill ${n>=10?'hi':n?'md':'z'}">참가 ${n}</span></div><div class="pc-r2"><span class="pc-sub">${esc(sub)||'&nbsp;'}</span>${p.car?`<span class="pc-car" title="차량번호">🚗 ${esc(p.car)}</span>`:''}</div>${p.memo?`<div class="pc-mm">${esc(p.memo)}</div>`:''}</div></div>`;}).join(''):`<div class="card empty" style="grid-column:1/-1">등록된 선수가 없습니다.</div>`}</div>`;
+    return `<div class="plc pc${ed?' ed':''}" ${ed?`data-act="editPlayer" data-p="${p.id}" title="눌러서 수정"`:''} data-s="${esc((p.name+' '+p.nick+' '+p.team+' '+(ed&&p.car||'')+' '+(p.memo||'')).toLowerCase())}"><div class="pc-b"><div class="pc-r1">${p.team?`<span class="pc-bd" style="background:${tcol(p.team)}" title="${esc(p.team)}">${esc(([...p.team][0]||'').toUpperCase())}</span>`:''}<b>${esc(p.name)}</b><span class="pc-pill ${n>=10?'hi':n?'md':'z'}">참가 ${n}</span></div><div class="pc-r2"><span class="pc-sub">${esc(sub)||'&nbsp;'}</span>${ed&&p.car?`<span class="pc-car" title="차량번호">🚗 ${esc(p.car)}</span>`:''}</div>${p.memo?`<div class="pc-mm">${esc(p.memo)}</div>`:''}</div></div>`;}).join(''):`<div class="card empty" style="grid-column:1/-1">등록된 선수가 없습니다.</div>`}</div>`;
   return h;
 }
 function applyTourFilter(){const q=(S.tab.trq||'').trim().toLowerCase();let n=0,all=0;document.querySelectorAll('.trc').forEach(c=>{all++;const ok=!q||c.dataset.s.indexOf(q)>=0;c.style.display=ok?'':'none';if(ok)n++;});const e=document.getElementById('tr-none');if(e)e.style.display=all&&!n?'':'none';}
@@ -2169,7 +2181,7 @@ function vSchedCal(){
     const d=i-lead+1;const dow=i%7;
     if(d<1||d>dim){grid+='<div class="sc sc-out"></div>';continue;}
     const ds=ym+'-'+p2(d);const list=by[d]||[];
-    grid+=`<div class="sc ${list.length?'has':''} ${ds===today?'today':''}"><div class="sc-d ${dow===0?'sun':dow===6?'sat':''}">${d}${ed?`<button class="sc-add" data-act="schAdd" data-d="${ds}" title="일정 추가">+</button>`:''}</div>${list.map(e=>schEvHTML(e,sc,ed)).join('')}</div>`;
+    grid+=`<div class="sc ${list.length?'has':''} ${ds===today?'today':''}" ${list.length?`data-act="schDay" data-d="${ds}"`:''}><div class="sc-d ${dow===0?'sun':dow===6?'sat':''}">${d}${ed?`<button class="sc-add" data-act="schAdd" data-d="${ds}" title="일정 추가">+</button>`:''}</div>${list.map(e=>schEvHTML(e,sc,ed)).join('')}</div>`;
   }
   let agenda='';
   Object.keys(by).forEach(k=>{const d=+k;const dw='일월화수목금토'[new Date(Y,M-1,d).getDay()];agenda+=`<div class="sag-d ${ds0(Y,M,d)===today?'today':''}"><div class="sag-h">${M}/${d} <small>(${dw})</small></div>${by[k].map(e=>schEvHTML(e,sc,ed)).join('')}</div>`;});
@@ -2689,7 +2701,7 @@ ACT.startPlanned=async d=>{
   else if(!t.pts)t.pts={res:{},tie:[],seeds:null,heats:[],final:null};
   saveTour(t);toast('대회를 시작했습니다');
 };
-ACT.restoreTour=d=>{const t=T(d);t.status=t.result?'done':(t.wasPlanned&&t.type==='tournament'&&!(t.rounds||[]).length?'planned':'active');saveTour(t);toast('취소를 철회했습니다');};
+ACT.restoreTour=d=>{const t=T(d);t.status=t.result?'done':(t.wasPlanned&&t.type==='tournament'&&!(t.rounds||[]).length?'planned':'active');saveTour(t);closeModal();toast('취소를 철회했습니다');};
 ACT.delTour=async d=>{const t=S.tours[d.t];if(!t)return;if(!(await ask(`'${t.name}' 대회를 삭제할까요?\n기록과 명예의 전당 반영분이 함께 삭제됩니다.`,'삭제',true)))return;delTour(d.t);if(route()==='t-'+d.t)go('tours');toast('삭제했습니다');};
 ACT.qr=d=>{const t=S.tours[d.t];const host=d.m==='host';const u=tourUrl(d.t,host);
   openModal(`<h3>${esc(t.name)} · 실시간 대진표</h3>
@@ -3315,16 +3327,18 @@ ACT.schVenEdit=d=>{const mb=(document.querySelector('#modal.on .mbox')||document
   const p=document.createElement('div');p.className='lgpop vedpop';
   p.innerHTML=`<div class="lgp-box ved-box"><div class="row" style="align-items:center;margin-bottom:10px"><b style="font-size:15px">${v.id?'경기장 수정':'경기장 추가'}</b><span class="sp"></span><button type="button" class="vr-x" data-act="schVenEditClose">✕</button></div>${venFormHTML(v)}<div class="row" style="gap:6px;margin-top:14px">${v.id?`<button type="button" class="btn sm red" data-act="schVenEditDel" data-id="${esc(v.id)}">삭제</button>`:''}<span class="sp"></span><button type="button" class="btn sm" data-act="schVenEditClose">취소</button><button type="button" class="btn sm pri" data-act="schVenEditSave">저장</button></div></div>`;
   if(mb!==document.body)mb.style.position='relative';mb.appendChild(p);const k=p.querySelector(v.id?'.m-name':'.m-key');if(k)k.focus();};
+ACT.schDay=d=>{const sc=getSched(),ed=canEdit();const l=sc.events.filter(e=>e.date===d.d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));if(!l.length)return;const x=new Date(d.d+'T00:00');
+  openModal(`<div class="row" style="align-items:center;margin-bottom:10px"><h3 style="margin:0">📅 ${x.getMonth()+1}월 ${x.getDate()}일 (${'일월화수목금토'[x.getDay()]}) <small class="muted">${l.length}건</small></h3><span class="sp"></span><button type="button" class="vr-x" data-act="close">✕</button></div><div class="sday">${l.map(e=>schEvHTML(e,sc,ed)).join('')}</div>`);};
 ACT.schOut=(d,el)=>{const m=document.getElementById('sch-outm');if(m)m.classList.toggle('on');};
 document.addEventListener('click',e=>{const m=document.getElementById('sch-outm');if(m&&m.classList.contains('on')&&!e.target.closest('.sch-outw'))m.classList.remove('on');});
 /* 주차 정산 팝업 */
-ACT.park=()=>{const pu=S.settings.park||PARK_URL;let top=true;try{top=window.top===window.self;}catch(e){top=false;}
+ACT.park=()=>{const ed=canEdit();const pu=S.settings.park||PARK_URL;let top=true;try{top=window.top===window.self;}catch(e){top=false;}
   const fu=location.protocol==='https:'?pu.replace(/^http:/i,'https:'):pu;
   openModal(`<div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">🅿️ 주차 정산</h3><span class="sp"></span><button type="button" class="vr-x" data-act="close">✕</button></div>
-   <div class="pk-wrap"><div class="pk-l"><div class="sf-l">회원 차량 찾기</div><input id="pk-q" class="sf-in" placeholder="🔍 이름 (여러 명은 쉼표로)" autocomplete="off"><div id="pk-res" class="pk-res"><div class="pk-hint">이름을 입력하면 등록된 차량번호가 나옵니다. 누르면 복사됩니다.<br>여러 명은 쉼표(,)로 구분: 신영호, 이정채</div></div></div>
+   <div class="pk-wrap${ed?'':' solo'}">${ed?`<div class="pk-l"><div class="sf-l">회원 차량 찾기</div><input id="pk-q" class="sf-in" placeholder="🔍 이름 (여러 명은 쉼표로)" autocomplete="off"><div id="pk-res" class="pk-res"><div class="pk-hint">이름을 입력하면 등록된 차량번호가 나옵니다. 누르면 복사됩니다.<br>여러 명은 쉼표(,)로 구분: 신영호, 이정채</div></div></div>`:''}
    <div class="pk-r"><div class="pk-fw" id="pk-fw">
     <div class="pk-fb" id="pk-fb"><div class="pk-fb-in"><div class="pk-fb-ic">🅿️</div><b>정산 사이트는 새 창에서 열립니다</b><div class="small muted" id="pk-fb-t">${top?'정산 사이트를 이 안에 띄울 수 있는지 확인하는 중…':'Claude 아티팩트 화면은 다른 사이트를 안에 넣는 것을 막습니다.'}</div>
-     <ol class="pk-steps"><li>왼쪽에서 회원 이름을 검색해 <b>차량번호를 복사</b></li><li><b>정산 사이트 열기</b>를 눌러 로그인</li><li>차량번호를 붙여넣고 정산</li></ol>
+     <ol class="pk-steps">${ed?'<li>왼쪽에서 회원 이름을 검색해 <b>차량번호를 복사</b></li>':''}<li><b>정산 사이트 열기</b>를 눌러 로그인</li><li>차량번호를 ${ed?'붙여넣고':'입력하고'} 정산</li></ol>
      <a class="btn pri pk-go" href="${esc(pu)}" target="_blank" rel="noopener">정산 사이트 열기 ↗</a><div class="pk-url">${esc(pu)}</div></div></div></div>
     <div class="pk-bar"><span class="pk-zm" id="pk-zm">${[60,70,80,90,100].map(z=>`<button data-act="parkZoom" data-v="${z}" class="${pkZoom()===z?'on':''}">${z}%</button>`).join('')}</span><span class="small muted" style="margin-right:auto">로그인이 안 되면 <b>새 창으로 열기</b></span><a class="btn sm pri" href="${esc(pu)}" target="_blank" rel="noopener">새 창으로 열기 ↗</a><button class="btn sm" data-act="parkCopy" data-v="${esc(pu)}">주소 복사</button></div></div></div>`);
   const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='1100px';
@@ -3333,8 +3347,8 @@ ACT.park=()=>{const pu=S.settings.park||PARK_URL;let top=true;try{top=window.top
     else{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),5000);
       fetch(fu,{mode:'no-cors',signal:ac.signal,referrerPolicy:'no-referrer'}).then(()=>{clearTimeout(tm);const w=$('#pk-fw');if(!w)return;const f=document.createElement('iframe');f.className='pk-frame';f.src=fu;f.title='주차 정산';f.allow='clipboard-write';pkApplyZoom(f);f.onload=()=>{const fb=$('#pk-fb');if(fb)fb.hidden=true;};w.prepend(f);})
        .catch(()=>fail('정산 사이트가 보안 연결(https)을 지원하지 않아 이 안에는 띄울 수 없습니다.'));}}
-  const q=$('#pk-q');q.addEventListener('input',parkFind);setTimeout(()=>q.focus(),50);};
-function parkFind(){const el=$('#pk-res');if(!el)return;const s=($('#pk-q').value||'').trim().toLowerCase();
+  const q=$('#pk-q');if(q){q.addEventListener('input',parkFind);setTimeout(()=>q.focus(),50);}};
+function parkFind(){const el=$('#pk-res');if(!el||!canEdit())return;const s=($('#pk-q').value||'').trim().toLowerCase();
   if(!s){el.innerHTML='<div class="pk-hint">이름을 입력하면 등록된 차량번호가 나옵니다.</div>';return;}
   const qs=s.split(/[,，]/).map(x=>x.trim()).filter(Boolean);if(!qs.length){el.innerHTML='<div class="pk-hint">이름을 입력하면 등록된 차량번호가 나옵니다.</div>';return;}
   const hit=p=>{const t=(p.name+' '+(p.nick||'')).toLowerCase();const i=qs.findIndex(q=>t.includes(q));return i;};
