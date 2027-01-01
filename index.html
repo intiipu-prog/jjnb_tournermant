@@ -1247,6 +1247,16 @@ html,body{max-width:100%}
 .scal.one.tight .se.se-open .se-n>span{flex:0 1 auto}
 @media(max-height:800px){.scal.one.mini .se{padding:1px 3px!important}}
 @media(max-height:680px){.scal.one.mini .se{padding:0 3px!important}.scal.one.mini .sc{padding:1px 4px}}
+/* 날짜 칸: 위=날짜 줄(고정) / 아래=일정(이 안에서만 스크롤) */
+.scal .sc{display:flex;flex-direction:column}
+.scal .sc .day-header{flex-shrink:0;min-height:20px;margin-bottom:3px!important}
+.scal .day-events{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:3px}
+.scal .day-events .se{flex:none;margin:0!important}
+.scal.one .sc{overflow:hidden!important}
+.scal.one .day-events{flex:1;overflow:hidden auto;scrollbar-width:thin;overscroll-behavior:contain}
+.scal.one.mini .se:not(:has(.se-n>span:not(.sch-chip))){flex-wrap:nowrap}
+/* 일정 카드: 선 없이 옅은 종목색 배경만 */
+.se,.scal .se,.scal.fit .se{border:none!important;border-radius:5px}
 </style>
 </head>
 <body>
@@ -1718,7 +1728,7 @@ function fitCal(){const el=document.querySelector('.scal');if(!el)return;el.clas
     el.classList.add('fit','one');const mn=document.querySelector('main');
     const below=mn.getBoundingClientRect().bottom-el.getBoundingClientRect().bottom;
     el.style.height=Math.max(wk*40+26,Math.floor(window.innerHeight-top-below))+'px';el.style.gridTemplateRows='auto repeat('+wk+',minmax(0,1fr))';
-    const over=()=>[...el.querySelectorAll('.sc.has')].some(c=>c.scrollHeight>c.clientHeight+1);
+    const over=()=>[...el.querySelectorAll('.day-events')].some(c=>c.scrollHeight>c.clientHeight+1);
     if(over()){el.classList.add('tight');if(over())el.classList.add('mini');}/* mini: 종목 칩을 색 점으로 (색 이름은 달력 위 목록) */
     return;}
   const h=Math.max(380,window.innerHeight-top-(el.closest('.cfg-main')?36:14));
@@ -2314,7 +2324,7 @@ function vSchedCal(){
     const d=i-lead+1;const dow=i%7;
     if(d<1||d>dim){grid+='<div class="sc sc-out"></div>';continue;}
     const ds=ym+'-'+p2(d);const list=by[d]||[];
-    grid+=`<div class="sc ${list.length?'has':''} ${ds===today?'today':''}" ${list.length?`data-act="schDay" data-d="${ds}"`:''}><div class="sc-d ${dow===0?'sun':dow===6?'sat':''}">${d}${ed?`<button class="sc-add" data-act="schAdd" data-d="${ds}" title="일정 추가">+</button>`:''}</div>${list.map(e=>schEvHTML(e,sc,ed)).join('')}</div>`;
+    grid+=`<div class="sc ${list.length?'has':''} ${ds===today?'today':''}" ${list.length?`data-act="schDay" data-d="${ds}"`:''}><div class="sc-d day-header ${dow===0?'sun':dow===6?'sat':''}">${d}${ed?`<button class="sc-add" data-act="schAdd" data-d="${ds}" title="일정 추가">+</button>`:''}</div>${list.length?`<div class="day-events">${list.map(e=>schEvHTML(e,sc,ed)).join('')}</div>`:''}</div>`;
   }
   let agenda='';
   Object.keys(by).forEach(k=>{const d=+k;const dw='일월화수목금토'[new Date(Y,M-1,d).getDay()];agenda+=`<div class="sag-d ${ds0(Y,M,d)===today?'today':''}"><div class="sag-h">${M}/${d} <small>(${dw})</small></div>${by[k].map(e=>schEvHTML(e,sc,ed)).join('')}</div>`;});
