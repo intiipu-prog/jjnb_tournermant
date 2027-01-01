@@ -70,13 +70,15 @@ for (const t of tours) {
 console.log(`api: players ${players.length}, tournaments ${tours.length}, events ${events.length}`);
 
 // 공개 범위 점검: 로그인 없이 읽히면 안 되는 자료가 열려 있는지 상태 코드만 확인 (내용은 출력하지 않음)
-for (const c of ['backups', 'parts', 'ptx']) {
+for (const c of ['backups', 'parts', 'ptx', 'private']) {
   const r = await fetch(`${BASE}/${c}?pageSize=1&mask.fieldPaths=kind`);
   const n = r.ok ? ((await r.json()).documents || []).length : 0;
   console.log(`access ${c}: ${r.status} ${r.ok ? (n ? 'OPEN' : 'open-empty') : 'closed'}`);
   if (r.ok) console.log(`::warning::${c} 컬렉션을 로그인 없이 읽을 수 있습니다. README의 Firestore 규칙을 적용하세요.`);
 }
-console.log(`car numbers in public players doc: ${(docJson(await get('app/players')) || []).filter(p => p.car).length}`);
+const openCars = (docJson(await get('app/players')) || []).filter(p => p.car).length;
+console.log(`car numbers in public players doc: ${openCars}`);
+if (openCars) console.log('::warning::공개 선수 문서에 차량번호가 남아 있습니다. 진행자로 로그인해 앱을 한 번 열면 private/cars 로 옮겨집니다.');
 const st = docJson(await get('app/settings')) || {};
 console.log(`settings.appUrl host: ${(() => { try { return new URL(st.appUrl).host; } catch { return '(none)'; } })()}, settings bytes ${JSON.stringify(st).length}`);
 console.log('active: ' + tours.filter(t => t.status === 'active').map(t => t.date + ' ' + t.name).join(' | '));

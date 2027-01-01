@@ -1247,7 +1247,7 @@ function myJson(path,json){const j=myJob(path);return j?(j.del?null:j.data.json)
 function unsaved(){return Object.keys(pend).length+Object.keys(inflJob).length;}
 async function resync(path){/* 저장이 거부되면 화면을 서버 값으로 되돌린다 */
   try{if(!DB)return;const d=await DB.doc(path).get();const j=d&&d.exists?(d.data()||{}).json:null;if(myJob(path))return;
-    if(path==='app/players'){if(j)S.players=parseJ(j,S.players);}else if(path==='app/settings'){if(j)S.settings=parseJ(j,S.settings);}else if(path==='app/schedule')S.sched=parseJ(j,null);
+    if(path==='app/players'){if(j)setPlayers(parseJ(j,S.players));}else if(path===CAR_DOC){if(j){S.cars=parseJ(j,{})||{};setPlayers(S._plRaw);}}else if(path==='app/settings'){if(j)S.settings=parseJ(j,S.settings);}else if(path==='app/schedule')S.sched=parseJ(j,null);
     else if(path.indexOf('tournaments/')===0){const id=path.slice(12);const t=parseJ(j,null);if(t)S.tours[id]=t;else delete S.tours[id];}
     renderShell();render();}catch(e){}}
 window.addEventListener('beforeunload',e=>{if(DB&&unsaved()){e.preventDefault();e.returnValue='';}});
@@ -1280,19 +1280,64 @@ function writeError(e){
   else if(code==='unavailable'){toast('서버 연결이 불안정합니다. 잠시 후 다시 시도하세요.');}
   else toast('저장 실패: '+((e&&e.message)||code||'알 수 없는 오류'));
 }
-function savePlayers(list){if(notReady('players'))return;S.players=list;render(true);queueWrite('app/players',{json:JSON.stringify(list),updatedAt:Date.now()});ghSchedule();}
+/* ---- 차량번호 분리 보관 (Firebase) ----
+   공개 문서 app/players 에는 차량번호를 넣지 않고, 로그인한 진행자만 읽는 private/cars 에 {선수id:번호}로 둔다.
+   화면에서는 S.players 에 합쳐 쓰므로 나머지 코드는 그대로 p.car 를 쓴다. */
+const CAR_DOC='private/cars';
+const noCar=p=>{const o=Object.assign({},p);delete o.car;return o;};
+function setPlayers(raw){raw=Array.isArray(raw)?raw:[];S._plRaw=raw;
+  /* 원본(_plRaw)은 건드리지 않는다 — 옮기기 전 차량번호가 사라지지 않게 */
+  if(S.mode==='fb'&&!S.fbUser){S.players=raw.map(noCar);return;}
+  S.players=S.carSplit?raw.map(p=>{const c=p.car||(S.cars||{})[p.id]||'';return c?Object.assign({},p,{car:c}):noCar(p);}):raw;}
+function carSub(on){
+  if(S._carOff){try{S._carOff();}catch(e){}S._carOff=null;}
+  S.cars={};S.carSplit=false;S.carErr='';S.loaded.cars=false;
+  if(S._plRaw)setPlayers(S._plRaw);if(!on)return;
+  const done=()=>{S.loaded.cars=true;if(S._plRaw)setPlayers(S._plRaw);updWrite();render(true);carMove();};
+  S._carOff=DB.doc(CAR_DOC).onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;
+    const j=myJson(CAR_DOC,s.exists?(s.data()||{}).json:null);S.carSplit=j!=null;S.cars=j!=null?(parseJ(j,{})||{}):{};S.carErr='';done();},
+    e=>{if(!S.fbUser)return;S.carErr=(e&&e.code)||'error';done();});
+}
+/* 로그인 없이 읽어 봐서 403이면 잠긴 것 */
+async function carLocked(){try{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/${CAR_DOC}`,{cache:'no-store'});return r.status===403;}catch(e){return null;}}
+/* 공개 문서에 남은 차량번호를 잠긴 문서로 옮긴다: 새 문서 저장 → 다시 읽어 확인 → 그다음에만 공개 문서에서 지움 */
+async function carMove(){
+  if(S._carMoving||S.mode!=='fb'||!S.canWrite||S.carErr)return;
+  const left=()=>(S._plRaw||[]).filter(p=>p.car);
+  if(S.carSplit&&!left().length){S.carState='ok';return;}
+  S._carMoving=true;
+  try{
+    const lk=await carLocked();if(lk!==true){S.carState=lk===false?'open':'';return;}
+    const m=Object.assign({},S.cars);left().forEach(p=>{m[p.id]=p.car;});
+    const ref=DB.doc(CAR_DOC);await ref.set({json:JSON.stringify(m),updatedAt:Date.now()});
+    const d=await ref.get();const back=parseJ((d.data()||{}).json,null)||{};
+    if(left().some(p=>back[p.id]!==p.car))throw new Error('차량번호 확인 실패');
+    S.cars=back;S.carSplit=true;const n=left().length;
+    if(n){const pub=S._plRaw.map(noCar);setPlayers(pub);queueWrite('app/players',{json:JSON.stringify(pub),updatedAt:Date.now()});toast(`🔒 차량번호 ${n}건을 진행자 전용 보관함으로 옮겼습니다`);}
+    S.carState='ok';
+  }catch(e){console.warn('carMove',e);S.carState='';}
+  finally{S._carMoving=false;if(route()==='config')render();}
+}
+function savePlayers(list){if(notReady('players'))return;let pub=list;
+  if(S.mode==='fb'&&S.carErr&&list.some(p=>p.car)){toast('차량번호 보관함을 읽지 못했습니다. 새로고침 후 다시 저장하세요');return;}
+  if(S.mode==='fb'&&S.carSplit){const m={};list.forEach(p=>{if(p.car)m[p.id]=p.car;});pub=list.map(noCar);
+    const k=o=>JSON.stringify(Object.keys(o).sort().map(i=>[i,o[i]]));
+    if(k(m)!==k(S.cars||{})){S.cars=m;queueWrite(CAR_DOC,{json:JSON.stringify(m),updatedAt:Date.now()});}
+    setPlayers(pub);}
+  else{S._plRaw=list;S.players=list;}
+  render(true);queueWrite('app/players',{json:JSON.stringify(pub),updatedAt:Date.now()});ghSchedule();}
 function saveSched(o){if(notReady('sched'))return;S.sched=o;render(true);queueWrite('app/schedule',{json:JSON.stringify(o),updatedAt:Date.now()});}
 function saveSettings(s){if(notReady('settings'))return;S.settings=s;renderShell();render(true);queueWrite('app/settings',{json:JSON.stringify(s),updatedAt:Date.now()});}
 function saveTour(t){t.updatedAt=Date.now();S.tours[t.id]=t;render(true);queueWrite('tournaments/'+t.id,{json:JSON.stringify(t),updatedAt:t.updatedAt});ghSchedule();}
 function delTour(id){delete S.tours[id];render(true);queueDelete('tournaments/'+id);ghSchedule();}
 
 /* 로그인했더라도 데이터가 모두 도착하기 전에는 편집을 열지 않는다 (빈 목록으로 덮어쓰기 방지) */
-function updWrite(){if(S.mode!=='fb')return;const L=S.loaded,w=!!(S.fbUser&&L.players&&L.settings&&L.tours&&L.sched);if(w!==S.canWrite){S.canWrite=w;if(w&&S.ptErr){S.ptErr='';S.ptSub=false;}renderShell();render();}}
+function updWrite(){if(S.mode!=='fb')return;const L=S.loaded,w=!!(S.fbUser&&L.players&&L.settings&&L.tours&&L.sched&&L.cars);if(w!==S.canWrite){S.canWrite=w;if(w&&S.ptErr){S.ptErr='';S.ptSub=false;}renderShell();render();}}
 function subscribeAll(){
     const slow=setTimeout(()=>{if(!S.loaded.tours){toast('서버 응답이 늦습니다. 연결을 확인 중…');}},10000);
     /* 오프라인일 때 오는 '빈 캐시'를 실제 빈 데이터로 착각하지 않는다 */
     const cold=x=>x.metadata&&x.metadata.fromCache&&(x.docs?x.empty:!x.exists);
-    DB.doc('app/players').onSnapshot(s=>{if(cold(s))return;S.players=parseJ(myJson('app/players',s.exists?s.data().json:null),null)||[];S.loaded.players=true;updWrite();render(true);},onSnapErr);
+    DB.doc('app/players').onSnapshot(s=>{if(cold(s))return;setPlayers(parseJ(myJson('app/players',s.exists?s.data().json:null),null)||[]);S.loaded.players=true;updWrite();render(true);carMove();},onSnapErr);
     DB.doc('app/schedule').onSnapshot(s=>{if(cold(s))return;S.sched=parseJ(myJson('app/schedule',s.exists?s.data().json:null),null);S.loaded.sched=true;updWrite();render(true);},onSnapErr);
     DB.doc('app/settings').onSnapshot(s=>{if(cold(s))return;S.settings=parseJ(myJson('app/settings',s.exists?s.data().json:null),null)||{};S.loaded.settings=true;updWrite();renderShell();render(true);},onSnapErr);
     DB.collection('tournaments').onSnapshot(qs=>{
@@ -1311,7 +1356,7 @@ async function initFirebase(){
   const fs=firebase.firestore();
   DB={doc:p=>fs.doc(p),collection:p=>fs.collection(p)};
   S.mode='fb';S.canWrite=false;
-  firebase.auth().onAuthStateChanged(u=>{S.fbUser=u||null;updWrite();renderShell();render(true);});
+  firebase.auth().onAuthStateChanged(u=>{const was=S.fbUser;S.fbUser=u||null;if(!!u!==!!was||!u)carSub(!!u);updWrite();renderShell();render(true);});
   subscribeAll();
 }
 async function initStore(){
@@ -2291,7 +2336,7 @@ function vConfig(){
   </div><div class="cf-foot"><span class="cf-note">상단 QR · 대진표 QR · 🅿️ 주차정산 버튼에 바로 반영됩니다.</span><button class="btn pri sm" data-act="saveCfg">💾 저장</button></div></div>`;
   else if(tab==='color')body=colorTabHTML();
   else if(tab==='data')body=`${fbkCardHTML()}
-  ${cfSec('dt-store','🗄️','저장소')}<div class="cf-tbl"><div class="th">저장 위치</div><div class="td"><span class="cf-val">${S.mode==='fb'?'✅ Firebase (Firestore) · 모든 기기 실시간 동기화':S.mode==='db'?'✅ 서버 DB · 모든 기기 실시간 동기화':'⚠️ 로컬 · 이 기기 브라우저에만 저장'}</span></div></div></div>`;
+  ${cfSec('dt-store','🗄️','저장소')}<div class="cf-tbl"><div class="th">저장 위치</div><div class="td"><span class="cf-val">${S.mode==='fb'?'✅ Firebase (Firestore) · 모든 기기 실시간 동기화':S.mode==='db'?'✅ 서버 DB · 모든 기기 실시간 동기화':'⚠️ 로컬 · 이 기기 브라우저에만 저장'}</span></div>${S.mode==='fb'?`<div class="th">차량번호</div><div class="td"><span class="cf-val">${S.carState==='ok'?`🔒 진행자 전용 보관 · ${Object.keys(S.cars||{}).length}건`:S.carState==='open'?'⚠️ 분리 대기 · Firestore 규칙을 게시하면 자동으로 옮겨집니다':'⏳ 확인 중 · 새로고침해 주세요'}</span></div>`:''}</div></div>`;
   else if(tab==='api'){const B='https://jjnb-tournament.web.app/api/';const L=[['🧭','안내',B+'index.json'],['🏁','대회 목록',B+'tournaments.json'],['🏆','대회 상세',B+'tournaments/{대회ID}.json'],['👥','선수 명단',B+'players.json'],['📊','선수 랭킹',B+'ranking.json'],['📅','경기 일정',B+'schedule.json']];
     body=`${cfSec('api-url','📡','API 주소',L.length)}<div class="cf-tbl api-tbl">${L.map(x=>`<div class="th">${x[0]} ${x[1]}</div><div class="td"><a href="${x[2].includes('{')?B+'tournaments.json':x[2]}" target="_blank" rel="noopener">${esc(x[2].replace('https://',''))}</a><button class="btn sm" data-act="copyUrl" data-u="${esc(x[2])}" title="복사">📋</button></div>`).join('')}</div></div>
     ${cfSec('api-how','ℹ️','사용 방법')}<div class="cf-tbl"><div class="th">형식</div><div class="td"><span class="cf-val">누구나 읽을 수 있는 <b>읽기 전용 JSON</b> · 프로그램, 엑셀(웹에서 가져오기), AI에 주소를 그대로 사용</span></div>

@@ -25,7 +25,8 @@
 
 ## 저장소 동작
 - `*.github.io`, `*.web.app` 에서 열면 Firebase(Firestore)에 저장, claude.ai에서 열면 claude 서버 DB에 저장합니다 (같은 index.html).
-- Firestore 규칙: 대회·선수·일정·설정은 누구나 읽기, 쓰기는 로그인한 진행자만. `backups`·`parts`·`ptx`(백업·부품 재고·입출고)는 읽기도 로그인한 진행자만.
+- Firestore 규칙: 대회·선수·일정·설정은 누구나 읽기, 쓰기는 로그인한 진행자만. `backups`·`parts`·`ptx`·`private`(백업·부품 재고·입출고·차량번호)는 읽기도 로그인한 진행자만.
+- 차량번호는 공개 문서 `app/players`에 넣지 않고 `private/cars`에 `{선수id: 번호}`로 따로 보관합니다.
 
 ### Firestore 보안 규칙 (Firebase 콘솔 → Firestore → 규칙에 전체 붙여넣고 [게시])
 ```
@@ -33,7 +34,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{col}/{document=**} {
-      // 백업·부품 재고·입출고는 로그인한 진행자만 읽기, 나머지는 누구나 읽기
+      // 백업·부품 재고·입출고·차량번호(private)는 로그인한 진행자만 읽기, 나머지는 누구나 읽기
       allow read: if !(col in ['backups', 'parts', 'ptx', 'private']) || request.auth != null;
       // 쓰기는 모두 로그인한 진행자만
       allow write: if request.auth != null;
@@ -42,7 +43,7 @@ service cloud.firestore {
 }
 ```
 - Authentication에서 신규 가입(사용자 만들기)을 꺼 두어야 "로그인한 진행자"가 실제 진행자로 한정됩니다.
-- 배포할 때마다 `scripts/build-api.mjs`가 세 컬렉션이 열려 있는지 점검하고, 열려 있으면 Actions에 경고를 표시합니다.
+- 배포할 때마다 `scripts/build-api.mjs`가 네 컬렉션이 열려 있는지 점검하고, 열려 있으면 Actions에 경고를 표시합니다.
 
 ## 공개 API (읽기 전용, 하루 여러 번 갱신)
 - https://jjnb-tournament.web.app/api/index.json — 안내
