@@ -1242,6 +1242,9 @@ html,body{max-width:100%}
 .lk{cursor:pointer}.pj.lk:hover,.pv.lk:hover .pv-h,.sag .se.lk:hover .se-t{text-decoration:underline;text-underline-offset:3px}
 .pj.lk:focus-visible,.pv.lk:focus-visible,.se.lk:focus-visible{outline:2px solid #2563eb;outline-offset:1px}
 .sday .se{padding:8px 10px!important}.se-b{display:flex;gap:6px;margin-top:8px}.se-b .btn{min-height:36px}
+.pv.s{display:flex;flex-wrap:wrap;gap:0 5px}.pv{position:relative}.pv .t-dot{position:absolute;top:3px;right:3px;width:5px;height:5px;margin:0}
+.pd.mini .pv.s{gap:3px;flex-wrap:nowrap;padding:0 3px;font-size:11.5px}.pd.mini .pv.s .pv-h{gap:3px}
+.pj.op.sm{font-size:12px;font-weight:500;color:#64748b;line-height:1.35}
 </style>
 </head>
 <body>
@@ -2330,12 +2333,12 @@ function schHm(t){const m=/^(\d\d?):(\d\d)$/.exec(t||'');return !m?'':m[2]==='00
 function schCellHTML(e,sc,ed){
   const v=sc.venues.find(x=>x.id===e.venue),cl=(e.classes||[]).map(id=>sc.classes.find(c=>c.id===id)).filter(Boolean),cn=cl.map(c=>c.name).join('·'),t=schTour(e,sc),lk=(ed||t?' ed':'')+(t?' lk':'');
   const at=`title="${esc([e.time,v?v.name:'',e.title,cn].filter(Boolean).join(' ')+schTip(t))}" ${schHit(e,t,ed)}`;
-  if(e.venue===JJ_VEN){
-    if(schIsOpen(e))return `<div class="pj op${ed?' ed':''}" ${at}>${SCH_OPEN}</div>`;
+  if(schIsOpen(e))return `<div class="pj op${S.tab.jj?'':' sm'}${ed?' ed':''}" ${at}>${SCH_OPEN}</div>`;
+  if(S.tab.jj){/* 큰 글자 표시는 [진주만 보기]에서만. [전체]는 모든 경기장이 같은 칩 */
     const tm=schHm(e.time),nm=cn||e.title||'';
     return `<div class="pj${lk}" ${at} style="color:${inkDeep((cl[0]||{}).color||'#26313d')}">${tm}${tm&&nm?' : ':''}${esc(nm)}${tDot(t)}${cn&&e.title?`<small>${esc(e.title)}</small>`:''}</div>`;}
   const col=(cl[0]||v||{}).color||'#999';
-  return `<div class="pv${lk}" ${at} style="--vc:${esc(col)}"><span class="pv-h">${(cl.length?cl:[{color:col}]).map(c=>`<i style="background:${esc(c.color)}"></i>`).join('')}<b>${esc(e.time||'')}</b> ${v&&v.logo?`<img class="se-lg" src="${esc(v.logo)}" alt="">`:''}${esc(v?v.key:'')}${tDot(t)}</span>${e.title||cn?`<span class="pv-t">${esc(e.title||cn)}</span>`:''}</div>`;
+  return `<div class="pv${lk}${e.title?'':' s'}" ${at} style="--vc:${esc(col)}"><span class="pv-h">${(cl.length?cl:[{color:col}]).map(c=>`<i style="background:${esc(c.color)}"></i>`).join('')}<b>${esc(e.time||'')}</b> ${v&&v.logo?`<img class="se-lg" src="${esc(v.logo)}" alt="">`:''}${esc(v?v.key:'')}${tDot(t)}</span>${e.title||cn?`<span class="pv-t">${esc(e.title||cn)}</span>`:''}</div>`;
 }
 function vSchedCal(){
   const sc=getSched();const ed=canEdit();const ym=schYM();const Y=+ym.slice(0,4),M=+ym.slice(5,7);
@@ -2348,8 +2351,8 @@ function vSchedCal(){
     const d=i-lead+1,dow=i%7,last=i>=(weeks-1)*7?' lw':'';
     if(d<1||d>dim){grid+=`<div class="pd out${last}"></div>`;continue;}
     const ds=ym+'-'+p2(d),hol=holName(ds),all=by[d]||[];
-    const jj=all.filter(e=>e.venue===JJ_VEN),list=jj.concat(all.filter(e=>e.venue!==JJ_VEN));
-    grid+=`<div class="pd${list.length?' has':''}${jj.some(e=>!schIsOpen(e))?' race':''}${jj.length===list.length?' only':''}${last}" ${list.length?`data-act="schDay" data-d="${ds}"`:''}><div class="day-header${dow===6||hol?' sun':dow===5?' sat':''}${ds===today?' today':''}"><b>${d}</b>${hol?`<small>${hol}</small>`:''}</div>${ed?`<button class="pd-add" data-act="schAdd" data-d="${ds}" title="일정 추가">+</button>`:''}${list.length?`<div class="day-events">${list.map(e=>schCellHTML(e,sc,ed)).join('')}</div>`:''}</div>`;
+    const list=all.filter(e=>!schIsOpen(e)).concat(all.filter(schIsOpen));
+    grid+=`<div class="pd${list.length?' has':''}${S.tab.jj?(list.some(e=>!schIsOpen(e))?' race':'')+' only':''}${last}" ${list.length?`data-act="schDay" data-d="${ds}"`:''}><div class="day-header${dow===6||hol?' sun':dow===5?' sat':''}${ds===today?' today':''}"><b>${d}</b>${hol?`<small>${hol}</small>`:''}</div>${ed?`<button class="pd-add" data-act="schAdd" data-d="${ds}" title="일정 추가">+</button>`:''}${list.length?`<div class="day-events">${list.map(e=>schCellHTML(e,sc,ed)).join('')}</div>`:''}</div>`;
   }
   let agenda='';
   Object.keys(by).forEach(k=>{const d=+k;const w=new Date(Y,M-1,d).getDay(),hol=holName(ds0(Y,M,d));agenda+=`<div class="sag-d ${ds0(Y,M,d)===today?'today':''}"><div class="sag-h${w===0||hol?' sun':w===6?' sat':''}">${M}/${d} <small>(${'일월화수목금토'[w]})${hol?' '+hol:''}</small></div>${by[k].map(e=>schEvHTML(e,sc,ed)).join('')}</div>`;});
