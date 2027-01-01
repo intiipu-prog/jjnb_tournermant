@@ -839,11 +839,6 @@ h2.pg{font-size:20px;font-weight:800}
 .htot{color:#1f3a6e;font-size:15px}
 /* 메뉴 탭을 헤더 안으로 (넓은 화면) */
 /* 일정&경기: 하위 메뉴를 제목 줄로 */
-.cfg-hd.hd-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:12px}
-.cfg-side.cfg-top{flex-direction:row;position:static;padding:3px;gap:2px;border-radius:9px;background:#e6ebf2;border:0}
-.cfg-side.cfg-top button{padding:6px 14px;font-size:14px;gap:6px}.cfg-side.cfg-top button:hover{background:rgba(255,255,255,.6)}
-.cfg-side.cfg-top button.on{background:#1f3a6e;color:#fff}
-@media(max-width:640px){.cfg-hd.hd-top{gap:8px}.cfg-side.cfg-top{width:100%}.cfg-side.cfg-top button{flex:1;justify-content:center;padding:7px 6px;font-size:13px}}
 .hoft2 .medal{width:16px;height:16px;font-size:10px}
 .hoft2 td{font-size:13.5px}
 @media(max-width:760px){.hof-top{grid-template-columns:1fr}.hof-q{width:160px}}
@@ -1166,6 +1161,31 @@ header.top{background:#0f172a;overflow:visible}
  #app .badge,#app .pc-pill,#app .pc-sub,#app .pc-bd,#app .pc-car,#app .nk,#app .dpill,#app .seg button,#app .dqall,#app .tp-n,#app .tp-x,#app .tp-l,#app .rf-c b,#app .tmob .small,#app .cf-note,#app .cf-tbl .th,#app .cf-sh em,#app .pk span,#app .pk small,#app .hft-t small,#app .sc-h div,#app .cf-prev span{font-size:12.5px!important}
  #app .medal{font-size:12.5px!important}
 }
+/* ===== 일정: 정보와 같은 왼쪽 메뉴 + 달력 한 화면 ===== */
+@media(min-width:900px) and (max-width:1100px){
+ .sch-wrap{grid-template-columns:150px minmax(0,1fr);gap:12px}
+ .sch-wrap .cfg-side{flex-direction:column;position:sticky;overflow:visible;padding:8px}
+ .sch-wrap .cfg-side button{padding:10px 12px;font-size:14.5px}
+}
+@media(min-width:1024px),(min-width:900px) and (orientation:landscape){
+ main:has(.sch-wrap .scal){padding-bottom:12px}
+ .sch-wrap .cfg-main:has(.scal){padding:12px 14px}
+ .sch-wrap .card.sch{border:0;padding:0;margin:0}
+ .sch-wrap .sch-nav{margin-bottom:6px!important}.sch-wrap .sch-leg{margin:0 0 6px}
+}
+.scal.one{min-height:0}
+.scal.one .sc{overflow:hidden auto!important;scrollbar-width:thin;padding:3px 5px;overscroll-behavior:contain}
+.scal.one .sc-h div{padding:4px 0!important}
+.scal.one.tight .sc{padding:1px 4px}
+.scal.one.tight .sc-d{font-size:12.5px!important;line-height:1.2;margin:0}
+.scal.one.tight .sc-add{width:15px;height:15px;font-size:11px}
+.scal.one.tight .se{margin:0 0 1px!important;padding:0 4px!important;gap:0 3px;line-height:1.2}
+.scal.one.tight .se-t b{font-size:12px!important}.scal.one.tight .se-t{font-size:11.5px!important}
+.scal.one.tight .se-n>span:not(.sch-chip){-webkit-line-clamp:1;font-size:11.5px;line-height:1.2}
+.scal.one.tight .se-n .sch-chip{font-size:10px!important;line-height:1.3;padding:0 4px!important}
+.scal.one.mini .se-n .sch-chip{font-size:0!important;width:8px;height:8px;padding:0!important;border-radius:50%;align-self:center}
+.scal.one.mini .se{padding:0 2px!important;gap:0 2px}
+.scal.one.mini .se-t,.scal.one.mini .se-t b{line-height:1.15}.scal.one.mini .se-n>span:not(.sch-chip){line-height:1.15}
 </style>
 </head>
 <body>
@@ -1562,7 +1582,7 @@ function infoLast(){const v=S.tab&&S.tab.info;return infoSubs().some(n=>n[0]===v
 function infoBar(r){return `<div class="infobar"><div class="ttabs">${infoSubs().map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}">${n[1]}</a>`).join('')}</div></div>`;}
 const SIC={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',ven:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',cls:'<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/>',track:'<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',tours:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M16 6h3v1a3 3 0 0 1-3 3M8 6H5v1a3 3 0 0 0 3 3M12 13v4M8 21h8M9 17h6"/>',parts:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',players:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.8.2 5 2.5 5 5.8"/>',hof:'<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8L12 3z"/>'};
 function sideIc(k){return `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${SIC[k]||''}</svg>`;}
-function sideWrap(title,nav,body,top){if(top)return `<div class="cfg-hd hd-top"><h2>${title}</h2>${nav.replace('class="cfg-side"','class="cfg-side cfg-top"')}</div><div class="cfg-main">${body}</div>`;return `<div class="cfg-hd"><h2>${title}</h2></div><div class="cfg-wrap">${nav}<div class="cfg-main">${body}</div></div>`;}
+function sideWrap(title,nav,body,cls){return `<div class="cfg-hd"><h2>${title}</h2></div><div class="cfg-wrap${cls?' '+cls:''}">${nav}<div class="cfg-main">${body}</div></div>`;}
 function infoWrap(r,html){return sideWrap('정보 (Info)',`<nav class="cfg-side">${infoSubs().map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}">${sideIc(n[0])}<span>${n[1]}</span></a>`).join('')}</nav>`,html);}
 function renderShell(){
   const bu=S.settings.band||BAND_URL,ku=S.settings.kakao||KAKAO_URL,pu=S.settings.park||PARK_URL;
@@ -1630,11 +1650,21 @@ function fitBracket(){
 }
 function bkFitBtn(){return window.innerWidth<900||$('#app').clientWidth>=928?'':`<button class="btn sm" data-act="bkFit" title="대진표를 화면 폭에 맞춥니다">${bkFitOn()?'⤢ 원래 크기':'⤢ 화면 맞춤'}</button>`;}
 function calFz(){let v='';try{v=localStorage.getItem('jjnb:calfz')||'';}catch(e){}return v||(window.innerWidth<1300?'s':'m');}
-function fitCal(){const el=document.querySelector('.scal');if(!el)return;el.classList.remove('fit');el.style.height='';el.style.gridTemplateRows='';
-  if(window.innerWidth<700||window.innerHeight<560)return;
+function calOne(){return window.matchMedia('(min-width:1024px),(min-width:900px) and (orientation:landscape)').matches&&window.innerHeight>=480;}
+function fitCal(){const el=document.querySelector('.scal');if(!el)return;el.classList.remove('fit','one','tight','mini');el.style.height='';el.style.gridTemplateRows='';
+  const one=calOne();if(!one&&(window.innerWidth<700||window.innerHeight<560))return;
   const wk=Math.round((el.querySelectorAll('.sc').length)/7);if(!wk)return;
-  const top=el.getBoundingClientRect().top+window.scrollY;const h=Math.max(380,window.innerHeight-top-(el.closest('.cfg-main')?36:14));
-  el.classList.add('fit');/* 화면에 맞추되, 일정이 많은 주는 잘리지 않게 늘어난다 */el.style.gridTemplateRows='auto repeat('+wk+',minmax('+Math.floor((h-32)/wk)+'px,auto))';}
+  const top=el.getBoundingClientRect().top+window.scrollY;
+  if(one){/* PC·태블릿 가로: 한 달 전체를 한 화면에. 주마다 같은 높이, 넘치면 간격을 줄이고 그래도 넘치면 칸 안에서 스크롤 */
+    el.classList.add('fit','one');const mn=document.querySelector('main');
+    const below=mn.getBoundingClientRect().bottom-el.getBoundingClientRect().bottom;
+    el.style.height=Math.max(wk*40+26,Math.floor(window.innerHeight-top-below))+'px';el.style.gridTemplateRows='auto repeat('+wk+',minmax(0,1fr))';
+    const over=()=>[...el.querySelectorAll('.sc.has')].some(c=>c.scrollHeight>c.clientHeight+1);
+    if(over()){el.classList.add('tight');if(over())el.classList.add('mini');}/* mini: 종목 칩을 색 점으로 (색 이름은 달력 위 목록) */
+    return;}
+  const h=Math.max(380,window.innerHeight-top-(el.closest('.cfg-main')?36:14));
+  el.classList.add('fit');/* 세로 화면: 화면에 맞추되, 일정이 많은 주는 잘리지 않게 늘어난다 */el.style.gridTemplateRows='auto repeat('+wk+',minmax('+Math.floor((h-32)/wk)+'px,auto))';}
+try{if(window.ResizeObserver){const ro=new ResizeObserver(()=>requestAnimationFrame(fitCal));['topbar','modebar'].forEach(i=>ro.observe(document.getElementById(i)));}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitCal());}catch(e){}
 ['online','offline'].forEach(v=>window.addEventListener(v,()=>{if(S.mode==='fb')renderShell();}));
 window.addEventListener('resize',()=>requestAnimationFrame(()=>{fitBracket();drawBracketLinks();fitCal();}));
 function render(fromData){
@@ -2208,7 +2238,7 @@ function vSched(){const st=S.tab.st||'cal';const sc=getSched();const ed=canEdit(
   if(st==='ven')h+=`<div class="card sch-pane"><div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">경기장 <small class="muted" style="font-weight:500">${sc.venues.length}곳</small></h3><span class="sp"></span>${ed?'<button class="btn sm pri" data-act="schVenEdit" data-id="">+ 경기장 추가</button>':''}</div>${schVenListHTML(sc)}</div>`;
   else if(st==='cls')h+=`<div class="card sch-pane"><div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">종목 <small class="muted" style="font-weight:500">${sc.classes.length}개</small></h3><span class="sp"></span>${ed?'<button class="btn sm pri" data-act="schClsEdit" data-id="">+ 종목 추가</button>':''}</div>${ed?'<div class="small muted" style="margin-bottom:12px">종목을 누르면 이름과 색을 바꿀 수 있습니다.</div>':''}<div class="clist">${sc.classes.map(c=>`<${ed?'button':'span'} class="sch-chip clc${ed?'':' ro'}" style="background:${esc(c.color)};color:${inkOn(c.color)}" ${ed?`data-act="schClsEdit" data-id="${esc(c.id)}"`:''}>${esc(c.name)}</${ed?'button':'span'}>`).join('')||'<span class="muted small">등록된 종목이 없습니다.</span>'}</div></div>`;
   else h+=vSchedCal();
-  return sideWrap('일정&amp;경기 (Schedule)',nav,h,true);}
+  return sideWrap('일정&amp;경기 (Schedule)',nav,h,'sch-wrap');}
 function vSchedCal(){
   const sc=getSched();const ed=canEdit();const ym=schYM();const Y=+ym.slice(0,4),M=+ym.slice(5,7);
   const dim=new Date(Y,M,0).getDate();const lead=new Date(Y,M-1,1).getDay();const weeks=Math.ceil((lead+dim)/7);
