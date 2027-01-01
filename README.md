@@ -48,5 +48,5 @@ service cloud.firestore {
 ## 공개 API (읽기 전용, 하루 여러 번 갱신)
 - https://jjnb-tournament.web.app/api/index.json — 안내
 - `/api/tournaments.json` 대회 목록 · `/api/tournaments/{id}.json` 대회 상세
-- `/api/players.json` 선수 명단 · `/api/ranking.json` 선수 랭킹 · `/api/schedule.json` 경기 일정
+- `/api/players.json` 선수 명단 · `/api/ranking.json` 선수 랭킹 · `/api/schedule.json` 경기 일정 (`tourId`: 연결된 대회 id, 없을 수 있음)
 - 차량번호·메모·부품 재고·백업은 포함하지 않습니다.

@@ -82,3 +82,15 @@ if (openCars) console.log('::warning::공개 선수 문서에 차량번호가 �
 const st = docJson(await get('app/settings')) || {};
 console.log(`settings.appUrl host: ${(() => { try { return new URL(st.appUrl).host; } catch { return '(none)'; } })()}, settings bytes ${JSON.stringify(st).length}`);
 console.log('active: ' + tours.filter(t => t.status === 'active').map(t => t.date + ' ' + t.name).join(' | '));
+// 달력 ↔ 대회 연결 점검: 앱과 같은 규칙(저장된 tourId, 없으면 진주 일정의 날짜·종목 일치)으로 몇 건이 이어지는지
+{
+  const nz = s => String(s || '').toUpperCase().replace(/[\s.\-_·]/g, '');
+  const cls = (sched.classes || []).map(c => ({ id: c.id, k: nz(c.name) })).filter(c => c.k).sort((a, b) => b.k.length - a.k.length);
+  const inName = name => { let n = nz(name); const o = new Set(); for (const c of cls) if (n.includes(c.k)) { o.add(c.id); n = n.split(c.k).join('|'); } return o; };
+  for (const e of sched.events || []) {
+    if (e.tourId === '' || (e.tourId === undefined && (e.venue !== 'v_진주' || !(e.classes || []).length))) continue;
+    const hit = e.tourId ? tours.filter(t => t.id === e.tourId) : tours.filter(t => t.date === e.date && t.status !== 'cancelled' && e.classes.some(c => inName(t.name).has(c)));
+    console.log(`link ${e.date} ${e.time} ${e.id} -> ${hit.length === 1 ? hit[0].id + ' ' + hit[0].name : `(후보 ${hit.length}건)`}${e.tourId ? ' [saved]' : ' [auto]'}`);
+  }
+  console.log('planned: ' + tours.filter(t => t.status === 'planned').map(t => t.date + ' ' + t.name).sort().join(' | '));
+}
