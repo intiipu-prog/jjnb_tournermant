@@ -1186,23 +1186,48 @@ header.top{background:#0f172a;overflow:visible}
 .scal.one.mini .se-n .sch-chip{font-size:0!important;width:8px;height:8px;padding:0!important;border-radius:50%;align-self:center}
 .scal.one.mini .se{padding:0 2px!important;gap:0 2px}
 .scal.one.mini .se-t,.scal.one.mini .se-t b{line-height:1.15}.scal.one.mini .se-n>span:not(.sch-chip){line-height:1.15}
+/* ===== 메뉴바: 위=로고·이름 / 가운데=메뉴 / 아래=QR·설정, 본문은 메뉴바 옆부터 넓게 ===== */
+.wrap{max-width:none;margin:0}
+.cfg-main>.card{max-width:none}
+#rail{overflow:hidden}
+#rltop,#rlbot{flex:none;display:flex;flex-direction:column;gap:4px}
+#nav{flex:1 1 auto;min-height:0;overflow:hidden auto;scrollbar-width:none}#nav::-webkit-scrollbar{display:none}
+#brand{display:flex;align-items:center;gap:8px;min-width:0}
+#brand h1{margin:0;color:#fff;white-space:nowrap}
+#rltop{flex-flow:row wrap;align-items:center;padding-bottom:6px;border-bottom:1px solid #1e2d4a}
+#rltop #brand{flex:1 1 100%;flex-direction:column;align-items:flex-start;gap:4px;padding:0 10px}
+#rltop #brand .logo{max-width:100%;height:auto;display:block}
+#rltop #brand .logo img,#rltop #brand .logo svg{display:block;max-width:100%;max-height:46px;border-radius:6px}
+#rltop #brand h1{font-size:19px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+#rlbot{padding-top:6px;border-top:1px solid #1e2d4a}
+#hcomm{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 4px 2px}
+#hcomm a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#cbd5e1;font-size:12px;font-weight:600;border-radius:8px;padding:4px 0}
+#hcomm a:hover{color:#fff;background:#1e2d4a}
+#hcomm .hq{display:block;line-height:0;background:transparent}
+#hcomm .hq img,#hcomm .hq canvas{width:66px!important;height:66px!important}
+#rlcomm{display:none}
+@media(min-width:1024px){body.rl-c #hcomm{display:none}body.rl-c #rlcomm{display:flex}body.rl-c #rltop #brand{padding:0 2px;align-items:center}body.rl-c #rltop h1{display:none}}
+@media(max-width:1023.98px){body:not(.rl-o) #hcomm{display:none}body:not(.rl-o) #rlcomm{display:flex}body:not(.rl-o) #rltop #brand{padding:0 2px;align-items:center}body:not(.rl-o) #rltop h1{display:none}}
+@media(max-height:760px){.rl-a{height:40px}#rltop #brand .logo img,#rltop #brand .logo svg{max-height:36px}#hcomm .hq img,#hcomm .hq canvas{width:56px!important;height:56px!important}}
+@media(min-width:640px){
+ .banner{padding:5px 14px!important;min-height:0;justify-content:flex-end}
+ .hstats{margin:0 0 0 auto!important;gap:6px!important}
+ .hstats div{display:flex;align-items:center;gap:6px;min-width:0!important;padding:3px 10px!important}
+ .hstats b{font-size:15px!important;order:2}.hstats span{font-size:12.5px!important}
+}
 </style>
 </head>
 <body>
 <div id="topbar"><header class="top">
   <div class="wrap banner">
     <button type="button" id="railhb" aria-label="메뉴" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <div class="logo" id="logo"></div>
-    <div>
-      <h1>진주 놀방</h1>
-    </div>
-    <div class="hcomm" id="hcomm"></div>
+    <div id="brand"><div class="logo" id="logo"></div><h1>진주 놀방</h1></div>
     <div class="hstats" id="hstats"></div>
   </div>
 </header>
 <div class="stripe"></div>
 </div>
-<aside id="rail"><button type="button" id="railtg" aria-label="메뉴" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><nav id="nav" aria-label="메뉴"></nav></aside><div id="railbd"></div>
+<aside id="rail"><div id="rltop"><button type="button" id="railtg" aria-label="메뉴" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><nav id="nav" aria-label="메뉴"></nav><div id="rlbot"><div id="hcomm"></div><a href="#" class="rl-a" id="rlcomm" data-act="comm" title="JJNB 커뮤니티" aria-label="JJNB 커뮤니티"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12v8H9l-3 3v-3H4z"/><path d="M19 9h1v8h-2v3l-3-3h-4"/></svg></a><div id="rlset"></div></div></aside><div id="railbd"></div>
 <div id="modebar"></div>
 <main><div class="wrap" id="app"><div class="empty">불러오는 중…</div></div></main>
 <div id="modal"></div>
@@ -1586,7 +1611,7 @@ function sideWrap(title,nav,body,cls){return `<div class="cfg-hd"><h2>${title}</
 function infoWrap(r,html){return sideWrap('정보 (Info)',`<nav class="cfg-side">${infoSubs().map(n=>`<a href="#${n[0]}" class="${r===n[0]?'on':''}">${sideIc(n[0])}<span>${n[1]}</span></a>`).join('')}</nav>`,html);}
 function renderShell(){
   const bu=S.settings.band||BAND_URL,ku=S.settings.kakao||KAKAO_URL,pu=S.settings.park||PARK_URL;
-  const hc=$('#hcomm');if(hc&&hc.dataset.k!==bu+'|'+ku+'|'+pu){hc.dataset.k=bu+'|'+ku+'|'+pu;hc.innerHTML=`<a href="${esc(bu)}" target="_blank" rel="noopener" title="밴드"><span class="hq" data-qr="${esc(bu)}" data-sz="44"></span><span>밴드</span></a><a href="${esc(ku)}" target="_blank" rel="noopener" title="카카오톡 오픈채팅"><span class="hq" data-qr="${esc(ku)}" data-sz="44"></span><span>오픈채팅</span></a>`;drawQRs(hc);}
+  const hc=$('#hcomm');if(hc&&hc.dataset.k!==bu+'|'+ku+'|'+pu){hc.dataset.k=bu+'|'+ku+'|'+pu;hc.innerHTML=`<a href="${esc(bu)}" target="_blank" rel="noopener" title="밴드"><span class="hq" data-qr="${esc(bu)}" data-sz="140"></span><span>밴드</span></a><a href="${esc(ku)}" target="_blank" rel="noopener" title="카카오톡 오픈채팅"><span class="hq" data-qr="${esc(ku)}" data-sz="140"></span><span>오픈채팅</span></a>`;drawQRs(hc);}
   $('#logo').innerHTML=S.settings.logo?`<img src="${esc(S.settings.logo)}" alt="JJNB 로고">`:DEFAULT_LOGO;
   const r=route();const base=r.indexOf('t-')===0||isInfo(r)?'info':r;
   const wl=watchList();
@@ -1594,7 +1619,9 @@ function renderShell(){
   const qrBtn=watchUrl()?`<a href="#" class="rl-a" data-act="qrWatch" title="QR" aria-label="QR"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm11-2h2v2h-2v-2zm-3 0h2v2h-2v-2zm3 3h2v2h-2v-2zm3-3h2v2h-2v-2zm0 3h2v5h-5v-2h3v-3zm-6 2h2v3h-2v-3z"/></svg><span>QR</span></a>`:'';
   const usrBtn=S.mode!=='fb'?'':S.fbUser?`<a href="#" class="rl-a" data-act="userMenu" title="${S.viewOnly?'관람':'진행자'}" aria-label="${S.viewOnly?'관람':'진행자'}"><i class="ic">👤</i><span>${S.viewOnly?'관람':'진행자'}</span></a>`:`<a href="#" class="rl-a" data-act="login" title="로그인" aria-label="로그인"><i class="ic">🔑</i><span>로그인</span></a>`;
   const NVI={simul:'<path d="M2 15v-3l4-1 3-4h6l3 4 4 1v3h-2"/><path d="M9 15h6"/><circle cx="6.5" cy="15.5" r="2.3"/><circle cx="17.5" cy="15.5" r="2.3"/>',dash:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',sched:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/>',info:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',config:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
-  $('#nav').innerHTML=`${NAV.filter(n=>canEdit()||n[0]!=='config').map(n=>`<a ${n[0]==='simul'?`href="${SIM_URL}" target="_blank" rel="noopener"`:`href="#${n[0]==='info'?infoLast():n[0]}"`} class="rl-a ${base===n[0]?'on':''}" title="${n[1]}" aria-label="${n[1]}"${base===n[0]?' aria-current="page"':''}><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NVI[n[0]]}</svg><span>${n[1]}</span></a>`).join('')}<hr>`+alBtn+qrBtn+`<a href="#" class="rl-a" data-act="park" title="주차정산" aria-label="주차정산"><i class="ic">🅿️</i><span>주차정산</span></a>`+usrBtn+(canEdit()?`<a href="#new" class="rl-a newbtn ${base==='new'?'on':''}" title="대회 개최" aria-label="대회 개최"><i class="ic">+</i><span>대회 개최</span></a>`:'');
+  const rlItem=n=>`<a ${n[0]==='simul'?`href="${SIM_URL}" target="_blank" rel="noopener"`:`href="#${n[0]==='info'?infoLast():n[0]}"`} class="rl-a ${base===n[0]?'on':''}" title="${n[1]}" aria-label="${n[1]}"${base===n[0]?' aria-current="page"':''}><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NVI[n[0]]}</svg><span>${n[1]}</span></a>`;
+  $('#rlset').innerHTML=canEdit()?rlItem(NAV.find(n=>n[0]==='config')):'';
+  $('#nav').innerHTML=`${NAV.filter(n=>n[0]!=='config').map(rlItem).join('')}<hr>`+alBtn+qrBtn+`<a href="#" class="rl-a" data-act="park" title="주차정산" aria-label="주차정산"><i class="ic">🅿️</i><span>주차정산</span></a>`+usrBtn+(canEdit()?`<a href="#new" class="rl-a newbtn ${base==='new'?'on':''}" title="대회 개최" aria-label="대회 개최"><i class="ic">+</i><span>대회 개최</span></a>`:'');
   let mb='';
   if(S.mode==='fb'){
     if(navigator.onLine===false)mb='<div class="modebar">📡 인터넷 연결 끊김 · 지금 입력한 내용은 연결되면 저장됩니다. 창을 닫지 마세요.</div>';
@@ -1705,7 +1732,7 @@ function drawQRs(root){
     const txt=el.getAttribute('data-qr');const sz=+el.getAttribute('data-sz')||120;
     if(!txt){el.innerHTML='<span class="small muted">링크 미설정</span>';return;}
     el.innerHTML='';
-    if(window.QRCode){try{new QRCode(el,{text:txt,width:sz,height:sz,correctLevel:QRCode.CorrectLevel.M});}catch(e){el.textContent='QR 오류';}}
+    if(window.QRCode){try{new QRCode(el,{text:txt,width:sz,height:sz,...(el.classList.contains('hq')?{colorDark:'#f8fafc',colorLight:'rgba(0,0,0,0)'}:{}),correctLevel:QRCode.CorrectLevel.M});}catch(e){el.textContent='QR 오류';}}
     else el.innerHTML=el.classList.contains('hq')?'<span style="display:block;width:44px;height:44px"></span>':'<span class="small muted">QR 로딩 실패</span>';
   });
 }
@@ -1820,11 +1847,12 @@ function vDash(){
   h+=`<div class="show-m">${communityCard()}</div>`;
   return h;
 }
-function communityCard(){
-  return `<div class="card"><h3>JJNB 커뮤니티</h3><div class="comm">
+function communityCard(){return `<div class="card"><h3>JJNB 커뮤니티</h3>${commQRs()}</div>`;}
+function commQRs(){
+  return `<div class="comm">
     <div class="qrbox"><div class="qr" data-qr="${esc(S.settings.band||BAND_URL)}" data-sz="120"></div><b>밴드</b><a class="small" href="${esc(S.settings.band||BAND_URL)}" target="_blank" rel="noopener">${esc((S.settings.band||BAND_URL).replace(/^https?:\/\//,''))}</a></div>
     <div class="qrbox"><div class="qr" data-qr="${esc(S.settings.kakao||KAKAO_URL)}" data-sz="120"></div><b>카카오톡 오픈채팅</b><a class="small" href="${esc(S.settings.kakao||KAKAO_URL)}" target="_blank" rel="noopener">${esc((S.settings.kakao||KAKAO_URL).replace(/^https?:\/\//,''))}</a></div>
-  </div></div>`;
+  </div>`;
 }
 
 /* ================= 대회 목록 ================= */
@@ -2849,6 +2877,7 @@ ACT.trkLogDel=async d=>{
   saveSettings(st);toast('삭제했습니다');
 };
 ACT.trkRmImg=()=>{const s2=Object.assign({},S.settings);delete s2.trackImg;saveSettings(s2);if($('#trk-paste'))ACT.track();};
+ACT.comm=()=>openModal(`<div class="row" style="align-items:center;margin-bottom:12px"><h3 style="margin:0">JJNB 커뮤니티</h3><span class="sp"></span><button type="button" class="vr-x" data-act="close">✕</button></div>${commQRs()}`);
 ACT.qrWatch=()=>{const u=watchUrl();openModal(`<h3>대진표 QR <small class="muted" style="font-weight:500">관람모드</small></h3><div class="qrbox"><div class="qr" id="qr-tour" data-qr="${esc(u)}" data-sz="240"></div><div class="small muted">스캔하면 진행 버튼이 숨겨진 관람모드로 실시간 대진표를 봅니다.</div><input readonly value="${esc(u)}" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:9px;font-size:14px" onclick="this.select()"></div><div class="mact"><button class="btn" data-act="copyUrl" data-u="${esc(u)}">링크 복사</button><button class="btn dark" data-act="saveQR" data-q="qr-tour" data-n="JJNB_대진표_QR">QR 이미지 저장</button><button class="btn pri" data-act="close">닫기</button></div>`);};
 ACT.copyUrl=async d=>{try{await navigator.clipboard.writeText(d.u);toast('링크를 복사했습니다');}catch(e){toast('복사가 안되면 주소 칸을 길게 눌러 복사하세요');}};
 
@@ -4019,16 +4048,18 @@ initStore();
 
 /* 왼쪽 메뉴바: PC 기본 펼침(기억), 태블릿 기본 접힘(펼치면 본문 위로), 휴대폰은 햄버거로 여닫는 서랍 */
 (function(){
-  const B=document.body,tg=document.getElementById('railtg'),hb=document.getElementById('railhb'),bd=document.getElementById('railbd'),nav=document.getElementById('nav');
+  const B=document.body,tg=document.getElementById('railtg'),hb=document.getElementById('railhb'),bd=document.getElementById('railbd'),rail=document.getElementById('rail'),br=document.getElementById('brand');
+  /* 로고·이름은 메뉴바 맨 위. 메뉴바가 숨는 휴대폰에서는 상단 바에 둔다 */
+  const brand=()=>{if(md==='ph'){if(br.parentNode!==hb.parentNode)hb.after(br);}else if(br.parentNode!==tg.parentNode)tg.after(br);};
   const mode=()=>window.innerWidth>=1024?'pc':window.innerWidth>=640?'tab':'ph';let md=mode();
   const sync=()=>{const o=md==='pc'?!B.classList.contains('rl-c'):B.classList.contains('rl-o');[tg,hb].forEach(b=>b.setAttribute('aria-expanded',o?'true':'false'));};
   const close=()=>{if(B.classList.contains('rl-o')){B.classList.remove('rl-o');sync();}};
   try{if(localStorage.getItem('jjnb:rail')==='0')B.classList.add('rl-c');}catch(e){}
   const flip=()=>{if(md==='pc'){const c=B.classList.toggle('rl-c');try{localStorage.setItem('jjnb:rail',c?'0':'1');}catch(e){}window.dispatchEvent(new Event('resize'));}else B.classList.toggle('rl-o');sync();};
   tg.addEventListener('click',flip);hb.addEventListener('click',flip);bd.addEventListener('click',close);
-  nav.addEventListener('click',e=>{if(e.target.closest('a'))setTimeout(close,0);});
+  rail.addEventListener('click',e=>{if(e.target.closest('a'))setTimeout(close,0);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
-  window.addEventListener('resize',()=>{const m=mode();if(m!==md){md=m;B.classList.remove('rl-o');}sync();});sync();
+  window.addEventListener('resize',()=>{const m=mode();if(m!==md){md=m;B.classList.remove('rl-o');brand();}sync();});brand();sync();
 })();
 try{const tb=document.getElementById('topbar');const setH=()=>document.documentElement.style.setProperty('--navh',tb.offsetHeight+'px');if(window.ResizeObserver)new ResizeObserver(setH).observe(tb);window.addEventListener('resize',setH);setH();}catch(e){}
 </script>
