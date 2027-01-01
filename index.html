@@ -1221,6 +1221,32 @@ header.top{background:#0f172a;overflow:visible}
 .scal.one.mini .se-n .sch-chip:only-child{font-size:10px!important;width:auto;height:auto;padding:0 4px!important;border-radius:8px}
 .scal.one:not(.tight) .se-t,.scal.one:not(.tight) .se-n,.scal.one:not(.tight) .se-n>span:not(.sch-chip){font-size:max(12px,calc(11.5px*var(--fz)))!important}
 .scal.one:not(.tight) .se-t b{font-size:max(12.5px,calc(13px*var(--fz)))!important}.scal.one:not(.tight) .se-n .sch-chip{font-size:max(11px,calc(10.5px*var(--fz)))!important}
+/* 메뉴바 맨 위: ≡ 와 이름 한 줄 */
+#rltop{flex-flow:row nowrap;align-items:center;gap:10px;padding-bottom:4px}
+#rltop #brand{flex:1 1 auto;flex-direction:row;align-items:center;padding:0!important}
+#rltop #brand .logo{display:none}
+#rltop #brand h1{line-height:44px}
+@media(min-width:1024px){body.rl-c #rltop #brand{display:none}}
+@media(max-width:1023.98px){body:not(.rl-o) #rltop #brand{display:none}}
+/* 메뉴바 맨 아래: 작은 QR, 설정은 항상 온전히 */
+#rail{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#rlbot{gap:2px;padding-top:4px}
+#hcomm{gap:2px;padding:0 4px}
+#hcomm a{gap:2px;padding:3px 0}
+#hcomm .hq img,#hcomm .hq canvas{width:44px!important;height:44px!important}
+/* 본문은 화면 폭을 넘지 않는다 */
+html,body{max-width:100%}
+#topbar,#topbar .top,main,.wrap,.cfg-wrap,.cfg-main,.cfg-main>.card,.scal{min-width:0;max-width:100%;box-sizing:border-box}
+.banner>*{min-width:0}.hstats{flex:0 0 auto}
+/* 달력: 폭 제한 + 일정 카드는 테두리 없이 종목색 막대·옅은 배경 */
+.sch-wrap .cfg-main:has(.scal){max-width:1060px;margin:0;width:100%}
+.se,.scal .se,.scal.fit .se{border:0!important;border-left:3px solid var(--vc,#999)!important;border-radius:4px;background:#f4f6f9;background:color-mix(in srgb,var(--vc,#999) 9%,#fff);padding:3px 6px!important}
+.se.ed:hover{background:#e8eef7!important;background:color-mix(in srgb,var(--vc,#999) 18%,#fff)!important}
+.scal.one.tight .se,.scal.one.mini .se{padding:2px 3px!important}
+.se.se-open.ed:hover{background:#e2e8f0!important}
+.scal.one.tight .se.se-open .se-n>span{flex:0 1 auto}
+@media(max-height:800px){.scal.one.mini .se{padding:1px 3px!important}}
+@media(max-height:680px){.scal.one.mini .se{padding:0 3px!important}.scal.one.mini .sc{padding:1px 4px}}
 </style>
 </head>
 <body>
@@ -2268,7 +2294,7 @@ function schIsOpen(e){return e.title===SCH_OPEN&&!(e.classes||[]).length;}
 function schShow(e){return !S.tab.jj||e.venue===JJ_VEN;}
 function schEvHTML(e,sc,ed){
   const v=sc.venues.find(x=>x.id===e.venue);const cl=(e.classes||[]).map(id=>sc.classes.find(c=>c.id===id)).filter(Boolean);
-  return `<div class="se ${ed?'ed':''}${schIsOpen(e)?' se-open':''}" title="${esc((e.time||'')+' '+(v?v.name:'')+' '+(e.title||'')+' '+cl.map(c=>c.name).join(','))}" style="--vc:${esc(v?v.color:'#999')}" ${ed?`data-act="schEdit" data-id="${e.id}"`:''}><div class="se-t"><b>${esc(e.time||'')}</b> <span>${v&&v.logo?`<img class="se-lg" src="${esc(v.logo)}" alt="">`:''}${esc(v?v.key:'')}</span></div><div class="se-n">${e.title?`<span>${esc(e.title)}</span>`:''}${cl.map(schChip).join('')}</div></div>`;
+  return `<div class="se ${ed?'ed':''}${schIsOpen(e)?' se-open':''}" title="${esc((e.time||'')+' '+(v?v.name:'')+' '+(e.title||'')+' '+cl.map(c=>c.name).join(','))}" style="--vc:${esc((cl[0]||v||{}).color||'#999')}" ${ed?`data-act="schEdit" data-id="${e.id}"`:''}><div class="se-t"><b>${esc(e.time||'')}</b> <span>${v&&v.logo?`<img class="se-lg" src="${esc(v.logo)}" alt="">`:''}${esc(v?v.key:'')}</span></div><div class="se-n">${e.title?`<span>${esc(e.title)}</span>`:''}${cl.map(schChip).join('')}</div></div>`;
 }
 function vSched(){const st=S.tab.st||'cal';const sc=getSched();const ed=canEdit();
   const tb=(k,l)=>`<button class="${st===k?'on':''}" data-act="schTab" data-v="${k}">${sideIc(k)}<span>${l}</span></button>`;
