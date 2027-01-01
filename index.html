@@ -1215,6 +1215,12 @@ header.top{background:#0f172a;overflow:visible}
  .hstats div{display:flex;align-items:center;gap:6px;min-width:0!important;padding:3px 10px!important}
  .hstats b{font-size:15px!important;order:2}.hstats span{font-size:12.5px!important}
 }
+.se.se-open{--vc:#cbd5e1!important;background:#f1f5f9!important;border-color:#cbd5e1!important;color:#334155}
+.se.se-open.ed:hover{background:#e2e8f0!important}
+.se.se-open .se-t span{font-weight:600}.se.se-open .se-n>span{color:#334155!important}
+.scal.one.mini .se-n .sch-chip:only-child{font-size:10px!important;width:auto;height:auto;padding:0 4px!important;border-radius:8px}
+.scal.one:not(.tight) .se-t,.scal.one:not(.tight) .se-n,.scal.one:not(.tight) .se-n>span:not(.sch-chip){font-size:max(12px,calc(11.5px*var(--fz)))!important}
+.scal.one:not(.tight) .se-t b{font-size:max(12.5px,calc(13px*var(--fz)))!important}.scal.one:not(.tight) .se-n .sch-chip{font-size:max(11px,calc(10.5px*var(--fz)))!important}
 </style>
 </head>
 <body>
@@ -2256,9 +2262,13 @@ function getSched(){const d=S.sched;if(!d)return schDefault();return {classes:d.
 function inkOn(hex){const h=String(hex||'#888').replace('#','');const n=parseInt(h.length===3?h.replace(/./g,'$&$&'):h,16)||0;const r=n>>16&255,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165?'#1c1c1c':'#fff';}
 function schYM(){const ym=S.tab.sm;if(ym)return ym;const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1);}
 function schChip(c){return `<span class="sch-chip" style="background:${esc(c.color)};color:${inkOn(c.color)}">${esc(c.name)}</span>`;}
+/* 진주 놀방 일정: 달력 분류(전체/진주만)와 '오픈 문의' 안내 */
+const JJ_VEN='v_진주',SCH_OPEN='오픈 문의';
+function schIsOpen(e){return e.title===SCH_OPEN&&!(e.classes||[]).length;}
+function schShow(e){return !S.tab.jj||e.venue===JJ_VEN;}
 function schEvHTML(e,sc,ed){
   const v=sc.venues.find(x=>x.id===e.venue);const cl=(e.classes||[]).map(id=>sc.classes.find(c=>c.id===id)).filter(Boolean);
-  return `<div class="se ${ed?'ed':''}" title="${esc((e.time||'')+' '+(v?v.name:'')+' '+(e.title||'')+' '+cl.map(c=>c.name).join(','))}" style="--vc:${esc(v?v.color:'#999')}" ${ed?`data-act="schEdit" data-id="${e.id}"`:''}><div class="se-t"><b>${esc(e.time||'')}</b> <span>${v&&v.logo?`<img class="se-lg" src="${esc(v.logo)}" alt="">`:''}${esc(v?v.key:'')}</span></div><div class="se-n">${e.title?`<span>${esc(e.title)}</span>`:''}${cl.map(schChip).join('')}</div></div>`;
+  return `<div class="se ${ed?'ed':''}${schIsOpen(e)?' se-open':''}" title="${esc((e.time||'')+' '+(v?v.name:'')+' '+(e.title||'')+' '+cl.map(c=>c.name).join(','))}" style="--vc:${esc(v?v.color:'#999')}" ${ed?`data-act="schEdit" data-id="${e.id}"`:''}><div class="se-t"><b>${esc(e.time||'')}</b> <span>${v&&v.logo?`<img class="se-lg" src="${esc(v.logo)}" alt="">`:''}${esc(v?v.key:'')}</span></div><div class="se-n">${e.title?`<span>${esc(e.title)}</span>`:''}${cl.map(schChip).join('')}</div></div>`;
 }
 function vSched(){const st=S.tab.st||'cal';const sc=getSched();const ed=canEdit();
   const tb=(k,l)=>`<button class="${st===k?'on':''}" data-act="schTab" data-v="${k}">${sideIc(k)}<span>${l}</span></button>`;
@@ -2270,7 +2280,7 @@ function vSched(){const st=S.tab.st||'cal';const sc=getSched();const ed=canEdit(
 function vSchedCal(){
   const sc=getSched();const ed=canEdit();const ym=schYM();const Y=+ym.slice(0,4),M=+ym.slice(5,7);
   const dim=new Date(Y,M,0).getDate();const lead=new Date(Y,M-1,1).getDay();const weeks=Math.ceil((lead+dim)/7);
-  const evs=sc.events.filter(e=>e.date&&e.date.slice(0,7)===ym).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  const evs=sc.events.filter(e=>e.date&&e.date.slice(0,7)===ym&&schShow(e)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   const by={};evs.forEach(e=>{const d=+e.date.slice(8,10);(by[d]=by[d]||[]).push(e);});
   const td=new Date();const today=td.getFullYear()+'-'+p2(td.getMonth()+1)+'-'+p2(td.getDate());
   let grid='';
@@ -2285,8 +2295,8 @@ function vSchedCal(){
   if(!agenda)agenda='<div class="empty">이 달 일정이 없습니다.</div>';
   const used=new Set();
   return `<div class="card sch">
-    <div class="sch-nav"><div class="snseg"><button data-act="schNav" data-v="-1">◀</button><b>${Y}년 ${M}월</b><button data-act="schNav" data-v="1">▶</button><button data-act="schNav" data-v="0">오늘</button></div><span class="sp"></span><div class="snseg cz-seg" title="달력 글자 크기">${[['s','작게'],['m','보통'],['l','크게']].map(z=>`<button class="${calFz()===z[0]?'on':''}" data-act="calFz" data-v="${z[0]}">${z[1]}</button>`).join('')}</div><div class="snseg">${ed?'<button class="pri" data-act="schAddMenu">+ 일정 추가</button>':''}<span class="sch-outw"><button data-act="schOut">출력 ▾</button><div class="sch-outm" id="sch-outm"><button data-act="schPng">🖼 PNG 이미지 저장</button><button data-act="schShare">🔗 공유 (주소 복사)</button></div></span></div></div>
-    <div class="sch-leg"><span class="sch-cnt">경기 ${evs.length}건</span><span class="sch-line"></span>${sc.classes.filter(c=>evs.some(e=>(e.classes||[]).includes(c.id))).map(schChip).join('')}</div>
+    <div class="sch-nav"><div class="snseg"><button data-act="schNav" data-v="-1">◀</button><b>${Y}년 ${M}월</b><button data-act="schNav" data-v="1">▶</button><button data-act="schNav" data-v="0">오늘</button></div><div class="snseg cz-seg">${[['','전체'],['1','진주만 보기']].map(z=>`<button class="${(S.tab.jj||'')===z[0]?'on':''}" aria-pressed="${(S.tab.jj||'')===z[0]}" data-act="schJj" data-v="${z[0]}">${z[1]}</button>`).join('')}</div><span class="sp"></span><div class="snseg cz-seg" title="달력 글자 크기">${[['s','작게'],['m','보통'],['l','크게']].map(z=>`<button class="${calFz()===z[0]?'on':''}" data-act="calFz" data-v="${z[0]}">${z[1]}</button>`).join('')}</div><div class="snseg">${ed?'<button class="pri" data-act="schAddMenu">+ 일정 추가</button>':''}<span class="sch-outw"><button data-act="schOut">출력 ▾</button><div class="sch-outm" id="sch-outm"><button data-act="schPng">🖼 PNG 이미지 저장</button><button data-act="schShare">🔗 공유 (주소 복사)</button></div></span></div></div>
+    <div class="sch-leg"><span class="sch-cnt">경기 ${evs.filter(e=>!schIsOpen(e)).length}건</span><span class="sch-line"></span>${sc.classes.filter(c=>evs.some(e=>(e.classes||[]).includes(c.id))).map(schChip).join('')}</div>
     <div class="scal cz-${calFz()}"><div class="sc-h">${['SUN','MON','TUE','WED','THU','FRI','SAT'].map(x=>`<div>${x}</div>`).join('')}</div>${grid}</div>
     <div class="sag">${agenda}</div>
   </div>`;
@@ -3425,7 +3435,7 @@ ACT.schVenEdit=d=>{const mb=(document.querySelector('#modal.on .mbox')||document
   const p=document.createElement('div');p.className='lgpop vedpop';
   p.innerHTML=`<div class="lgp-box ved-box"><div class="row" style="align-items:center;margin-bottom:10px"><b style="font-size:15px">${v.id?'경기장 수정':'경기장 추가'}</b><span class="sp"></span><button type="button" class="vr-x" data-act="schVenEditClose">✕</button></div>${venFormHTML(v)}<div class="row" style="gap:6px;margin-top:14px">${v.id?`<button type="button" class="btn sm red" data-act="schVenEditDel" data-id="${esc(v.id)}">삭제</button>`:''}<span class="sp"></span><button type="button" class="btn sm" data-act="schVenEditClose">취소</button><button type="button" class="btn sm pri" data-act="schVenEditSave">저장</button></div></div>`;
   if(mb!==document.body)mb.style.position='relative';mb.appendChild(p);const k=p.querySelector(v.id?'.m-name':'.m-key');if(k)k.focus();};
-ACT.schDay=d=>{const sc=getSched(),ed=canEdit();const l=sc.events.filter(e=>e.date===d.d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));if(!l.length)return;const x=new Date(d.d+'T00:00');
+ACT.schDay=d=>{const sc=getSched(),ed=canEdit();const l=sc.events.filter(e=>e.date===d.d&&schShow(e)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));if(!l.length)return;const x=new Date(d.d+'T00:00');
   openModal(`<div class="row" style="align-items:center;margin-bottom:10px"><h3 style="margin:0">📅 ${x.getMonth()+1}월 ${x.getDate()}일 (${'일월화수목금토'[x.getDay()]}) <small class="muted">${l.length}건</small></h3><span class="sp"></span><button type="button" class="vr-x" data-act="close">✕</button></div><div class="sday">${l.map(e=>schEvHTML(e,sc,ed)).join('')}</div>`);};
 ACT.schOut=(d,el)=>{const m=document.getElementById('sch-outm');if(m)m.classList.toggle('on');};
 document.addEventListener('click',e=>{const m=document.getElementById('sch-outm');if(m&&m.classList.contains('on')&&!e.target.closest('.sch-outw'))m.classList.remove('on');});
@@ -3466,7 +3476,7 @@ ACT.schShare=async()=>{const m=document.getElementById('sch-outm');if(m)m.classL
 ACT.schPng=async()=>{const m=document.getElementById('sch-outm');if(m)m.classList.remove('on');
   const ym=schYM();const fn=`JJNB_일정표_${ym}.png`;const hd=await pickSave(fn);if(hd==='cancel')return;
   const sc=getSched();const Y=+ym.slice(0,4),M=+ym.slice(5,7);const dim=new Date(Y,M,0).getDate(),lead=new Date(Y,M-1,1).getDay(),weeks=Math.ceil((lead+dim)/7);
-  const evs=sc.events.filter(e=>e.date&&e.date.slice(0,7)===ym).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  const evs=sc.events.filter(e=>e.date&&e.date.slice(0,7)===ym&&schShow(e)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   const by={};evs.forEach(e=>{const d=+e.date.slice(8,10);(by[d]=by[d]||[]).push(e);});
   const FF=getComputedStyle(document.body).fontFamily;const W=1400,pad=28,cw=(W-pad*2)/7,EH=40,HH=34;
   const rows=[];for(let w=0;w<weeks;w++){let n=0;for(let k=0;k<7;k++){const d=w*7+k-lead+1;if(d>=1&&d<=dim)n=Math.max(n,(by[d]||[]).length);}rows.push(Math.max(104,30+n*EH));}
@@ -3479,7 +3489,7 @@ ACT.schPng=async()=>{const m=document.getElementById('sch-outm');if(m)m.classLis
   const chip=(x,y,txt,col,sz)=>{F(sz||11,700);const w=g.measureText(txt).width+12;g.fillStyle=col;rr(x,y,w,sz?sz+8:17,8);g.fill();g.fillStyle=inkOn(col);g.textBaseline='middle';g.fillText(txt,x+6,y+(sz?sz+8:17)/2+0.5);g.textBaseline='alphabetic';return w;};
   g.fillStyle='#fff';g.fillRect(0,0,W,H);
   F(30,800);g.fillStyle='#1f3a6e';g.fillText(`${Y}년 ${M}월 경기 일정`,pad,pad+32);
-  F(14,600);g.fillStyle='#8793a5';const sub='JJNB MINI 4WD · 경기 '+evs.length+'건';g.fillText(sub,W-pad-g.measureText(sub).width,pad+30);
+  F(14,600);g.fillStyle='#8793a5';const sub='JJNB MINI 4WD · 경기 '+evs.filter(e=>!schIsOpen(e)).length+'건';g.fillText(sub,W-pad-g.measureText(sub).width,pad+30);
   let cx=pad;used.forEach(c=>{const w=chip(cx,pad+50,c.name,c.color,12);cx+=w+6;});
   g.fillStyle='#1f3a6e';rr(pad,top,W-pad*2,HH+4,8);g.fill();g.fillRect(pad,top+10,W-pad*2,HH-6);
   F(13,700);g.fillStyle='#fff';['SUN','MON','TUE','WED','THU','FRI','SAT'].forEach((d,i)=>{const tw=g.measureText(d).width;g.fillText(d,pad+cw*i+cw/2-tw/2,top+22);});
@@ -3488,7 +3498,7 @@ ACT.schPng=async()=>{const m=document.getElementById('sch-outm');if(m)m.classLis
       g.fillStyle=inM?((by[d]||[]).length?'#fff':'#f8f9fc'):'#eef1f6';g.fillRect(x,y,cw,rh);g.strokeStyle='#d6dde8';g.lineWidth=1;g.strokeRect(x+.5,y+.5,cw-1,rh-1);
       if(!inM)continue;F(16,700);g.fillStyle=k===0?'#c0392b':k===6?'#3b5bb5':'#2b3445';g.fillText(String(d),x+8,y+22);
       (by[d]||[]).forEach((e,i)=>{const v=sc.venues.find(z=>z.id===e.venue)||{};const ey=y+30+i*EH;
-        g.fillStyle=v.color||'#999';g.fillRect(x+8,ey,3,EH-6);
+        g.fillStyle=schIsOpen(e)?'#cbd5e1':v.color||'#999';g.fillRect(x+8,ey,3,EH-6);
         F(13,800);g.fillStyle='#14161b';const t1=(e.time||'')+' ';g.fillText(t1,x+16,ey+13);let tx=x+16+g.measureText(t1).width;
         F(13,700);g.fillStyle='#2b3445';g.fillText(fit(v.key||'',cw-(tx-x)-8),tx,ey+13);
         let px=x+16;(e.classes||[]).map(id=>sc.classes.find(c=>c.id===id)).filter(Boolean).forEach(c=>{if(px<x+cw-40)px+=chip(px,ey+18,c.name,c.color,10)+4;});
@@ -3649,6 +3659,7 @@ async function ptImport(file){const stEl=()=>$('#pt-imp-st');const st=m=>{const 
     st(`완료: 품목 ${iArr.length.toLocaleString()}개, 입출고 ${tArr.length.toLocaleString()}건`);render();toast('창고 데이터를 가져왔습니다');
   }catch(e){console.error(e);st('');toast('가져오기 실패: '+(e&&e.message||e));}}
 ACT.calFz=d=>{try{localStorage.setItem('jjnb:calfz',d.v);}catch(e){}render();};
+ACT.schJj=d=>{S.tab.jj=d.v;render();};
 ACT.schTab=d=>{S.tab.st=d.v;render();};
 ACT.schVenSel=d=>{S.tab.vsel=S.tab.vsel===d.id?'':d.id;ACT.schVenList();};
 ACT.schVenCopy=d=>{const v=getSched().venues.find(x=>x.id===d.id);if(!v||!v.addr)return;const t=v.addr;
@@ -3802,7 +3813,7 @@ function schParseRows(rows,year,sc){
   return {items:out,bad:bad};
 }
 
-ACT.schAddMenu=()=>{openModal(`<h3>일정 추가</h3><div class="tmenu"><button class="btn" data-act="schAdd" data-d="">✏️ 직접 입력 (1건)</button><button class="btn pri" data-act="schImport">📋 텍스트·스프레드시트로 일괄 등록</button></div><div class="mact"><button class="btn" data-act="close">닫기</button></div>`);};
+ACT.schAddMenu=()=>{openModal(`<h3>일정 추가</h3><div class="tmenu"><button class="btn" data-act="schAdd" data-d="">✏️ 직접 입력 (1건)</button><button class="btn pri" data-act="schImport">📋 텍스트·스프레드시트로 일괄 등록</button><button class="btn" data-act="schJjAdd">진주 놀방 ${+schYM().slice(0,4)}년 ${+schYM().slice(5)}월 일정 등록</button></div><div class="mact"><button class="btn" data-act="close">닫기</button></div>`);};
 ACT.schImport=()=>{
   SCH_IMP=null;
   openModal(`<h3>일정 일괄 등록</h3>
@@ -3830,15 +3841,30 @@ ACT.schImpPrev=async()=>{
   if(!yr&&res.items.length){const y2=schYearDefault(+res.items[0].date.slice(5,7));if(y2!==+res.items[0].date.slice(0,4))res=run(y2);}
   const items=res.items.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   items.forEach(it=>{const v=schVenOf(it.vkey,sc);it.dup=!!v&&sc.events.some(e=>e.date===it.date&&(e.time||'')===it.time&&e.venue===v.id&&(e.title||'')===it.title);});
+  schImpShow(items,res.bad,sc);
+};
+function schImpShow(items,bad,sc){
   SCH_IMP={items:items};
   const box=$('#si-prev');if(!box)return;
-  if(!items.length){box.innerHTML=`<div class="empty" style="margin-top:10px">인식된 일정이 없습니다. 형식을 확인하세요.${res.bad.length?`<div class="small muted">예: ${esc(res.bad.slice(0,3).join(' / '))}</div>`:''}</div>`;return;}
+  if(!items.length){box.innerHTML=`<div class="empty" style="margin-top:10px">인식된 일정이 없습니다. 형식을 확인하세요.${bad.length?`<div class="small muted">예: ${esc(bad.slice(0,3).join(' / '))}</div>`:''}</div>`;return;}
   const nvs=[...new Set(items.filter(i=>i.vnew).map(i=>i.vkey))];
   const ncs=[...new Set(items.flatMap(i=>i.cls).filter(c=>!sc.classes.some(x=>schNorm(x.name)===schNorm(c))))];
   const dups=items.filter(i=>i.dup).length;
-  box.innerHTML=`<div class="small" style="margin:10px 0 6px"><b>${items.length}건</b> 인식 (${items[0].date.slice(0,4)}년 적용)${dups?` · 중복 ${dups}건은 기본 제외`:''}${res.bad.length?` · 인식 못한 줄 ${res.bad.length}건`:''}${nvs.length?`<br>새 경기장으로 추가됨: ${esc(nvs.join(', '))}`:''}${ncs.length?`<br>새 종목으로 추가됨: ${esc(ncs.join(', '))}`:''}</div>
+  box.innerHTML=`<div class="small" style="margin:10px 0 6px"><b>${items.length}건</b> 인식 (${items[0].date.slice(0,4)}년 적용)${dups?` · 중복 ${dups}건은 기본 제외`:''}${bad.length?` · 인식 못한 줄 ${bad.length}건`:''}${nvs.length?`<br>새 경기장으로 추가됨: ${esc(nvs.join(', '))}`:''}${ncs.length?`<br>새 종목으로 추가됨: ${esc(ncs.join(', '))}`:''}</div>
   <div class="tbwrap" style="max-height:260px;overflow:auto"><table class="tb"><thead><tr><th></th><th>날짜</th><th>시간</th><th>경기장</th><th>경기명</th><th>종목</th></tr></thead><tbody>${items.map((it,i)=>`<tr${it.dup?' style="opacity:.55"':''}><td><input type="checkbox" class="si-c" data-i="${i}" ${it.dup?'':'checked'}></td><td style="white-space:nowrap">${esc(it.date.slice(5).replace('-','/'))}</td><td>${esc(it.time)}</td><td>${esc(it.vkey)}${it.vnew?' <span class="badge">신규</span>':''}</td><td>${esc(it.title)}</td><td>${esc(it.cls.join(', '))}</td></tr>`).join('')}</tbody></table></div>
   <div style="margin-top:10px;text-align:right"><button class="btn pri" data-act="schImpSave">선택한 일정 등록</button></div>`;
+}
+/* 보고 있는 달의 진주 놀방 일정: 정해진 경기 + 경기 없는 금·토·일은 '오픈 문의' */
+const JJ_PLAN={'2027-01':[['10','11:00','M2B'],['10','14:00','기본킷'],['24','11:00','M2'],['24','14:00','기본킷']]};
+ACT.schJjAdd=()=>{
+  const sc=getSched(),ym=schYM(),Y=+ym.slice(0,4),M=+ym.slice(5),plan=JJ_PLAN[ym]||[],mine=sc.events.filter(e=>e.venue===JJ_VEN);
+  const mk=(date,time,title,cls)=>({date,time,vkey:'진주',vid:JJ_VEN,vnew:false,title,cls,dup:mine.some(e=>e.date===date&&(time?(e.time||'')===time:true))});
+  const items=plan.map(p=>mk(ym+'-'+p[0],p[1],'',[p[2]]));
+  for(let d=1,n=new Date(Y,M,0).getDate();d<=n;d++){const w=new Date(Y,M-1,d).getDay();if((w===0||w>4)&&!plan.some(p=>+p[0]===d))items.push(mk(ym+'-'+p2(d),'',SCH_OPEN,[]));}
+  items.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  openModal(`<div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">진주 놀방 ${Y}년 ${M}월 일정 등록</h3><span class="sp"></span><button type="button" class="vr-x" data-act="close">✕</button></div><div id="si-prev"></div>`);
+  const mb=$('#modal .mbox');if(mb)mb.style.maxWidth='560px';
+  schImpShow(items,[],sc);
 };
 ACT.schImpSave=()=>{
   if(!SCH_IMP)return;const sc=getSched();
@@ -3846,7 +3872,8 @@ ACT.schImpSave=()=>{
   if(!sel.length){toast('등록할 일정을 선택하세요');return;}
   const vid=key=>{let v=schVenOf(key,sc);if(!v){v={id:'v_'+uid(),key:key,name:key,addr:'',tel:'',color:SCH_PAL[sc.venues.length%SCH_PAL.length]};sc.venues.push(v);}return v.id;};
   const cid=name=>{let c=sc.classes.find(x=>schNorm(x.name)===schNorm(name));if(!c){c={id:'c_'+uid(),name:name,color:SCH_PAL[(sc.classes.length+3)%SCH_PAL.length]};sc.classes.push(c);}return c.id;};
-  sel.forEach(it=>sc.events.push({id:uid(),date:it.date,time:it.time,venue:vid(it.vkey),title:it.title,classes:it.cls.map(cid)}));
+  const jv=()=>{if(!sc.venues.some(v=>v.id===JJ_VEN))sc.venues.push(schDefault().venues.find(v=>v.id===JJ_VEN));return JJ_VEN;};
+  sel.forEach(it=>sc.events.push({id:uid(),date:it.date,time:it.time,venue:it.vid?jv():vid(it.vkey),title:it.title,classes:it.cls.map(cid)}));
   saveSched(sc);S.tab.sm=sel.map(i=>i.date).sort()[0].slice(0,7);SCH_IMP=null;closeModal();render();toast(sel.length+'건을 등록했습니다');
 };
 
