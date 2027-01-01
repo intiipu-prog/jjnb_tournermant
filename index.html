@@ -2334,9 +2334,6 @@ function schCellHTML(e,sc,ed){
   const v=sc.venues.find(x=>x.id===e.venue),cl=(e.classes||[]).map(id=>sc.classes.find(c=>c.id===id)).filter(Boolean),cn=cl.map(c=>c.name).join('·'),t=schTour(e,sc),lk=(ed||t?' ed':'')+(t?' lk':'');
   const at=`title="${esc([e.time,v?v.name:'',e.title,cn].filter(Boolean).join(' ')+schTip(t))}" ${schHit(e,t,ed)}`;
   if(schIsOpen(e))return `<div class="pj op${S.tab.jj?'':' sm'}${ed?' ed':''}" ${at}>${SCH_OPEN}</div>`;
-  if(S.tab.jj){/* 큰 글자 표시는 [진주만 보기]에서만. [전체]는 모든 경기장이 같은 칩 */
-    const tm=schHm(e.time),nm=cn||e.title||'';
-    return `<div class="pj${lk}" ${at} style="color:${inkDeep((cl[0]||{}).color||'#26313d')}">${tm}${tm&&nm?' : ':''}${esc(nm)}${tDot(t)}${cn&&e.title?`<small>${esc(e.title)}</small>`:''}</div>`;}
   const col=(cl[0]||v||{}).color||'#999';
   return `<div class="pv${lk}${e.title?'':' s'}" ${at} style="--vc:${esc(col)}"><span class="pv-h">${(cl.length?cl:[{color:col}]).map(c=>`<i style="background:${esc(c.color)}"></i>`).join('')}<b>${esc(e.time||'')}</b> ${v&&v.logo?`<img class="se-lg" src="${esc(v.logo)}" alt="">`:''}${esc(v?v.key:'')}${tDot(t)}</span>${e.title||cn?`<span class="pv-t">${esc(e.title||cn)}</span>`:''}</div>`;
 }
